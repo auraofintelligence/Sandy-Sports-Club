@@ -35,6 +35,6 @@ async function sendOnline(){
 }
 form?.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;
  if(online){sendOnline();return}
- const d=new FormData(form);const subject='Sandy Sports nomination: '+d.get('path');location.href=`mailto:${OWNER}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(nomination())}`;status.textContent='Your email app should open. Hit Send there and it's on its way.'});
+ const d=new FormData(form);const subject='Sandy Sports nomination: '+d.get('path');location.href=`mailto:${OWNER}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(nomination())}`;status.textContent='Your email app should open. Hit Send there and it’s on its way.'});
 document.querySelector('#copy-nomination')?.addEventListener('click',async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(nomination());status.textContent='Copied. Email it to '+OWNER+'.'}catch{status.textContent='Copy unavailable; use Prepare email nomination.'}});
 if(form)fetch('/api/nominate',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(c=>{if(c?.open&&c.siteKey)return goOnline(c.siteKey)}).catch(()=>{});

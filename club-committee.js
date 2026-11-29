@@ -97,7 +97,7 @@ export function setupCommitteeRoom({api,esc,status,openTab,getIdentity}){
   $('committee-desk-summary').textContent=desk.description;
   $('committee-desk-explainer').textContent=desk.tab?
    'This opens the existing shared clubhouse work area, without a duplicate local-storage copy.':
-   'Save a proposal or working note to Sandy D1. Every change has the signed-in officer, time, version and server audit. Publishing, approvals and payments aren't switched on here.';
+   'Save a proposal or working note to Sandy D1. Every change has the signed-in officer, time, version and server audit. Publishing, approvals and payments aren’t switched on here.';
   const related=$('committee-desk-related');related.replaceChildren();
   for(const [tab,text] of desk.related||[]){
    const button=document.createElement('button');button.type='button';button.textContent=text;

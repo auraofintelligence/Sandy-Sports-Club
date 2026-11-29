@@ -7,12 +7,12 @@ async function initialise(){
   if(!res.ok)throw Error('Shared registration service not deployed');
   const config=await res.json();
   if(!config.publicInterestReady){
-   message('Sorry, this isn't working right now. Please try again soon.',true);
+   message('Sorry, this isn’t working right now. Please try again soon.',true);
    return;
   }
   form.hidden=false;ready=true;
   if(config.turnstileSiteKey){
-   if(!window.turnstile?.render){message('The quick check to prove you're not a bot didn't load. Please reload the page.',true);return}
+   if(!window.turnstile?.render){message('The quick check to prove you’re not a bot didn’t load. Please reload the page.',true);return}
    useTurnstile=true;
    challengeId=window.turnstile.render('#interest-challenge',{
     sitekey:config.turnstileSiteKey,
@@ -21,8 +21,8 @@ async function initialise(){
     'error-callback':()=>{challengeToken='';button.disabled=true;message('That check got interrupted. Please try again.',true)}
    });
   }else button.disabled=false;
-  message('It's free, and it doesn't sign you up to anything.');
- }catch{message('This form isn't switched on yet, so nothing you type here is sent or saved.',true)}
+  message('It’s free, and it doesn’t sign you up to anything.');
+ }catch{message('This form isn’t switched on yet, so nothing you type here is sent or saved.',true)}
 }
 form.addEventListener('submit',async event=>{
  event.preventDefault();
@@ -40,9 +40,9 @@ form.addEventListener('submit',async event=>{
   if(!response.ok)throw Error(result.error||'Shared registration could not be completed.');
   form.reset();challengeToken='';
   if(window.turnstile&&challengeId!==null)window.turnstile.reset(challengeId);
-  message('Thanks, you're on the list.');state.insertAdjacentHTML('beforeend',' Ready to be part of it? <a href="/member-join.html">Join free</a>.');
+  message('Thanks, you’re on the list.');state.insertAdjacentHTML('beforeend',' Ready to be part of it? <a href="/member-join.html">Join free</a>.');
  }catch(error){
-  message('We couldn't confirm your details were saved: '+error.message,true);
+  message('We couldn’t confirm your details were saved: '+error.message,true);
   challengeToken='';if(window.turnstile&&challengeId!==null)window.turnstile.reset(challengeId);
  }finally{button.disabled=useTurnstile}
 });
