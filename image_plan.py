@@ -500,6 +500,9 @@ HERO['news.html'] = 'hero-film.webp'
 # How the club works (29 Nov 2026): the yarning-circle image that came off the home page's clubhouse card.
 HERO['how-it-works.html'] = 'hero-trust.webp'
 ALT['hero-film.webp'] = 'Concept image of an outdoor community film night with a camera crew filming beside the crowd'
+# Hire the club (29 Nov 2026): the clubhouse and grandstand at sunset, unused until now.
+HERO['venue-hire.html'] = 'venue-home-hero.webp'
+ALT['venue-home-hero.webp'] = 'Concept image of a clubhouse with a deck and grandstand looking over a sand court at sunset'
 # Sports page reframe (29 Nov 2026, owner): a joyful top with plain-language numbers.
 # The hero becomes a mixed-age high five, the stat cards become number cards with no pictures
 # (their images did not match the stats), and sport 14 becomes "Your sport on sand" with a busy

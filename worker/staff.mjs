@@ -16,6 +16,7 @@
 import {fail,json,now,id,dbFor,payload,field,requireRole,ACCESS_GROUPS,audit} from './shared.mjs';
 import {requireMember} from './profiles.mjs';
 import {ensureNotify,enqueue} from './notify.mjs';
+import {ensureVenue,venueAction,VENUE_ACTIONS,venueData,bookingsToday} from './venue.mjs';
 
 export const AREAS={manage:'Management',bar:'Bar',kitchen:'Kitchen',coaching:'Coaching',events:'Events and functions',front:'Front desk',grounds:'Grounds and setup'};
 export const KINDS={full_time:'Full time',part_time:'Part time',casual:'Casual',contractor:'Contractor (invoices the club)',volunteer:'Volunteer (unpaid)'};
@@ -52,7 +53,7 @@ const DDL=[
  `CREATE TABLE IF NOT EXISTS club_staff_setup(key TEXT PRIMARY KEY,done_utc TEXT,done_by TEXT NOT NULL DEFAULT '',note TEXT NOT NULL DEFAULT '')`
 ];
 const ready=new WeakSet();
-async function ensureStaff(env,db){if(ready.has(env))return;for(const s of DDL)await db.prepare(s).run();await ensureNotify(env,db);ready.add(env)}
+async function ensureStaff(env,db){if(ready.has(env))return;for(const s of DDL)await db.prepare(s).run();await ensureNotify(env,db);await ensureVenue(env,db);ready.add(env)}
 
 const parse=(s,d=[])=>{try{return JSON.parse(s||'')??d}catch{return d}};
 const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!isNaN(Date.parse(v+'T00:00:00Z'))?v:'';
@@ -234,6 +235,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
  if(req.method==='POST'){
   const b=await payload(req,8000),action=field(b.action,20);
   if(ROSTER_ACTIONS.includes(action)){await rosterAction(db,identity.id,b,action,at);await audit(db,identity,'staff_'+action,'staff',field(b.id||b.shiftId||b.staffId||'',40)||action,at).run()}
+  else if(VENUE_ACTIONS.includes(action)){await venueAction(db,identity.id,b,action,at);await audit(db,identity,'venue_'+action,'venue',field(b.id||'',40)||action,at).run()}
   else if(action==='staff-add'){
    const who=field(b.member,120).toLowerCase();if(!who)fail(400,'Type the member’s username or email.','member_required');
    const m=await db.prepare("SELECT a.id FROM club_accounts a LEFT JOIN club_people p ON p.account_id=a.id WHERE a.role='member' AND a.state='active' AND (lower(a.username)=? OR lower(p.email)=?) LIMIT 1").bind(who,who).first();
@@ -270,7 +272,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
  const roster=shifts.map(s=>shiftOut(s,people));
  const setup=Object.fromEntries(((await db.prepare('SELECT * FROM club_staff_setup').all()).results||[]).map(x=>[x.key,{done:!!x.done_utc,at:x.done_utc,note:x.note}]));
  const duty=((await db.prepare('SELECT * FROM club_duty_logs ORDER BY day DESC LIMIT 30').all()).results||[]).map(d=>({day:d.day,who:people.find(p=>p.id===d.staff_id)?.firstName||'',closed:!!d.closed_utc,incidents:d.incidents,handover:d.handover,notes:d.notes}));
- return json({canEdit:true,today:today(),range:r,staff:people,roster,checks:rosterChecks(roster,active),timesheets:(await sheets(db,"t.state<>'approved' OR sh.day>=?",[addDays(r.from,-28)])).map(t=>sheetOut(t,people)),
+ return json({canEdit:true,today:today(),range:r,...await venueData(db),staff:people,roster,checks:rosterChecks(roster,active),timesheets:(await sheets(db,"t.state<>'approved' OR sh.day>=?",[addDays(r.from,-28)])).map(t=>sheetOut(t,people)),
   setup:SETUP.map(([key,label,link])=>({key,label,link,...(setup[key]||{done:false})})),duty,options});
 }
 
@@ -292,6 +294,9 @@ export async function memberWorkEndpoint(req,env,path,identity){
    if(!lead)fail(403,'Only the club manager and the events manager change the roster.','manager_only');
    if(action==='mark-exported'&&!meRow.is_manager)fail(403,'The club manager marks hours as sent to payroll.','manager_only');
    await rosterAction(db,identity.id,b,action,at);
+  }else if(VENUE_ACTIONS.includes(action)){
+   if(!lead)fail(403,'Only the events manager and the club manager handle bookings.','manager_only');
+   await venueAction(db,identity.id,b,action,at);
   }else if(action==='hours'){
    const sh=await db.prepare("SELECT * FROM club_shifts WHERE id=? AND staff_id=? AND state='published'").bind(field(b.shiftId,40),meRow.id).first();
    if(!sh)fail(404,'That shift isn’t one of yours.','not_found');
@@ -346,10 +351,11 @@ export async function memberWorkEndpoint(req,env,path,identity){
  const out={staff:me,lead,clubManager:!!meRow.is_manager,today:today(),options,myShifts,open,
   onDuty:dm?{who:dm.who,starts:dm.starts,ends:dm.ends}:null,team:onToday.map(s=>({who:s.who,area:s.areaLabel,starts:s.starts,ends:s.ends,duty:s.duty})),
   duty:dm&&dm.staffId===me.id?{day:today(),checks:parse(dutyToday?.checks_json,{}),notes:dutyToday?.notes||'',incidents:dutyToday?.incidents||'',handover:dutyToday?.handover||'',closed:!!dutyToday?.closed_utc,lastHandover:(await db.prepare('SELECT day,handover FROM club_duty_logs WHERE day<? ORDER BY day DESC LIMIT 1').bind(today()).first())||null}:null,
-  timesheets:mineSheets};
+  timesheets:mineSheets,bookingsToday:await bookingsToday(db,today())};
  if(lead){
   out.range=r;out.people=active.map(p=>({...p,hands:undefined}));out.roster=visible;out.checks=rosterChecks(visible,active);
   out.approvals=(await sheets(db,"t.state<>'approved'",[])).map(t=>sheetOut(t,people));
+  Object.assign(out,await venueData(db));
   out.dutyLogs=((await db.prepare('SELECT * FROM club_duty_logs ORDER BY day DESC LIMIT 14').all()).results||[]).map(d=>({day:d.day,who:people.find(p=>p.id===d.staff_id)?.firstName||'',closed:!!d.closed_utc,incidents:d.incidents,handover:d.handover,notes:d.notes}));
  }
  return json(out);

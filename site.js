@@ -3,7 +3,7 @@ const here = slug.includes('.') ? slug : slug + '.html';
 const pages = [
   ['index.html','Vision'],['sport-mixed-beach-volleyball.html','Beach volleyball'],['sports.html','All sand sports'],['flag-football.html','Flag football'],
   ['places.html','Three towns'],['programme.html','Events'],['film-club.html','Film club'],['news.html','Island news and live'],
-  ['facilities.html','Facilities & assets'],['space-planner.html','Space planner'],
+  ['facilities.html','Facilities & assets'],['venue-hire.html','Hire the club'],['space-planner.html','Space planner'],
   ['grants.html','Grants & investment'],['store.html','Store'],['sponsors.html','Sponsors'],['donate.html','Donate & screen'],['join.html','Join / nominate'],
   ['clubhouse.html','Clubhouse'],['member-home.html','My membership'],['club-admin.html','My Clubhouse'],
   ['webmaster-members.html','Members & onboarding'],['constitution.html','Constitution'],['sources.html','Sources']
@@ -11,7 +11,7 @@ const pages = [
 // The full page directory stays in the footer; the top navigation remains compact.
 const primaryPages = [
   ['index.html','Vision'],['sports.html','Sports'],['places.html','Three towns'],
-  ['facilities.html','Facilities'],['programme.html','Events'],['film-club.html','Film Club'],['news.html','News & live'],
+  ['facilities.html','Facilities'],['venue-hire.html','Hire the club'],['programme.html','Events'],['film-club.html','Film Club'],['news.html','News & live'],
   ['calendar.html','What’s on'],['grants.html','Funding'],['store.html','Store'],['image-gallery.html','Gallery'],['clubhouse.html','Club proposal'],['club-admin.html','My Clubhouse'],['club-login.html','Sign in']
 ];
 // Sports menu: every sport page, with a direct link to its rules and equipment.
@@ -79,7 +79,7 @@ fetch('/api/session',{credentials:'same-origin',cache:'no-store'})
  .catch(()=>{});
 // Shared navigation is assembled once for every page.
 const footerSections = [
-  ['Explore',[['sports.html','Sports catalogue'],['sports.html#survey','Sports survey'],['places.html','Three towns'],['facilities.html','Facilities & sites'],['calendar.html','What’s on'],['programme.html','Events & programme'],['film-club.html','Film club'],['image-gallery.html','Image gallery']]],
+  ['Explore',[['sports.html','Sports catalogue'],['sports.html#survey','Sports survey'],['places.html','Three towns'],['facilities.html','Facilities & sites'],['venue-hire.html','Hire the club'],['calendar.html','What’s on'],['programme.html','Events & programme'],['film-club.html','Film club'],['image-gallery.html','Image gallery']]],
   ['Build & back',[['member-join.html','Join free'],['join.html','Get involved'],['interest.html','Express interest'],['grants.html','Grants & funding'],['assets.html','Equipment wish list'],['donate.html','Screen funding concept'],['constitution.html','Draft constitution']]],
   ['Clubhouse & tools',[['clubhouse.html','Club proposal (illustrated)'],['member-home.html','My membership'],['club-admin.html','My Clubhouse (working dashboard)'],['club-login.html','Secure sign-in'],['social-studio.html','Social Studio']]]
 ];

@@ -106,3 +106,49 @@ test('committee hires, the manager rosters, staff enter hours, approved hours ex
  d=await f.call('pres','/api/committee/staff');
  assert.equal(d.roster.find(s=>s.day===plus(1)).staffId,null);assert.ok(d.timesheets.some(x=>x.id===sheet.id));
 });
+
+test('venue hire: spaces, enquiries, clashes, confirming and rostering a function',async t=>{
+ const f=fixture(t,{});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const eve=await join(f,'eveevents'),bob=await join(f,'bobbar');
+ for(const m of ['eveevents','bobbar'])await f.call('pres','/api/committee/staff','POST',{action:'staff-add',member:m});
+ let d=await f.call('pres','/api/committee/staff');const sid=n=>d.staff.find(s=>s.name.includes(n)).id;
+ await f.call('pres','/api/committee/staff','POST',{action:'staff-save',id:sid('eveevents'),position:'Events and entertainment manager',areas:['events','bar'],kind:'part_time',award:'clubs',rate:'34',events:true});
+ await f.call('pres','/api/committee/staff','POST',{action:'staff-save',id:sid('bobbar'),position:'Bar attendant',areas:['bar'],kind:'casual',award:'clubs',rate:'31'});
+ // Spaces
+ const room=b=>f.call(eve,'/api/member/work','POST',{action:'space-save',...b});
+ await room({name:'Conference room',kind:'room',seated:40,standing:60,hourly:'60',day:'400',features:'Screen, video calls, whiteboard'});
+ await room({name:'Function deck',kind:'function',seated:120,standing:200,hourly:'150',day:'1200',features:'Bar, deck over the courts'});
+ await f.call(bob,'/api/member/work','POST',{action:'space-save',name:'Nope',kind:'room'},403);
+ // Public enquiry is closed until switched on, then open.
+ const pub=await f.call(null,'/api/venue');assert.equal(pub.open,false);assert.equal(pub.spaces.length,2);
+ const enquiry={day:plus(20),starts:'18:00',ends:'23:00',kind:'function',title:'Sam’s 40th',guests:90,contactName:'Sam Fictional',contactEmail:'sam@example.test',bar:'tab',catering:'buffet',entertainment:'dj',spaceIds:[pub.spaces.find(s=>s.name==='Function deck').id],privacy:true};
+ assert.equal((await f.request(null,'/api/venue','POST',enquiry)).status,503);
+ f.env.SANDY_VENUE_ENQUIRIES='enabled';
+ assert.equal((await f.request(null,'/api/venue','POST',{...enquiry,privacy:false})).status,400);
+ const res=await f.request(null,'/api/venue','POST',enquiry);assert.equal(res.status,202);
+ const {ref}=await res.json();assert.match(ref,/^SS-[A-Z0-9]{6}$/);
+ // The events manager sees it, with contact details; ordinary staff see bookings only on the day, without them.
+ let w=await f.call(eve,'/api/member/work');const bk=w.bookings.find(b=>b.ref===ref);
+ assert.equal(bk.state,'enquiry');assert.equal(bk.contactEmail,'sam@example.test');assert.equal(bk.suggestedQuote,'750.00','5 hours at the hourly rate');
+ assert.equal((await f.call(bob,'/api/member/work')).bookings,undefined);
+ // A second booking in the same space and time clashes once either is confirmed.
+ const deck=pub.spaces.find(s=>s.name==='Function deck').id;
+ await f.call(eve,'/api/member/work','POST',{action:'booking-save',day:plus(20),starts:'20:00',ends:'22:00',kind:'community',title:'Quiz night',contactName:'Lee',spaceIds:[deck]});
+ await f.call(eve,'/api/member/work','POST',{action:'booking-state',id:bk.id,state:'confirmed'});
+ w=await f.call(eve,'/api/member/work');const quiz=w.bookings.find(b=>b.title==='Quiz night');
+ assert.ok(quiz.checks.some(c=>c.level==='stop'&&/Clashes with/.test(c.text)));
+ await f.call(eve,'/api/member/work','POST',{action:'booking-state',id:quiz.id,state:'confirmed'},409);
+ await f.call(eve,'/api/member/work','POST',{action:'booking-save',...enquiry,id:bk.id,guests:250,contactName:'Sam Fictional',quote:'1200',deposit:'300'});
+ w=await f.call(eve,'/api/member/work');
+ const sam=w.bookings.find(b=>b.id===bk.id);
+ for(const want of [/more than the 200/,/Bar needed/,/Catering needed/,/function supervisor/,/Deposit of \$300\.00 not marked as paid/])assert.ok(sam.checks.some(c=>want.test(c.text)),String(want));
+ // One click puts the function shifts on the roster as drafts, linked to the booking.
+ await f.call(eve,'/api/member/work','POST',{action:'booking-staff',id:bk.id});
+ await f.call(eve,'/api/member/work','POST',{action:'booking-staff',id:bk.id},409);
+ const shifts=(await f.call('pres','/api/committee/staff?from='+plus(20))).roster.filter(s=>s.bookingId===bk.id);
+ assert.deepEqual(shifts.map(s=>s.area).sort(),['bar','bar','events','front','kitchen','kitchen']);
+ assert.equal(shifts[0].starts,'17:30','starts with setup time');assert.equal(shifts[0].ends,'23:30','ends after pack-down');
+ // Cancelling the booking takes its unworked shifts off the roster.
+ await f.call(eve,'/api/member/work','POST',{action:'booking-state',id:bk.id,state:'cancelled',note:'Changed venue'});
+ assert.equal((await f.call('pres','/api/committee/staff?from='+plus(20))).roster.filter(s=>s.bookingId===bk.id).length,0);
+});

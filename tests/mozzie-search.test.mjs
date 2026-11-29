@@ -21,3 +21,8 @@ test('Ask Mozzie answers staff and pay questions',()=>{
  assert.equal(top('who sets pay rates').title,'Staff and rosters');
  assert.equal(top('duty manager').title,'Duty manager’s day');
 });
+test('Ask Mozzie answers venue hire questions',()=>{
+ assert.equal(top('hire the club').title,'Venue hire and functions');
+ assert.match(top('who confirms a booking').text,/Confirm \(blocked if it clashes\)/);
+ assert.equal(top('hire staff').title,'Taking someone on');
+});

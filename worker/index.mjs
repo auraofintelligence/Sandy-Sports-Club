@@ -33,6 +33,7 @@ import {storeEndpoint} from './store.mjs';
 import {sponsorsEndpoint} from './sponsors.mjs';
 import {publicPath,privateShell} from './public-assets.mjs';
 import {committeeStaffEndpoint,memberWorkEndpoint} from './staff.mjs';
+import {publicVenueEndpoint} from './venue.mjs';
 
 const defaults={
  'Cache-Control':'no-store, private',
@@ -86,6 +87,7 @@ async function route(req,env,path,effectiveIdentity){
    authConfigured:Boolean(env.SANDY_AUTH_PEPPER?.length>=32),operationalApprovals:env.SANDY_CLUB_APPROVALS==='enabled',
    livePublishing:false,smsEnabled:false,paymentsEnabled:false});
  if(path==='/api/news')return publicNewsEndpoint(req,env);
+ if(path==='/api/venue')return publicVenueEndpoint(req,env);
  const identity=effectiveIdentity===undefined?await identityFor(req,env):effectiveIdentity;
  if(path==='/api/session'||path.startsWith('/api/auth/')||path==='/api/accounts'||
   path.startsWith('/api/accounts/')||path==='/api/demo')

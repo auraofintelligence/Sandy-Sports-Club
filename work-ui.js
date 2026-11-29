@@ -12,19 +12,20 @@ const SHEET={submitted:'Sent to the manager',approved:'Approved',queried:'Please
 
 export function workUI({root,endpoint,committee=false,onLoad}){
  if(!root)return {load(){}};
- let data=null,tab='',msg='',bad=false,from='',editShift=null,editStaff=null,fixSheet=null;
+ let data=null,tab='',msg='',bad=false,from='',editShift=null,editStaff=null,fixSheet=null,editBooking=null,editSpace=null,show='live';
  async function call(body,query=''){
   const r=await fetch(endpoint+query,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'This isn’t available right now.');return d;
  }
  const q=()=>from?'?from='+from:'';
  async function load(m=''){try{data=await call(null,q());msg=m;bad=false;onLoad?.(data);render()}catch(e){root.innerHTML='<p class="club-status bad">'+esc(e.message)+'</p>'}}
- async function act(body,done){try{data=await call(body,q());msg=done;bad=false;editShift=null;editStaff=null;fixSheet=null;onLoad?.(data);render()}catch(e){msg=e.message;bad=true;render()}}
+ async function act(body,done){try{data=await call(body,q());msg=done;bad=false;editShift=null;editStaff=null;fixSheet=null;editBooking=null;editSpace=null;onLoad?.(data);render()}catch(e){msg=e.message;bad=true;render()}}
 
  const lead=()=>committee||data.lead;
  function tabs(){
   const t=[];
   if(!committee)t.push(['today','duty','Today',data.onDuty?'Duty manager: '+data.onDuty.who:'Who’s on'],['shifts','shift','My shifts',data.myShifts.filter(s=>s.day>=data.today).length+' coming up'],['open','hand','Open shifts',data.open.length?data.open.length+' up for grabs':'None right now']);
+  if(lead())t.push(['bookings','booking','Bookings',data.bookings.filter(b=>b.state==='enquiry').length+' new enquir'+(data.bookings.filter(b=>b.state==='enquiry').length===1?'y':'ies')],['spaces','room','Spaces',data.spaces.filter(s=>s.active).length+' to hire']);
   if(lead())t.push(['roster','roster','Roster','Build it, check it, publish'],['hours','timesheet','Hours to approve',(committee?data.timesheets.filter(x=>x.state!=='approved'):data.approvals).length+' waiting'],['team','staff','Team and cards','Blue cards, RSA, first aid']);
   if(committee)t.push(['staff','manager','Staff and pay','Hire, set pay, end'],['setup','check','Employer set-up',data.setup.filter(s=>s.done).length+' of '+data.setup.length+' done']);
   if(committee||data.clubManager)t.push(['payroll','pay','Payroll export','Approved hours for the pay run']);
@@ -38,6 +39,7 @@ export function workUI({root,endpoint,committee=false,onLoad}){
   const d=data;
   let h='<div class="wk-panel"><h3>'+wk('duty')+' On today, '+esc(nice(d.today))+'</h3>'+(d.onDuty?'<p class="wk-duty">'+wk('manager','wk-icon wk-icon-lg')+'<span><strong>'+esc(d.onDuty.who)+'</strong> is duty manager, '+esc(d.onDuty.starts+' to '+d.onDuty.ends)+'. If something comes up, they’re your first call.</span></p>':'<p class="wk-muted">No duty manager on the roster today.</p>')+
    (d.team.length?'<ul class="wk-list">'+d.team.map(s=>'<li>'+wk(AREA_ICON[Object.keys(d.options.areas).find(k=>d.options.areas[k]===s.area)]||'staff')+'<span><strong>'+esc(s.who)+'</strong> '+esc(s.area)+', '+esc(s.starts+' to '+s.ends)+(s.duty?' · duty manager':'')+'</span></li>').join('')+'</ul>':'')+'</div>';
+  if(d.bookingsToday?.length)h+='<div class="wk-panel"><h3>'+wk('booking')+' Functions on today</h3><ul class="wk-list">'+d.bookingsToday.map(b=>'<li class="wk-shift">'+wk('events','wk-icon wk-icon-lg')+'<div><strong>'+esc(b.starts+' to '+b.ends+' · '+b.title)+'</strong><span>'+esc([b.spaces.join(', '),b.guests?b.guests+' guests':'',b.bar!=='No bar'?b.bar:'',b.catering!=='No catering'?b.catering:'',b.entertainment!=='None'?b.entertainment:''].filter(Boolean).join(' · '))+'</span>'+(b.kids?'<small class="wk-check check">'+wk('card')+' Children attending</small>':'')+(b.runSheet?'<small>'+wk('note')+' '+esc(b.runSheet)+'</small>':'')+'</div></li>').join('')+'</ul></div>';
   if(d.duty){
    const du=d.duty,o=d.options,box=(k,l)=>'<label class="ops-check"><input type="checkbox" name="'+k+'"'+(du.checks[k]?' checked':'')+(du.closed?' disabled':'')+'> '+esc(l)+'</label>';
    h+='<form class="wk-panel" data-wk-duty><h3>'+wk('duty')+' Your duty log</h3>'+(du.lastHandover?.handover?'<p class="wk-handover">'+wk('note')+'<span><strong>Last handover ('+esc(nice(du.lastHandover.day))+'):</strong> '+esc(du.lastHandover.handover)+'</span></p>':'')+
@@ -149,10 +151,55 @@ export function workUI({root,endpoint,committee=false,onLoad}){
   const list=committee?data.duty:data.dutyLogs;
   return '<div class="wk-panel"><h3>'+wk('note')+' Duty logs</h3>'+(list.length?'<ul class="wk-list">'+list.map(l=>'<li class="wk-shift">'+wk(l.incidents?'alert':l.closed?'lock':'duty','wk-icon wk-icon-lg')+'<div><strong>'+esc(nice(l.day)+' · '+l.who)+(l.closed?'':' · still open')+'</strong>'+(l.incidents?'<small class="wk-check stop">'+esc(l.incidents)+'</small>':'')+(l.notes?'<small>'+esc(l.notes)+'</small>':'')+(l.handover?'<small>'+wk('swap')+' '+esc(l.handover)+'</small>':'')+'</div></li>').join('')+'</ul>':'<p class="wk-muted">No duty logs yet.</p>')+'</div>';
  }
+ const BSTATE_ICON={enquiry:'note',held:'lock',confirmed:'check',completed:'check',declined:'alert',cancelled:'alert'};
+ const NEXT={enquiry:[['held','Hold the date'],['confirmed','Confirm'],['declined','Decline']],held:[['confirmed','Confirm'],['enquiry','Back to enquiry'],['declined','Decline'],['cancelled','Cancel']],confirmed:[['completed','Mark as done'],['held','Back on hold'],['cancelled','Cancel']],declined:[['enquiry','Reopen']],cancelled:[['enquiry','Reopen']],completed:[]};
+ const opts=(list,v)=>Object.entries(list).map(([k,l])=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(l)+'</option>').join('');
+ function bookingForm(b={}){
+  const o=data.venueOptions,sp=data.spaces.filter(s=>s.active||b.spaceIds?.includes(s.id));
+  return '<form class="wk-form" data-wk-booking'+(b.id?' data-id="'+esc(b.id)+'"':'')+'>'+
+   '<label class="wk-wide">Name for it<input name="title" required maxlength="90" value="'+esc(b.title||'')+'" placeholder="e.g. Sam’s 40th, Rotary breakfast, beach volleyball clinic"></label>'+
+   '<label>What kind<select name="kind">'+opts(o.bookingKinds,b.kind)+'</select></label><label>Day<input type="date" name="day" required value="'+esc(b.day||data.today)+'"></label><label>Start<input type="time" name="starts" required value="'+esc(b.starts||'18:00')+'"></label><label>Finish<input type="time" name="ends" required value="'+esc(b.ends||'22:00')+'"></label>'+
+   '<label>Setup (mins before)<input type="number" name="setupMins" min="0" max="480" step="15" value="'+esc(b.setupMins??30)+'"></label><label>Pack-down (mins after)<input type="number" name="packdownMins" min="0" max="480" step="15" value="'+esc(b.packdownMins??30)+'"></label><label>Guests<input type="number" name="guests" min="0" value="'+esc(b.guests||'')+'"></label>'+
+   '<fieldset class="wk-wide"><legend>Spaces</legend>'+(sp.length?sp.map(s=>'<label class="ops-check"><input type="checkbox" name="spaceIds" value="'+esc(s.id)+'"'+(b.spaceIds?.includes(s.id)?' checked':'')+'> '+esc(s.name)+' (up to '+Math.max(s.seated,s.standing)+')</label>').join(''):'<span class="wk-muted">Add your spaces on the Spaces tile first.</span>')+'</fieldset>'+
+   '<label>Catering<select name="catering">'+opts(o.catering,b.catering)+'</select></label><label>Bar<select name="bar">'+opts(o.bar,b.bar)+'</select></label><label>Entertainment<select name="entertainment">'+opts(o.entertainment,b.entertainment)+'</select></label>'+
+   '<label class="ops-check"><input type="checkbox" name="kids"'+(b.kids?' checked':'')+'> Children attending</label>'+
+   '<label class="wk-wide">Entertainment details<input name="entertainmentNotes" maxlength="400" value="'+esc(b.entertainmentNotes||'')+'" placeholder="Who, set times, power and sound needs"></label>'+
+   '<label class="wk-wide">Screens, mics and room setup<input name="av" maxlength="300" value="'+esc(b.av||'')+'" placeholder="e.g. Projector, two mics, theatre seating for 40"></label>'+
+   '<label>Contact name<input name="contactName" required maxlength="80" value="'+esc(b.contactName||'')+'"></label><label>Email<input type="email" name="contactEmail" maxlength="120" value="'+esc(b.contactEmail||'')+'"></label><label>Phone<input name="contactPhone" maxlength="30" value="'+esc(b.contactPhone||'')+'"></label><label>Organisation<input name="organisation" maxlength="80" value="'+esc(b.organisation||'')+'"></label>'+
+   '<label>Quote ($)<input name="quote" inputmode="decimal" value="'+esc(b.quote&&b.quote!=='0.00'?b.quote:'')+'" placeholder="'+esc(b.suggestedQuote?'Suggested '+b.suggestedQuote:'')+'"></label><label>Deposit ($)<input name="deposit" inputmode="decimal" value="'+esc(b.deposit&&b.deposit!=='0.00'?b.deposit:'')+'"></label><label class="ops-check"><input type="checkbox" name="depositPaid"'+(b.depositPaid?' checked':'')+'> Deposit received</label>'+
+   '<label class="wk-wide">Notes<textarea name="notes" rows="2" maxlength="1000">'+esc(b.notes||'')+'</textarea></label>'+
+   '<label class="wk-wide">Run sheet for the night (staff see this on the day)<textarea name="runSheet" rows="3" maxlength="3000" placeholder="17:30 setup · 18:00 doors · 19:00 speeches · 19:30 buffet · 22:30 last drinks">'+esc(b.runSheet||'')+'</textarea></label>'+
+   '<div class="wk-actions"><button type="submit">'+(b.id?'Save booking':'Add booking')+'</button>'+(b.id?'<button type="button" class="outline" data-wk-cancel-edit>Cancel</button>':'')+'</div></form>';
+ }
+ function bookings(){
+  const d=data,live=['enquiry','held','confirmed'],list=d.bookings.filter(b=>show==='live'?live.includes(b.state):!live.includes(b.state));
+  return '<div class="wk-panel"><h3>'+wk('booking')+' Bookings</h3><p class="wk-muted">New enquiries from the Hire the club page land here. Hold the date while you sort a quote, then confirm. Payments aren’t taken on the site: the Treasurer sends the invoice.</p>'+
+   '<div class="fc-filter" role="group" aria-label="Show bookings"><button type="button" data-wk-show="live" aria-pressed="'+(show==='live')+'">Coming up</button><button type="button" data-wk-show="past" aria-pressed="'+(show!=='live')+'">Done, declined and cancelled</button></div>'+
+   '<details class="wk-add"'+(editBooking==='new'?' open':'')+'><summary>'+wk('open')+' Add a booking</summary>'+bookingForm()+'</details>'+
+   (list.length?'<ul class="wk-list">'+list.map(b=>editBooking===b.id?'<li>'+bookingForm(b)+'</li>':'<li class="wk-shift">'+wk(BSTATE_ICON[b.state]||'booking','wk-icon wk-icon-lg')+'<div><strong>'+esc(nice(b.day)+', '+b.starts+' to '+b.ends+' · '+b.title)+'</strong><span>'+esc(b.stateLabel+' · '+b.ref+' · '+b.kindLabel+(b.guests?' · '+b.guests+' guests':'')+(b.spaces.length?' · '+b.spaces.join(', '):''))+'</span>'+
+    '<span>'+esc([b.cateringLabel,b.barLabel,b.entertainment!=='none'?b.entertainmentLabel:''].filter(x=>x&&!/^No /.test(x)).join(' · '))+'</span>'+
+    '<small>'+wk('staff')+' '+esc(b.contactName+(b.organisation?', '+b.organisation:''))+(b.contactEmail?' · <a href="mailto:'+esc(b.contactEmail)+'?subject='+encodeURIComponent('Your booking '+b.ref)+'">'+esc(b.contactEmail)+'</a>':'')+(b.contactPhone?' · <a href="tel:'+esc(b.contactPhone.replace(/[^\d+]/g,''))+'">'+esc(b.contactPhone)+'</a>':'')+'</small>'+
+    (Number(b.quote)?'<small>'+wk('pay')+' Quote $'+esc(b.quote)+(Number(b.deposit)?' · deposit $'+esc(b.deposit)+(b.depositPaid?' received':' not yet received'):'')+'</small>':b.suggestedQuote&&Number(b.suggestedQuote)?'<small>'+wk('pay')+' Suggested quote from the space prices: $'+esc(b.suggestedQuote)+'</small>':'')+
+    (b.shifts?'<small>'+wk('roster')+' '+b.shifts+' shift'+(b.shifts>1?'s':'')+' on the roster</small>':'')+(b.stateNote?'<small>'+wk('note')+' '+esc(b.stateNote)+'</small>':'')+
+    b.checks.map(c=>'<small class="wk-check '+c.level+'">'+wk(c.level==='stop'?'alert':'note')+esc(c.text)+'</small>').join('')+
+    '</div><div class="wk-actions"><button type="button" class="outline" data-wk-edit-booking="'+esc(b.id)+'">Edit</button>'+(NEXT[b.state]||[]).map(([s,l])=>'<button type="button" class="'+(s==='confirmed'||s==='held'?'':'outline')+'" data-wk-bstate="'+s+'" data-id="'+esc(b.id)+'">'+esc(l)+'</button>').join('')+(['held','confirmed'].includes(b.state)?'<button type="button" class="outline" data-wk-bstaff="'+esc(b.id)+'">'+wk('roster')+' Put the shifts on the roster</button>':'')+'</div></li>').join('')+'</ul>':'<p class="wk-muted">Nothing here yet.</p>')+'</div>';
+ }
+ function spaceForm(s={}){
+  const o=data.venueOptions;
+  return '<form class="wk-form" data-wk-space'+(s.id?' data-id="'+esc(s.id)+'"':'')+'><label>Name<input name="name" required maxlength="60" value="'+esc(s.name||'')+'" placeholder="e.g. Conference room"></label><label>Type<select name="kind">'+opts(o.spaceKinds,s.kind)+'</select></label><label>Seated<input type="number" name="seated" min="0" value="'+esc(s.seated||'')+'"></label><label>Standing<input type="number" name="standing" min="0" value="'+esc(s.standing||'')+'"></label><label>Per hour ($)<input name="hourly" inputmode="decimal" value="'+esc(s.hourly&&s.hourly!=='0.00'?s.hourly:'')+'"></label><label>Full day ($)<input name="day" inputmode="decimal" value="'+esc(s.day&&s.day!=='0.00'?s.day:'')+'"></label><label>Order on the page<input type="number" name="sort" value="'+esc(s.sort||0)+'"></label>'+
+   '<label class="wk-wide">What’s included<input name="features" maxlength="400" value="'+esc(s.features||'')+'" placeholder="e.g. Big screen, video calls, air con, tea and coffee, accessible toilet"></label>'+
+   '<label class="ops-check"><input type="checkbox" name="public"'+(s.public===false?'':' checked')+'> Show on the Hire the club page</label><label class="ops-check"><input type="checkbox" name="active"'+(s.active===false?'':' checked')+'> Available to book</label>'+
+   '<div class="wk-actions"><button type="submit">'+(s.id?'Save space':'Add space')+'</button>'+(s.id?'<button type="button" class="outline" data-wk-cancel-edit>Cancel</button>':'')+'</div></form>';
+ }
+ function spaces(){
+  const d=data;
+  return '<div class="wk-panel"><h3>'+wk('room')+' Spaces to hire</h3><p class="wk-muted">The conference room, function areas, courts and lawn. What you set here shows on the public Hire the club page.</p><details class="wk-add"><summary>'+wk('open')+' Add a space</summary>'+spaceForm()+'</details><ul class="wk-list">'+
+   d.spaces.map(s=>editSpace===s.id?'<li>'+spaceForm(s)+'</li>':'<li class="wk-shift">'+wk(s.kind==='room'?'room':s.kind==='kitchen'?'kitchen':s.kind==='function'?'events':'grounds','wk-icon wk-icon-lg')+'<div><strong>'+esc(s.name)+(s.active?'':' · not available')+(s.public?'':' · hidden from the public page')+'</strong><span>'+esc(s.kindLabel+' · '+(s.seated?s.seated+' seated':'')+(s.seated&&s.standing?', ':'')+(s.standing?s.standing+' standing':'')+(Number(s.hourly)?' · $'+s.hourly+'/hr':'')+(Number(s.day)?' · $'+s.day+' a day':''))+'</span>'+(s.features?'<small>'+esc(s.features)+'</small>':'')+'</div><div class="wk-actions"><button type="button" class="outline" data-wk-edit-space="'+esc(s.id)+'">Edit</button></div></li>').join('')+'</ul></div>';
+ }
  function render(){
   if(!data)return;
   if(!committee&&!data.staff){root.innerHTML='';return}
-  const panel={today,shifts,open,roster,hours,team,staff,setup,payroll,logs}[tab];
+  const panel={today,shifts,open,roster,hours,team,staff,setup,payroll,logs,bookings,spaces}[tab];
   const body=tabs();
   root.innerHTML='<p role="status" class="wk-msg'+(bad?' bad':'')+'">'+esc(msg)+'</p>'+body+(panel?panel():'');
  }
@@ -167,6 +214,8 @@ export function workUI({root,endpoint,committee=false,onLoad}){
   if(f.matches('[data-wk-cred]'))return act({action:'cred-save',staffId:f.dataset.wkCred,kind:val(f,'kind'),expiresOn:val(f,'expiresOn'),note:val(f,'note')},'Saved.');
   if(f.matches('[data-wk-add]'))return act({action:'staff-add',member:val(f,'member'),startedOn:val(f,'startedOn')},'Added. Now set their job, pay and areas.');
   if(f.matches('[data-wk-staff]'))return act({action:'staff-save',id:f.dataset.wkStaff,position:val(f,'position'),kind:val(f,'kind'),award:val(f,'award'),level:val(f,'level'),rate:val(f,'rate'),payrollId:val(f,'payrollId'),startedOn:val(f,'startedOn'),areas:[...f.querySelectorAll('[name=areas]:checked')].map(i=>i.value),manager:f.elements.manager.checked,events:f.elements.events.checked,canDuty:f.elements.canDuty.checked},'Saved.');
+  if(f.matches('[data-wk-booking]')){const n=x=>f.elements[x];return act({action:'booking-save',id:f.dataset.id||'',title:val(f,'title'),kind:val(f,'kind'),day:val(f,'day'),starts:val(f,'starts'),ends:val(f,'ends'),setupMins:val(f,'setupMins'),packdownMins:val(f,'packdownMins'),guests:val(f,'guests'),spaceIds:[...f.querySelectorAll('[name=spaceIds]:checked')].map(i=>i.value),catering:val(f,'catering'),bar:val(f,'bar'),entertainment:val(f,'entertainment'),kids:n('kids').checked,entertainmentNotes:val(f,'entertainmentNotes'),av:val(f,'av'),contactName:val(f,'contactName'),contactEmail:val(f,'contactEmail'),contactPhone:val(f,'contactPhone'),organisation:val(f,'organisation'),quote:val(f,'quote'),deposit:val(f,'deposit'),depositPaid:n('depositPaid').checked,notes:val(f,'notes'),runSheet:val(f,'runSheet')},f.dataset.id?'Booking saved.':'Booking added as an enquiry.')}
+  if(f.matches('[data-wk-space]'))return act({action:'space-save',id:f.dataset.id||'',name:val(f,'name'),kind:val(f,'kind'),seated:val(f,'seated'),standing:val(f,'standing'),hourly:val(f,'hourly'),day:val(f,'day'),sort:val(f,'sort'),features:val(f,'features'),public:f.elements.public.checked,active:f.elements.active.checked},'Space saved.');
   if(f.matches('[data-wk-payroll]')){location.href=endpoint+'/payroll.csv?from='+encodeURIComponent(val(f,'from'))+'&to='+encodeURIComponent(val(f,'to'));msg='Downloading. Once it’s in the payroll software, mark these as sent.';bad=false;return}
  });
  root.addEventListener('click',e=>{
@@ -174,10 +223,15 @@ export function workUI({root,endpoint,committee=false,onLoad}){
   const d=b.dataset;
   if(d.wkTab){tab=d.wkTab;msg='';render();root.querySelector('[data-wk-tab="'+tab+'"]')?.focus();return}
   if(d.wkFrom){from=d.wkFrom;load();return}
+  if(d.wkShow){show=d.wkShow;render();return}
+  if(d.wkEditBooking){editBooking=d.wkEditBooking;render();return}
+  if(d.wkEditSpace){editSpace=d.wkEditSpace;render();return}
+  if(d.wkBstate){const note=['declined','cancelled'].includes(d.wkBstate)?prompt('A short note for the record (optional)')??'':'';act({action:'booking-state',id:d.id,state:d.wkBstate,note},{held:'Date held.',confirmed:'Confirmed. Now put the shifts on the roster.',completed:'Marked as done.',declined:'Declined.',cancelled:'Cancelled. Its unworked shifts came off the roster.',enquiry:'Back to enquiry.'}[d.wkBstate]);return}
+  if(d.wkBstaff)return act({action:'booking-staff',id:d.wkBstaff},'Draft shifts added to the roster. Give them to people, then publish.');
   if(b.hasAttribute('data-wk-publish'))return act({action:'publish',from:data.range.from,to:data.range.to},'Published. Staff have been told.');
   if(d.wkEditShift){editShift=d.wkEditShift;render();return}
   if(d.wkEditStaff){editStaff=d.wkEditStaff;render();return}
-  if(b.hasAttribute('data-wk-cancel-edit')){editShift=null;editStaff=null;render();return}
+  if(b.hasAttribute('data-wk-cancel-edit')){editShift=null;editStaff=null;editBooking=null;editSpace=null;render();return}
   if(d.wkCancelShift){if(confirm('Remove this shift? Anyone rostered on it will be told.'))act({action:'shift-cancel',id:d.wkCancelShift},'Shift removed.');return}
   if(d.wkAssign)return act({action:'assign',shiftId:d.wkAssign,staffId:d.staff},'Shift given. They’ve been told.');
   if(d.wkApprove)return act({action:'approve',id:d.wkApprove},'Approved.');

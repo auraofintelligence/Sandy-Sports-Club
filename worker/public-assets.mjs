@@ -364,6 +364,8 @@ export const PUBLIC_FILES=Object.freeze([
  "assets/work-icons.svg",
  "member-film.js",
  "member-work.js",
+ "venue-hire.html",
+ "venue-hire.js",
  "work-ui.js",
  "badges.js",
  "calendar.css",

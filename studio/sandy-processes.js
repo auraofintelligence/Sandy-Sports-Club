@@ -16,6 +16,7 @@ export const ACTORS=Object.freeze({
  eventsManager:{label:'Events and entertainment manager',kind:'member'},
  dutyManager:{label:'Duty manager on the day',kind:'member'},
  payroll:{label:'Payroll software (reports to the ATO)',kind:'outside'},
+ hirer:{label:'Person hiring the club',kind:'outside'},
  steward:{label:'Partner steward',kind:'outside'}
 });
 // My Membership tabs, in the order they appear (a test checks this against member-home.html).
@@ -40,5 +41,6 @@ export const WORKFLOWS=Object.freeze([
  {key:'roster',title:'Roster',steps:[['Build two weeks of shifts, function shifts linked to the booking','clubManager'],['Site checks: duty manager, RSA on the bar, blue cards for coaches, food safety, first aid','site'],['Publish: everyone rostered is told','clubManager'],['Hand up for an open shift','staff'],['Give the shift','eventsManager'],['Changes and cancellations: the person is told straight away','site']]},
  {key:'duty',title:'Duty manager’s day',steps:[['Open up: site, first aid, bar, kitchen, kids sessions, cash float','dutyManager'],['Notes, and anything that went wrong','dutyManager'],['Close up: cash-up, bar locked, kitchen clean, site locked','dutyManager'],['Handover note, then close the day','dutyManager'],['Managers told; the next duty manager sees the handover','site']]},
  {key:'pay',title:'Hours to pay day',steps:[['Enter hours after each shift','staff'],['Approve, or ask them to check','clubManager'],['Corrections keep the earlier values','site'],['Approved hours exported for the pay period','clubManager'],['Award rates, tax, super, STP report, pay slips within one working day','payroll'],['Super in each fund within 7 business days of payday','payroll'],['Time and wage records kept 7 years','site']]},
+ {key:'booking',title:'Venue hire and functions',steps:[['Enquiry on the Hire the club page: date, people, food, drinks, music','hirer'],['Shows on the Bookings tile with a suggested quote and any clashes','site'],['Hold the date, send the quote','eventsManager'],['Confirm (blocked if it clashes)','eventsManager'],['Invoice and deposit, nothing paid on the site','money'],['Shifts for bar, kitchen and a function supervisor added to the roster','eventsManager'],['On the night: duty manager in charge, run sheet on everyone’s Today tile','dutyManager'],['Marked as done','eventsManager']]},
  {key:'access',title:'Officer access',steps:[['Committee resolution','committee'],['Reserve the account, send a one-time invite','accounts'],['Signs in and sees their desks','officers'],['Handover when the office changes','officers'],['Changing who can do what: a resolution, then Schedule 1','committee']]}
 ]);
