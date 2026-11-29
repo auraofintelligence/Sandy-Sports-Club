@@ -1,0 +1,303 @@
+:root{--ink:#102d40;--teal:#087d89;--mint:#eaf8f4;--line:#c7dde0;--muted:#506874;--deep:#102d40;--studio-ink:#102d40;--studio-teal:#087d89;--studio-line:#c7dde0}
+.studio-intro{max-width:1360px;padding:2.2rem 1.3rem 1.2rem;margin:auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,.65fr);gap:2rem;align-items:center}
+.studio-intro h1{font-size:clamp(2.4rem,5vw,4rem);line-height:1.06;margin:.25rem 0 .65rem}
+.studio-intro p{max-width:74ch}
+.studio-intro img{width:min(100%,260px);height:auto;justify-self:center;filter:drop-shadow(0 12px 18px #102d4022)}
+.studio-quick-links,.studio-bottom-links{display:flex;flex-wrap:wrap;gap:.6rem 1rem}
+.studio-quick-links a,.studio-bottom-links a{font-weight:800;color:#0b5f70;text-underline-offset:4px}
+.studio-content{max-width:1360px;margin:auto;padding:0 1.2rem 4rem}
+.studio-security{display:flex;align-items:start;gap:.8rem;flex-wrap:wrap;background:#fff3d9;border:1px solid #efc77f;border-radius:12px;padding:.85rem 1rem;margin:0 0 1rem;color:#634616;font-size:.86rem}
+.studio-security strong{flex:0 1 260px}.studio-security span{flex:2 1 540px}
+.studio-highlights{display:flex;flex-wrap:wrap;gap:.65rem;margin:.8rem 0}
+.studio-highlights span{background:#eaf6f4;border:1px solid #c8e5df;border-radius:100px;padding:.45rem .85rem;font-size:.78rem;color:#1c5363}
+.studio-highlights strong{color:#006b79}
+#social-planner-desk{width:100%;min-width:0}
+.studio-content .annual-root{margin:1.1rem 0 2rem}
+.studio-content .annual-planner{background:#fff;border:1px solid #d8e6e4;border-radius:18px;padding:1.15rem}
+.studio-content :is(.annual-planner,.annual-root,.annual-modal,.annual-day-dialog){color:#102d40}
+.studio-content .annual-annual-limit-pair input[type=number]{color:#102d40}
+.studio-content .annual-month-grid button{cursor:pointer}
+.studio-content .annual-calendar-days button{cursor:pointer}
+.studio-content .annual-calendar-post-icon{font-size:1rem}
+.studio-content .annual-root a{color:#08758b}
+.studio-content .annual-root :is(button,input,textarea,select){font-family:inherit}
+.studio-content .annual-root .button{border-radius:9px}
+.studio-content .annual-root .annual-calendar-day[aria-pressed=true]{outline:2px solid #058497}
+.studio-handoff{border:1px solid #c0dfe1;border-radius:17px;padding:1.4rem;background:#f6fbfb;margin:1.3rem 0}
+.studio-handoff-head{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.3rem}
+.studio-handoff-head>div:first-child{max-width:75ch}
+.studio-handoff-head h2{font-size:clamp(1.5rem,3vw,2.15rem);margin:.2rem 0}
+.studio-handoff-head p{margin:.4rem 0}
+.studio-lock{max-width:225px;background:#e5f2f3;border-radius:10px;padding:.8rem}
+.studio-lock strong,.studio-lock small{display:block}.studio-lock small{font-size:.74rem;line-height:1.45;margin-top:.2rem}
+.studio-handoff-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr);gap:1.1rem}
+.studio-handoff-form,.studio-handoff-aside{background:white;border-radius:14px;padding:1.15rem;min-width:0;border:1px solid #d5e8e7}
+.studio-handoff-form label{display:block;font-size:.85rem;font-weight:750;margin:.55rem 0}
+.studio-handoff-form input,.studio-handoff-form select,.studio-handoff-form textarea{display:block;width:100%;margin-top:.3rem;border:1px solid #a2c2c4;border-radius:8px;min-height:40px;padding:.55rem .7rem;color:#102d40;background:#fff;font:inherit}
+.studio-handoff-form textarea{resize:vertical;min-height:74px}
+.studio-form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.studio-small{color:#526b72;font-size:.82rem;line-height:1.55}
+.studio-buttons{display:flex;flex-wrap:wrap;gap:.55rem;margin:.85rem 0}.studio-buttons button{cursor:pointer}
+.studio-record{border-top:1px solid #dce7eb;padding:.85rem 0}.studio-record h4{font-size:1.03rem;margin:.18rem 0}.studio-record p{font-size:.8rem;margin:.25rem 0}
+.studio-record button{border:1px solid #a2c9cc;background:#fff;color:#075a6a;border-radius:7px;padding:.35rem .6rem;font-weight:700;font-size:.8rem;margin-right:.3rem;cursor:pointer}
+.studio-record-tag{display:inline-block;border-radius:5px;padding:.18rem .45rem;background:#e8f4f4;color:#275765;font-size:.75rem;font-weight:650}
+.studio-revision{border-bottom:1px solid #e2eced;padding:.6rem 0;font-size:.8rem}
+.studio-bottom-links{margin-top:1.7rem;border-top:1px solid #c6dddf;padding-top:1.1rem}
+.studio-dialog{border:1px solid #a3c5c5;border-radius:14px;padding:1.2rem;max-width:min(720px,calc(100vw - 2rem));width:100%;box-shadow:0 25px 95px #092a3457}
+.studio-dialog::backdrop{background:#0b2e3e96}
+.studio-dialog pre{background:#f1f8f6;border-radius:9px;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;font-size:.8rem}
+.studio-error{background:#feece8;color:#8a2e21;padding:1rem;border-radius:10px}
+@media(max-width:900px){.studio-handoff-grid{grid-template-columns:1fr}.studio-intro{grid-template-columns:1fr 160px;gap:1rem}}
+@media(max-width:630px){.studio-intro{grid-template-columns:1fr;padding:1.4rem 1rem}.studio-intro img{display:none}.studio-content{padding:0 .65rem 2rem}.studio-form-pair{grid-template-columns:1fr}.studio-handoff{padding:.7rem}.studio-handoff-form,.studio-handoff-aside{padding:.75rem}.studio-highlights span{font-size:.7rem}.studio-content .annual-planner{padding:.55rem}}
+
+/* Explicit topic activation: no misleading daily minimum when every layer is off. */
+.annual-calendar-empty{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;margin:.8rem 0 1.05rem;padding:.9rem 1rem;border:1px solid #dfbd7f;border-radius:13px;background:#fff6e3;color:#684915}
+.annual-calendar-empty strong{font-weight:850;flex:0 0 auto}.annual-calendar-empty span{font-size:.85rem;flex:1 1 300px}
+.annual-calendar-empty button{margin-left:auto;background:#fff!important;color:#094f61!important;border:1px solid #2c7580!important}
+.annual-topic-quickpanel{margin:.3rem 0 1.05rem;padding:1rem;border:1px solid #aadbd6;border-radius:13px;background:#effaf7}
+.annual-topic-quickpanel h3{font-size:1.05rem;margin:0 0 .3rem;color:#144d5a}
+.annual-topic-quickpanel p{font-size:.84rem;color:#37636a;margin:0 0 .75rem}
+.annual-quick-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.5rem}
+.annual-quick-topic{display:flex;align-items:center;gap:.5rem;min-height:46px;border:1px solid #b3d9d5;border-radius:9px;background:#fff;padding:.5rem .65rem;cursor:pointer;font-size:.83rem;font-weight:750}
+.annual-quick-topic:has(input:checked){background:#d8f3e6;border-color:#178675;box-shadow:inset 0 0 0 1px #178675}
+.annual-quick-topic input{accent-color:#0a8284;flex:none;width:17px;height:17px}
+.annual-quick-topic>span:nth-of-type(1){font-size:1.1rem}
+.annual-pattern-status{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .75rem;padding:.72rem .85rem;margin:0 0 .75rem;background:#e2f5eb;color:#144f3c;border-radius:10px;font-size:.83rem}
+.annual-pattern-status.empty{background:#fff2dc;color:#76520d}
+.annual-pattern-status strong{font-weight:850}.annual-pattern-status span:not(.annual-scope-note){flex:1 1 225px}
+.annual-pattern-status .annual-scope-note{width:100%;border-top:1px solid #a7c9b6;padding-top:.55rem;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.6rem}
+.annual-pattern-status .button{border:1px solid #468b86!important;background:#fff!important;color:#0b5861!important}
+@media(max-width:590px){.annual-quick-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.annual-quick-topic{font-size:.74rem;line-height:1.25}.annual-calendar-empty button{margin-left:0}}
+
+/* Calendar density upgrade (Nov 2026): keep every post icon, but pack by time,
+   left-to-right and top-to-bottom. A narrow embedded browser is not a wide desktop. */
+.studio-content .annual-calendar-shell{container-type:inline-size}
+.studio-content .annual-calendar-day{
+  justify-content:flex-start;
+  align-items:stretch;
+  gap:5px;
+  min-width:0;
+  min-height:88px;
+}
+.studio-content .annual-calendar-day-top{flex:0 0 auto}
+.studio-content .annual-calendar-icons{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(16px,18px));
+  justify-content:start;
+  justify-items:center;
+  align-items:center;
+  align-content:start;
+  gap:3px 2px;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  flex:0 0 auto;
+  white-space:normal;
+}
+.studio-content .annual-calendar-icons>.annual-calendar-post-icon{
+  display:grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  min-width:0;
+  min-height:0;
+  line-height:1;
+  font-size:15px;
+  text-align:center;
+  white-space:nowrap;
+}
+.studio-content .annual-calendar-dots{margin-top:auto;flex:0 0 auto}
+
+/* The eighth "Week total" column steals too much width from the seven dates in
+   half-screen / side-bar browsers. Keep it, but move it under its own week. */
+@container (max-width:790px){
+  .studio-content .annual-calendar-weekdays,
+  .studio-content .annual-calendar-week-row{
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:4px;
+  }
+  .studio-content .annual-calendar-weekdays>span:last-child{display:none}
+  .studio-content .annual-calendar-week-total{
+    grid-column:1/-1;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-end;
+    gap:.55rem;
+    min-height:26px;
+    padding:3px 8px;
+    border-radius:7px;
+  }
+  .studio-content .annual-calendar-week-total strong{font-size:.8rem;line-height:1.2}
+  .studio-content .annual-calendar-week-total span{font-size:.7rem}
+  .studio-content .annual-calendar-week-total span:last-child{display:inline}
+  .studio-content .annual-calendar-day{padding:5px 3px}
+}
+@container (max-width:480px){
+  .studio-content .annual-calendar-weekdays,
+  .studio-content .annual-calendar-week-row{gap:2px}
+  .studio-content .annual-calendar-day{
+    border-radius:7px;
+    min-height:70px;
+    gap:3px;
+    padding:4px 2px;
+  }
+  .studio-content .annual-calendar-weekdays>span{font-size:.61rem;letter-spacing:0}
+  .studio-content .annual-calendar-day-top{gap:1px}
+  .studio-content .annual-calendar-day-top strong{font-size:.8rem}
+  .studio-content .annual-calendar-count{min-width:13px;font-size:.57rem;padding:1px 2px}
+  .studio-content .annual-calendar-icons{
+    grid-template-columns:repeat(auto-fit,minmax(14px,16px));
+    gap:2px 1px;
+  }
+  .studio-content .annual-calendar-icons>.annual-calendar-post-icon{
+    width:16px;
+    height:16px;
+    font-size:13px;
+  }
+  .studio-content .annual-calendar-week-total{min-height:22px;padding:2px 5px}
+  .studio-content .annual-calendar-week-total span:last-child{display:none}
+}
+
+/* Explicit three-way temporal language and contrast: date status is not inferred
+   from a faint grey/green tint alone. Holiday marks remain independent. */
+.studio-content .annual-calendar-day.past{
+  background:#e4e9ed;
+  border:1px solid #8b9ea8;
+  color:#355363;
+  border-left:4px solid #697f8c;
+}
+.studio-content .annual-calendar-day.future{
+  background:#eaf6ff;
+  border:1px solid #75b0d0;
+  color:#174962;
+  border-left:4px solid #177da8;
+}
+.studio-content .annual-calendar-day.today,
+.studio-content .annual-calendar-day.today.public-holiday,
+.studio-content .annual-calendar-day.today.long-weekend{
+  background:#b5efd5;
+  border:3px solid #006e54;
+  color:#074f3f;
+  outline:2px solid #fac450;
+  outline-offset:0;
+  box-shadow:0 0 0 2px #ffffff;
+}
+.studio-content .annual-calendar-day.today .annual-calendar-day-top strong{color:#064c3b}
+.studio-content .annual-calendar-day.past .annual-calendar-count{background:#637f90}
+.studio-content .annual-calendar-day.future .annual-calendar-count{background:#147ba6}
+.studio-content .annual-calendar-day.today .annual-calendar-count{background:#00694e}
+.studio-content .annual-calendar-period{
+  display:inline-flex;
+  align-self:flex-start;
+  align-items:center;
+  min-height:14px;
+  max-width:100%;
+  margin-top:0;
+  border-radius:4px;
+  font-size:.58rem;
+  line-height:1.1;
+  font-weight:900;
+  letter-spacing:.025em;
+  padding:2px 4px;
+  color:#fff;
+}
+.studio-content .annual-calendar-period.past{background:#617986}
+.studio-content .annual-calendar-period.today{background:#005c45;color:#fff}
+.studio-content .annual-calendar-period.future{background:#167ca5}
+.studio-content .annual-temporal-key{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin:0 0 .85rem;
+}
+.studio-content .annual-date-key{
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  flex:1 1 150px;
+  padding:.5rem .65rem;
+  border:1px solid;
+  border-left-width:5px;
+  border-radius:8px;
+  min-width:0;
+}
+.studio-content .annual-date-key strong{
+  font-weight:900;
+  font-size:.78rem;
+  white-space:nowrap;
+  letter-spacing:.04em;
+}
+.studio-content .annual-date-key small{font-size:.72rem;font-weight:650;line-height:1.3}
+.studio-content .annual-date-key.past{background:#e4e9ed;border-color:#879eab;color:#2d5261}
+.studio-content .annual-date-key.today{background:#b5efd5;border-color:#006e54;color:#064c3b}
+.studio-content .annual-date-key.future{background:#eaf6ff;border-color:#2788b3;color:#144e6b}
+.studio-content .annual-month-navigation{flex-wrap:wrap}
+.studio-content .annual-month-navigation .annual-jump-today{
+  min-height:38px;
+  width:auto;
+  height:auto;
+  border-radius:100px;
+  background:#006e54;
+  border:1px solid #006e54;
+  color:#fff;
+  font-size:.8rem;
+  font-weight:850;
+  line-height:1.1;
+  padding:.5rem .8rem;
+  white-space:nowrap;
+}
+.studio-content .annual-month-navigation .annual-jump-today:hover:not(:disabled){background:#005540}
+.studio-content .annual-month-navigation .annual-jump-today:disabled{opacity:.45;cursor:not-allowed}
+.studio-content .annual-calendar-legend .annual-legend-past,
+.studio-content .annual-calendar-legend .annual-legend-today,
+.studio-content .annual-calendar-legend .annual-legend-future{
+  display:inline-flex;
+  border-radius:6px;
+  padding:.25rem .5rem;
+  font-size:.73rem;
+  font-weight:900;
+}
+.studio-content .annual-calendar-legend .annual-legend-past{background:#e4e9ed;color:#2d5261}
+.studio-content .annual-calendar-legend .annual-legend-today{background:#b5efd5;color:#064c3b}
+.studio-content .annual-calendar-legend .annual-legend-future{background:#eaf6ff;color:#144e6b}
+@container (max-width:480px){
+  .studio-content .annual-calendar-day.past{border-left-width:3px}
+  .studio-content .annual-calendar-day.future{border-left-width:3px}
+  .studio-content .annual-calendar-day.today{border-width:2px}
+  .studio-content .annual-calendar-period{min-height:11px;padding:1px 2px;font-size:.46rem;letter-spacing:0}
+  .studio-content .annual-date-key{flex:1 1 100px;gap:.35rem;padding:.4rem}
+  .studio-content .annual-date-key strong{font-size:.68rem}
+  .studio-content .annual-date-key small{font-size:.63rem}
+}
+
+/* User-led brainstorm. PLFC's separate brainstorming workflow remains optional,
+   with no canned content or implied committee approval. */
+.studio-ideas{background:#f7fbfa;border:1px solid #b8dad9;border-radius:16px;margin:1.4rem 0;overflow:hidden}
+.studio-ideas>summary{display:flex;justify-content:space-between;gap:.5rem 1rem;align-items:center;flex-wrap:wrap;padding:1rem 1.2rem;cursor:pointer;color:#10566a;font-weight:900;font-size:1.04rem}
+.studio-ideas>summary small{color:#5d7480;font-size:.75rem;font-weight:550}
+.studio-ideas[open]>summary{border-bottom:1px solid #d6e8e7;background:#edf7f4}
+.studio-ideas-inner{padding:1.1rem}
+.studio-ideas-inner>p{font-size:.86rem;color:#4e6971;line-height:1.55;margin:.1rem 0 .9rem}
+.studio-ideas-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:1rem}
+.studio-ideas-form,.studio-ideas-results{background:#fff;border:1px solid #d7e9e7;border-radius:11px;padding:1.05rem;min-width:0}
+.studio-ideas-form label{display:block;font-size:.84rem;font-weight:750;margin-bottom:.75rem}
+.studio-ideas-form input,.studio-ideas-form textarea,.studio-ideas-form select{display:block;width:100%;border:1px solid #aec7c7;background:#fff;color:#103e50;border-radius:8px;padding:.55rem;margin-top:.32rem;min-height:39px;font:inherit}
+.studio-ideas-form textarea{min-height:85px;resize:vertical}
+.studio-ideas-form input[type=hidden]{display:none}
+.studio-ideas-heading{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.studio-ideas-heading h3{margin:.15rem 0;font-size:1.1rem}
+.studio-ideas-heading label{font-size:.79rem}
+.studio-ideas-heading select{border:1px solid #aac8c7;border-radius:7px;padding:.36rem .5rem}
+.studio-ideas-results{max-height:650px;overflow:auto}
+.studio-idea-item{border-top:1px solid #deebed;padding:.9rem 0}
+.studio-idea-item-top{display:flex;gap:.4rem 1rem;justify-content:space-between;align-items:start}
+.studio-idea-item-top strong{font-size:.93rem;color:#174c5a}
+.studio-idea-item-top span{font-size:.7rem;background:#e4f2ec;color:#19634d;border-radius:5px;padding:.2rem .4rem;white-space:nowrap}
+.studio-idea-item p{font-size:.81rem;margin:.3rem 0;color:#435d65;overflow-wrap:anywhere}
+.studio-idea-item small{display:block;color:#5a7179;font-size:.72rem;line-height:1.4}
+.studio-idea-item .studio-buttons{gap:.35rem}
+.studio-idea-item button{border:1px solid #a0c4c8;border-radius:7px;color:#0f5969;background:#fff;font-weight:750;font-size:.74rem;cursor:pointer;padding:.35rem .5rem}
+.studio-idea-item button:hover{background:#eaf6f4}
+@media(max-width:850px){.studio-ideas-layout{grid-template-columns:1fr}.studio-ideas-results{max-height:450px}}
+@media(max-width:620px){.studio-ideas-inner{padding:.65rem}.studio-ideas>summary{padding:.8rem}.studio-ideas-form,.studio-ideas-results{padding:.75rem}}
