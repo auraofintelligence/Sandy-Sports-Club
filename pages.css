@@ -283,3 +283,16 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .founder-link-card p{margin:.2rem 0 0}
 .founder-kit .wk-icon-lg{margin-bottom:.5rem}
 .founder-h-ico{width:1.6rem;height:1.6rem;vertical-align:-.2em;margin-right:.5rem;color:#0d7a88}
+.founder-cal{display:grid;gap:.8rem;max-width:900px}
+.founder-cal .button[disabled]{opacity:.85;cursor:default}
+.founder-example{display:inline-block;margin-left:.4rem;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#eef0f2;color:#5b6b78;border-radius:999px;padding:.12rem .5rem}
+.founder-posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;max-width:1200px}
+.founder-post{background:#fff;border-radius:16px;padding:1rem 1.2rem;box-shadow:0 8px 24px #102d4010}
+.founder-post-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.founder-post-head div{display:flex;flex-direction:column;line-height:1.25}.founder-post-head span{font-size:.85rem;color:#5b6b78}
+.founder-post-head .founder-example{margin-left:auto}
+.founder-post h3{margin:.2rem 0 .4rem;font-size:1.15rem}.founder-post p{margin:0 0 .5rem;line-height:1.55}
+.founder-post-cta{font-weight:800;color:#0d7a88}
+.founder-post{position:relative}
+.founder-post-head{padding-right:4.8rem}
+.founder-post-head .founder-example{position:absolute;top:.85rem;right:.85rem;margin:0}

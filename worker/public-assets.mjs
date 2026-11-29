@@ -358,7 +358,6 @@ export const PUBLIC_FILES=Object.freeze([
  "access-schedule.js",
  "calendar-ui.js",
  "founder-link.js",
- "founder-court-days.js",
  "island-dates.js",
  "member-calendar-tab.js",
  "member-notify.js",
