@@ -15,7 +15,7 @@ const SYN={approve:'publish',approves:'publish',approval:'publish',borrow:'kit l
 const words=q=>q.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
 const expand=ws=>[...new Set(ws.flatMap(w=>[w,...(SYN[w]||'').split(' ').filter(Boolean)]))];
 // Phrases that carry meaning even though their words are too common to search on alone.
-const PHRASES=[[/who (can|is allowed|gets to)|permission|allowed to/,'access resolution schedule'],[/sign (in|up)/,'join account access'],[/tax file|\btfn\b|bank details|super fund/,'taking someone payroll'],[/get(ting)? paid|pay ?day|pay slip/,'pay day payroll'],[/hire (the|a|our)? ?(club|room|venue|deck|court|space)|venue hire|conference room|function room/,'venue hire functions'],[/hire (staff|someone|people|a worker)|take (someone|people) on|employ/,'taking someone hiring']];
+const PHRASES=[[/who (can|is allowed|gets to)|permission|allowed to/,'access resolution schedule'],[/sign (in|up)/,'join account access'],[/tax file|\btfn\b|bank details|super fund/,'taking someone payroll'],[/get(ting)? paid|pay ?day|pay slip/,'pay day payroll'],[/hire (the|a|our)? ?(club|room|venue|deck|court|space)|venue hire|conference room|function room/,'venue hire functions'],[/hire (staff|someone|people|a worker)|take (someone|people) on|employ|labour hire|pre-?vet/,'taking someone hiring setco']];
 function buildIndex(){
  const out=[];
  for(const w of WORKFLOWS){
