@@ -11,11 +11,16 @@ export const ACTORS=Object.freeze({
  committee:{label:'The committee, by resolution',kind:'officer'},
  site:{label:'The site does it',kind:'auto'},
  sponsor:{label:'Sponsor, by private link',kind:'outside'},
+ staff:{label:'Staff member',kind:'member'},
+ clubManager:{label:'Club manager',kind:'member'},
+ eventsManager:{label:'Events and entertainment manager',kind:'member'},
+ dutyManager:{label:'Duty manager on the day',kind:'member'},
+ payroll:{label:'Payroll software (reports to the ATO)',kind:'outside'},
  steward:{label:'Partner steward',kind:'outside'}
 });
 // My Membership tabs, in the order they appear (a test checks this against member-home.html).
 export const MEMBER_TABS=Object.freeze([
- ['home','My Clubhouse','Your home page in the club'],['profile','My profile','Picture, badges and email notifications'],['directory','Members','Directory and connections'],
+ ['home','My Clubhouse','Your home page in the club'],['work','My work','Club staff: shifts, hours and the duty log'],['profile','My profile','Picture, badges and email notifications'],['directory','Members','Directory and connections'],
  ['calendar','Calendar & events','RSVPs and a calendar file for your phone'],['volunteer','Helping out','Ways to help and your offers'],['film','Film club','Join by lane, kit shelf, send in a story'],
  ['notices','Notices & newsletters','New notices, events, RSVPs and the meeting archive'],['family','My family','Children and their permissions'],['privacy','My privacy & data','What we keep and your choices']]);
 export const WORKFLOWS=Object.freeze([
@@ -31,5 +36,9 @@ export const WORKFLOWS=Object.freeze([
  {key:'newsletter',title:'Monthly newsletter',steps:[['Write the issue (the only place for ads)','secretariat'],['Audience: all who agreed, or visitors only','secretariat'],['Email queue, then Message delivery','secretariat'],['Unsubscribe honoured','site']]},
  {key:'store',title:'Store',steps:[['Products, prices, stock, discount codes','money'],['Order','member'],['Orders and reports','memberRecords'],['Finance records','money']]},
  {key:'safeguarding',title:'Children and safeguarding',steps:[['Register a child, set permissions','guardian'],['Ages and permissions checked','safeguarding'],['Participation and safety checks','safeguarding'],['Safety library kept current','safeguarding']]},
+ {key:'hiring',title:'Taking someone on',steps:[['Joins as a member (free)','public'],['Added to staff: job, award, pay rate, payroll ID','people'],['Tax file number, bank and super set up in the payroll software, never on this site','payroll'],['Blue card, RSA, food safety, first aid sighted: kind and expiry only','clubManager'],['Shows up in their My work tab','site']]},
+ {key:'roster',title:'Roster',steps:[['Build two weeks of shifts, function shifts linked to the booking','clubManager'],['Site checks: duty manager, RSA on the bar, blue cards for coaches, food safety, first aid','site'],['Publish: everyone rostered is told','clubManager'],['Hand up for an open shift','staff'],['Give the shift','eventsManager'],['Changes and cancellations: the person is told straight away','site']]},
+ {key:'duty',title:'Duty manager’s day',steps:[['Open up: site, first aid, bar, kitchen, kids sessions, cash float','dutyManager'],['Notes, and anything that went wrong','dutyManager'],['Close up: cash-up, bar locked, kitchen clean, site locked','dutyManager'],['Handover note, then close the day','dutyManager'],['Managers told; the next duty manager sees the handover','site']]},
+ {key:'pay',title:'Hours to pay day',steps:[['Enter hours after each shift','staff'],['Approve, or ask them to check','clubManager'],['Corrections keep the earlier values','site'],['Approved hours exported for the pay period','clubManager'],['Award rates, tax, super, STP report, pay slips within one working day','payroll'],['Super in each fund within 7 business days of payday','payroll'],['Time and wage records kept 7 years','site']]},
  {key:'access',title:'Officer access',steps:[['Committee resolution','committee'],['Reserve the account, send a one-time invite','accounts'],['Signs in and sees their desks','officers'],['Handover when the office changes','officers'],['Changing who can do what: a resolution, then Schedule 1','committee']]}
 ]);

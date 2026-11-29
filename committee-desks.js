@@ -20,6 +20,7 @@ export const DESKS=[
  {key:'grants',group:'Events and funding',label:'Grant register',kind:'grant',description:'Grants from idea to won: deadlines, documents and who is leading.'},
  {key:'leaderboard',group:'Events and funding',label:'Results, prizes and sponsors',kind:'governance',description:'Results tables and prizes, shared once checked and names agreed.'},
  {key:'stock',group:'Events and funding',label:'Shop, stock and prices',kind:'asset',description:'Stock counts, prices and price changes for the store.'},
+ {key:'staff',group:'Staff and venue',label:'Staff and rosters',access:'people',description:'Hire staff, set pay, check cards, run the roster and send approved hours to payroll.'},
  {key:'safety',group:'Members and safeguards',label:'Member age and permissions',kind:'safeguard',restricted:true,description:'Children registered by guardians, permissions and blue-tick ID checks.'},
  {key:'applications',group:'Members and safeguards',label:'Applications',kind:'volunteer',description:'Who has joined, interest sign-ups still to chase, and blue ticks.',related:[['people','People & memberships']]},
  {key:'returning',group:'Members and safeguards',label:'Invite returning members',kind:'volunteer',description:'Plan how to welcome back past members and lapsed sign-ups.',related:[['people','People & memberships']]}

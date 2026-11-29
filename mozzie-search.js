@@ -10,12 +10,12 @@ const STOP=new Set('a an the to do i we how who what where can could is are of f
 const SYN={approve:'publish',approves:'publish',approval:'publish',borrow:'kit loan ask dates',lend:'kit loan',gear:'kit',camera:'kit film',story:'news story',stories:'news story',record:'recording minutes',recorded:'recording',recording:'recording meetings',transcript:'transcript recording',transcription:'transcript recording',transcribe:'transcript recording',zoom:'streamed recording',stream:'live broadcast streamed',streaming:'live broadcast',livestream:'live broadcast',
  kids:'child children safeguarding',kid:'child safeguarding',child:'children safeguarding',password:'access account sign',login:'sign access account',invite:'account access',minutes:'meetings',agm:'meetings agm',
  ad:'newsletter sponsor',ads:'newsletter sponsor',advertise:'newsletter sponsor',email:'newsletter notifications notice',emails:'newsletter notifications notice',buy:'store order',shop:'store',merch:'store',tickets:'store event',
- money:'store finance money',pay:'store finance',join:'joining join member',signup:'join joining',verified:'blue tick',verify:'blue tick',id:'blue tick',badge:'badges',rsvp:'event rsvp',calendar:'calendar event',
+ money:'store finance money',pay:'payroll pay hours',paid:'payroll pay hours',wages:'payroll pay hours',payroll:'payroll pay hours',payslip:'payroll pay slips',super:'super payroll',tfn:'tax file payroll',tax:'tax file payroll',hours:'hours pay',timesheet:'hours approve',shift:'roster shift',shifts:'roster shift',roster:'roster shift',rostered:'roster',staff:'staff rosters hiring',job:'hiring staff',hire:'hiring staff',hiring:'hiring staff',employ:'hiring staff',rsa:'rsa bar',bar:'bar rsa',kitchen:'kitchen food safety',duty:'duty manager',manager:'manager',rate:'pay rate staff rosters',rates:'pay rate staff rosters',join:'joining join member',signup:'join joining',verified:'blue tick',verify:'blue tick',id:'blue tick',badge:'badges',rsvp:'event rsvp',calendar:'calendar event',
  roles:'access officers',permissions:'access who',committee:'committee officers',president:'president officers',secretary:'secretary officers',treasurer:'treasurer money',webmaster:'webmaster accounts',film:'film club',screen:'film screen noticeboard'};
 const words=q=>q.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
 const expand=ws=>[...new Set(ws.flatMap(w=>[w,...(SYN[w]||'').split(' ').filter(Boolean)]))];
 // Phrases that carry meaning even though their words are too common to search on alone.
-const PHRASES=[[/who (can|is allowed|gets to)|permission|allowed to/,'access resolution schedule'],[/sign (in|up)/,'join account access']];
+const PHRASES=[[/who (can|is allowed|gets to)|permission|allowed to/,'access resolution schedule'],[/sign (in|up)/,'join account access'],[/tax file|\btfn\b|bank details|super fund/,'taking someone payroll'],[/get(ting)? paid|pay ?day|pay slip/,'pay day payroll']];
 function buildIndex(){
  const out=[];
  for(const w of WORKFLOWS){
@@ -34,12 +34,14 @@ export function search(q,limit=5){
  INDEX||=buildIndex();
  const extra=PHRASES.filter(([re])=>re.test(q.toLowerCase())).flatMap(([,w])=>w.split(' '));
  const ws=[...new Set([...expand(words(q)),...extra])];if(!ws.length)return [];
- const score=e=>ws.reduce((n,w)=>n+(e.title.toLowerCase().includes(w)?4:0)+(e.hay.includes(w)?1:0),0)+(e.kind==='How it works'?0.5:0);
+ // Words match at the start of a word (roster finds rostered), never inside one (file is not in profile).
+ const at=(text,w)=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9]/g,''),'').test(text);
+ const score=e=>ws.reduce((n,w)=>n+(at(e.title.toLowerCase(),w)?4:0)+(at(e.hay,w)?1:0),0)+(e.kind==='How it works'?0.5:0);
  return INDEX.map(e=>({e,s:score(e)})).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s).slice(0,limit).map(({e})=>{
   if(!e.steps)return e;
   // Pick the step the question is really about: ignore words that only name the process itself.
-  const pick=list=>e.steps.map(s=>({s,n:list.filter(w=>(s.text+' '+s.who).toLowerCase().includes(w)).length})).sort((a,b)=>b.n-a.n)[0];
-  let best=pick(ws.filter(w=>!e.title.toLowerCase().includes(w)));
+  const pick=list=>e.steps.map(s=>({s,n:list.filter(w=>at((s.text+' '+s.who).toLowerCase(),w)).length})).sort((a,b)=>b.n-a.n)[0];
+  let best=pick(ws.filter(w=>!at(e.title.toLowerCase(),w)));
   if(!best.n)best=pick(ws);
   const st=best.n?best.s:null;
   return {...e,text:st?'Step '+st.n+' of '+e.steps.length+': '+st.text+'. '+st.who+(st.detail?' ('+st.detail+')':'')+'.':e.steps.map(s=>s.text).join(' → ')};

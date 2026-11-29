@@ -18,6 +18,7 @@ export const ACCESS_GROUPS=Object.freeze({
  secretariat:withDeputies(['webmaster','president','secretary']),
  safeguarding:withDeputies(['webmaster','president','secretary']),
  money:Object.freeze(['webmaster','treasurer']),
+ people:withDeputies(['webmaster','president','treasurer']),
  allocators:withDeputies(['webmaster','secretary']),
  accounts:Object.freeze(['webmaster'])
 });
@@ -27,6 +28,7 @@ export const ACCESS_SCHEDULE=Object.freeze([
  {group:'memberRecords',title:'Members and publishing',does:'The member list and onboarding; applications and joining; member packs, membership types and birthday offers; publishing notices and events to members and the public calendar; store orders and reports; managing sponsors.'},
  {group:'secretariat',title:'Meetings and records',does:'Meetings, agendas and minutes; the meeting archive: video, audio and transcripts (rule 4B); AGM jobs; newsletters and the message queue; club documents; membership automations; the audit log; formal decisions once the club is incorporated.'},
  {group:'safeguarding',title:'Safeguarding',does:'Children registered by guardians and their permissions; participation and safety checks; the safety library.'},
+ {group:'people',title:'Staff and rosters',does:'Hiring and ending staff; appointing the club manager and the events and entertainment manager; pay rates and awards; credentials sighted (blue card, RSA, RMLV, food safety, first aid: kind and expiry only, never numbers); the employer set-up list; approved hours exported for the payroll software. The club manager and events manager run rosters, duty managers and timesheets day to day.'},
  {group:'money',title:'Money and stock',does:'Store products, prices, stock and discount codes; finance records.'},
  {group:'allocators',title:'Allocating work',does:'Giving jobs to another office and recording a returned paper job sheet.'},
  {group:'accounts',title:'Accounts and site settings',does:'Creating and closing officer accounts, and site settings. The Webmaster acts on the committee’s instructions.'}

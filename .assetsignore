@@ -28,6 +28,8 @@
 !/news.js
 !/news.html
 !/member-film.js
+!/member-work.js
+!/work-ui.js
 !/badges.js
 !/calendar.css
 !/calendar.js
@@ -436,6 +438,7 @@
 !/assets/modular-led-concept.webp
 !/assets/mozzie.webp
 !/assets/film-icons.svg
+!/assets/work-icons.svg
 !/assets/place-amity-point-reserve-council-map-640w.webp
 !/assets/place-amity-point-reserve-council-map.webp
 !/assets/place-amity-point-reserve-master-plan-640w.webp

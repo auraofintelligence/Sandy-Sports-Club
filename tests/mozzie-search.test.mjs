@@ -14,3 +14,10 @@ test('Ask Mozzie finds the right process step and who can do it',()=>{
  assert.equal(top('constitution').href,'/constitution.html');
  assert.deepEqual(search('the and of'),[]);
 });
+test('Ask Mozzie answers staff and pay questions',()=>{
+ assert.equal(top('who does the roster').title,'Roster');
+ assert.equal(top('tax file number').title,'Taking someone on');assert.match(top('tax file number').text,/payroll software, never on this site/);
+ assert.equal(top('how do I get paid').title,'Hours to pay day');
+ assert.equal(top('who sets pay rates').title,'Staff and rosters');
+ assert.equal(top('duty manager').title,'Duty manager’s day');
+});

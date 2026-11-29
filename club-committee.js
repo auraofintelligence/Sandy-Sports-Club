@@ -10,6 +10,7 @@ import {setupMembersDesks,MEMBER_DESKS} from './club-members-desks.js?v=20261128
 import {setupEventsDesk} from './club-events.js?v=20261128';
 import {setupProgrammeDesks,PROGRAMME_DESKS} from './club-programme-desks.js?v=20261128';
 import {setupNewsDesk} from './club-news-desk.js';
+import {workUI} from './work-ui.js';
 import {setupMoneyDesks,MONEY_DESKS} from './club-money-desks.js?v=20261128';
 import {setupRecordsDesks,RECORD_DESKS} from './club-records-desks.js?v=20261128';
 import {setupSandySuite} from './club-suite-ui.js';
@@ -28,6 +29,8 @@ export function setupCommitteeRoom({api,esc,status,openTab,getIdentity}){
  const eventsDesk=setupEventsDesk({api,esc,status,getIdentity,showDesk:key=>showDesk(key,{scroll:true})});
  const programmeDesk=setupProgrammeDesks({api,esc,status,getIdentity,showDesk:key=>showDesk(key,{scroll:true})});
  const newsDesk=setupNewsDesk({api,esc,status});
+ const staffRoot=document.getElementById('committee-staff-desk');
+ const staffDesk=workUI({root:staffRoot,endpoint:'/api/committee/staff',committee:true});
  const moneyDesk=setupMoneyDesks({api,esc,status,showDesk:key=>showDesk(key,{scroll:true})});
  const recordsDesk=setupRecordsDesks({api,esc,status,showDesk:key=>showDesk(key,{scroll:true})});
  const byKey=new Map(DESKS.map(d=>[d.key,d]));
@@ -38,6 +41,7 @@ export function setupCommitteeRoom({api,esc,status,openTab,getIdentity}){
   if(SUITE_BY_KEY[desk.key]&&!SUITE_BY_KEY[desk.key].roles.includes(role))return false;
   if(desk.webmaster&&role!=='webmaster')return false;
   if(desk.restricted&&!ACCESS_GROUPS.safeguarding.includes(role))return false;
+  if(desk.access&&!ACCESS_GROUPS[desk.access]?.includes(role))return false;
   return true;
  };
  const groups=[...new Set(DESKS.map(d=>d.group))];
@@ -61,7 +65,7 @@ export function setupCommitteeRoom({api,esc,status,openTab,getIdentity}){
  // A desk takes over the page, like PLFC: menus and the committee room intro step aside until you go back.
  const focusDesk=on=>document.body.classList.toggle('desk-focus',on);
  function showDirectory({scroll=false}={}){
-  restoreNavigation();focusDesk(false);selected='';closeEditor();suiteRoot.hidden=true;oldWorkbench.hidden=true;ops.close();meetingsDesk.close();agmDesk.close();membersDesk.close();eventsDesk.close();programmeDesk.close();newsDesk.close();moneyDesk.close();recordsDesk.close();void ops.summary();
+  restoreNavigation();focusDesk(false);selected='';closeEditor();suiteRoot.hidden=true;oldWorkbench.hidden=true;ops.close();meetingsDesk.close();agmDesk.close();membersDesk.close();eventsDesk.close();programmeDesk.close();newsDesk.close();if(staffRoot)staffRoot.hidden=true;moneyDesk.close();recordsDesk.close();void ops.summary();
   refreshAllowed();back.hidden=true;directory.open=true;
   for(const group of nav.querySelectorAll('details'))group.open=false;
   const url=new URL(location.href);url.hash='committee';history.replaceState(null,'',url.pathname+url.search+url.hash);
@@ -146,12 +150,13 @@ export function setupCommitteeRoom({api,esc,status,openTab,getIdentity}){
    else button.removeAttribute('aria-current');
   }
   if(updateUrl)writeCurrentUrl();
-  ops.close();meetingsDesk.close();agmDesk.close();membersDesk.close();eventsDesk.close();programmeDesk.close();newsDesk.close();moneyDesk.close();recordsDesk.close();
+  ops.close();meetingsDesk.close();agmDesk.close();membersDesk.close();eventsDesk.close();programmeDesk.close();newsDesk.close();if(staffRoot)staffRoot.hidden=true;moneyDesk.close();recordsDesk.close();
   if(scroll)window.scrollTo({top:0,behavior:'auto'});
   if(key==='meetings'){oldWorkbench.hidden=true;suiteRoot.hidden=true;await meetingsDesk.open();return}
   if(key==='agm'){oldWorkbench.hidden=true;suiteRoot.hidden=true;await agmDesk.open();return}
   if(key==='events'){oldWorkbench.hidden=true;suiteRoot.hidden=true;await eventsDesk.open();return}
   if(key==='island-news'){oldWorkbench.hidden=true;suiteRoot.hidden=true;await newsDesk.open();return}
+  if(key==='staff'){oldWorkbench.hidden=true;suiteRoot.hidden=true;staffRoot.hidden=false;staffDesk.reset();await staffDesk.load();return}
   if(RECORD_DESKS.includes(key)){oldWorkbench.hidden=true;suiteRoot.hidden=true;await recordsDesk.open(key);return}
   if(MONEY_DESKS.includes(key)){oldWorkbench.hidden=true;suiteRoot.hidden=true;await moneyDesk.open(key);return}
   if(PROGRAMME_DESKS.includes(key)){oldWorkbench.hidden=true;suiteRoot.hidden=true;await programmeDesk.open(key);return}

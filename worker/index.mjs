@@ -32,6 +32,7 @@ import {requestsEndpoint} from './requests.mjs';
 import {storeEndpoint} from './store.mjs';
 import {sponsorsEndpoint} from './sponsors.mjs';
 import {publicPath,privateShell} from './public-assets.mjs';
+import {committeeStaffEndpoint,memberWorkEndpoint} from './staff.mjs';
 
 const defaults={
  'Cache-Control':'no-store, private',
@@ -99,6 +100,8 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/member/meetings')return memberMeetingsEndpoint(req,env,identity);
  if(path==='/api/member/news')return memberNewsEndpoint(req,env,identity);
  if(path==='/api/committee/news')return committeeNewsEndpoint(req,env,identity);
+ if(path==='/api/committee/staff'||path==='/api/committee/staff/payroll.csv')return committeeStaffEndpoint(req,env,path,identity);
+ if(path==='/api/member/work'||path==='/api/member/work/payroll.csv')return memberWorkEndpoint(req,env,path,identity);
  if(['/api/calendar','/api/calendar.ics','/api/member/calendar','/api/member/club-calendar.ics'].includes(path))return calendarEndpoint(req,env,path,identity);
  if(path==='/api/member/family'||path==='/api/committee/families')return familyEndpoint(req,env,path,identity);
  if(['/api/member/profile','/api/member/details','/api/member/picture','/api/member/directory','/api/member/connections','/api/committee/member-profiles','/api/committee/verify-id'].includes(path)||path.startsWith('/api/member/photo/'))return profilesEndpoint(req,env,path,identity);
