@@ -43,6 +43,7 @@ const defaults={
 const respond=(data,status=200)=>new Response(JSON.stringify(data),{
  status,headers:{...defaults,'Content-Type':'application/json; charset=utf-8'}
 });
+const publicCache=(req,res)=>req.method==='GET'&&new URL(req.url).pathname==='/api/news'&&res.ok&&/^public,/.test(res.headers.get('Cache-Control')||'');
 function safePath(req){
  const url=new URL(req.url);
  if(url.pathname.length>300)throw new ApiError(414,'This endpoint path is too long.','invalid_path');
@@ -55,7 +56,10 @@ async function handle(req,env){
   const asset=publicPath(path);
   if(!asset||!['GET','HEAD'].includes(req.method))throw new ApiError(404,'No public file exists at this address.','not_found');
   if(!env.ASSETS?.fetch)return new Response('Static assets not configured.',{status:503,headers:defaults});
-  const response=await env.ASSETS.fetch(req);
+  // html_handling is "none" so /page.html is served without a redirect; clean paths like /page
+  // and / reach the Worker, which serves the matching .html file.
+  const url=new URL(req.url),target=asset===url.pathname?req:new Request(new URL(asset+url.search,url),req);
+  const response=await env.ASSETS.fetch(target);
   if(!privateShell(asset))return response;
   const headers=new Headers(response.headers);
   for(const [name,value] of Object.entries(defaults))headers.set(name,value);
@@ -142,7 +146,10 @@ export default {
    const response=await handle(req,env);
    if(!new URL(req.url).pathname.startsWith('/api/'))return response;
    const headers=new Headers(response.headers);
+   // The public news feed (and the header's live check) may be cached for a minute; everything else is no-store.
+   const keep=publicCache(req,response)?response.headers.get('Cache-Control'):null;
    for(const [name,value] of Object.entries(defaults))headers.set(name,value);
+   if(keep)headers.set('Cache-Control',keep);
    return new Response(response.body,{status:response.status,headers});
   }catch(error){
    if(!(error instanceof ApiError))console.error('Sandy API failure: unexpected server error');

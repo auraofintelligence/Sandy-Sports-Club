@@ -50,3 +50,14 @@ test('Live broadcasts: schedule, go live with the site-wide check, end with a re
  await f.call('web','/api/committee/news','POST',{action:'broadcast-save',id:b.id,title:'Social volleyball finals',place:'Dunwich',startsAt:starts,replayUrl:'https://youtube.example/watch?v=1'});
  pub=await f.call(null,'/api/news');assert.equal(pub.replays.length,1);assert.equal(pub.replays[0].streamUrl,'');assert.equal(pub.replays[0].replayUrl,'https://youtube.example/watch?v=1');
 });
+
+test('pages load without a redirect hop, and the header live check can be cached for a minute',async t=>{
+ const {readFileSync}=await import('node:fs');
+ const w=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+ assert.equal(w.assets.html_handling,'none','/page.html must be served directly, not redirected to /page');
+ const f=fixture(t,{});
+ const live=await f.request(null,'/api/news?live=1');
+ assert.equal(live.status,200);assert.equal(live.headers.get('cache-control'),'public, max-age=60');
+ const other=await f.request(null,'/api/survey');
+ assert.match(other.headers.get('cache-control'),/no-store/,'everything else stays uncached');
+});

@@ -42,3 +42,7 @@
 .mozzie-tour-actions button:disabled{opacity:.45;cursor:default}
 .guide-panel .mozzie-tour-card>a{background:#ffbf4f;color:#102d40;text-align:center}
 .mozzie-guide-footnote{font-size:.73rem;line-height:1.5;color:#536972;margin:.85rem 0 0}
+/* Hold the header's space (proposal strip + bar) until site.js draws it, so the page doesn't jump. */
+[data-site-header]:empty{display:block;min-height:118px;background:linear-gradient(#ffbf4f 0 30px,#102d40 30px)}
+@media(max-width:760px){[data-site-header]:empty{min-height:131px;background:linear-gradient(#ffbf4f 0 43px,#102d40 43px)}}
+@media(max-width:480px){[data-site-header]:empty{min-height:146px;background:linear-gradient(#ffbf4f 0 58px,#102d40 58px)}}

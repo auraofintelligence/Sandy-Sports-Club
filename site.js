@@ -42,24 +42,35 @@ const mainSectionFor = page => {
 const navLink=(url,label)=>`<a href="/${url}" ${here===url?'aria-current="page"':mainSectionFor(here)===url?'data-section-active="true"':''}>${label}</a>`;
 const nav = primaryPages.map(([url,label])=>url==='sports.html'?`<div class="nav-group">${navLink(url,label)}<button type="button" class="nav-sub-toggle" aria-expanded="false" aria-controls="nav-sports" aria-label="Show the sports menu"></button>${sportsSub}</div>`:navLink(url,label)).join('');
 document.querySelector('[data-site-header]')?.insertAdjacentHTML('afterbegin',`<a class="skip" href="#main">Skip to content</a><div class="proposal-strip"><strong>CLUB PROPOSAL</strong><span>We're just getting started. Venues and events here are ideas until we say they're on.</span></div><header class="site-header"><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>MINJERRIBAH · STRADDIE</small></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main navigation">${nav}</nav><a class="header-signin" id="club-header-account" href="/club-login.html" ${here==='club-login.html'?'aria-current="page"':''}>Sign in</a><a class="header-cta" href="/member-join.html" ${here==='member-join.html'?'aria-current="page"':''}>Join free</a></header>`);
-// PLFC-style private clubhouse entry: show the actual dashboard when a real session exists.
-// The endpoint checks the HttpOnly session cookie; nothing about the role is cached locally.
+// Signed-in clubhouse entry: show the member or committee button when a real session exists.
+// The server decides (HttpOnly session cookie). To stop the header flicking from "Sign in" to
+// "My Membership" on every page, this tab remembers which button it last showed (just the word
+// member or officer, never anything else) and draws it straight away; the server check then
+// confirms it or puts "Sign in" back.
+const HINT='sandy-header-account';
+function headerAccount(kind){
+ const entry=document.getElementById('club-header-account');if(!entry)return null;
+ const cta=document.querySelector('.header-cta');
+ if(!kind){cta?.removeAttribute('hidden');if(entry.dataset.signedIn){entry.href='/club-login.html';entry.textContent='Sign in';entry.removeAttribute('aria-label');delete entry.dataset.signedIn}return null}
+ cta?.setAttribute('hidden','');entry.dataset.signedIn=kind;
+ if(kind==='member'){entry.href='/member-home.html';entry.textContent='My Membership'}else{entry.href='/club-admin.html';entry.textContent='My Clubhouse'}
+ return entry;
+}
+try{const k=sessionStorage.getItem(HINT);if(k==='member'||k==='officer')headerAccount(k)}catch{}
 fetch('/api/session',{credentials:'same-origin',cache:'no-store'})
  .then(response=>response.ok?response.json():null)
  .then(session=>{
-  const entry=document.getElementById('club-header-account');
-  if(!entry||!session?.authenticated)return;
-  document.querySelector('.header-cta')?.setAttribute('hidden','');
-  if(session.identity?.role==='member'){
-   entry.href='/member-home.html';entry.textContent='My Membership';
+  const kind=session?.authenticated?(session.identity?.role==='member'?'member':'officer'):null;
+  try{kind?sessionStorage.setItem(HINT,kind):sessionStorage.removeItem(HINT)}catch{}
+  const entry=headerAccount(kind);
+  if(!entry)return;
+  if(kind==='member'){
    // A count of new notices on the header button, so members see there is something waiting.
    fetch('/api/member/announcements?unread=1',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d?.unread)return;const b=document.createElement('span');b.className='hdr-badge';b.textContent=d.unread>9?'9+':String(d.unread);b.setAttribute('aria-label',d.unread+' new');
     b.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;height:1.4em;margin-left:.35em;padding:0 .35em;border-radius:999px;background:#c62828;color:#fff;font-size:.75em;font-weight:900';
     entry.append(b);entry.setAttribute('aria-label','Open My Membership, '+d.unread+' new');
    }).catch(()=>{});
-  }else{
-   entry.href='/club-admin.html';entry.textContent='My Clubhouse';
   }
   entry.setAttribute('aria-label','Open your signed-in clubhouse workspace');
   if(here==='club-admin.html')entry.setAttribute('aria-current','page');
