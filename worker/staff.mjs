@@ -21,10 +21,13 @@ import {ensureVenue,venueAction,VENUE_ACTIONS,venueData,bookingsToday} from './v
 export const AREAS={manage:'Management',bar:'Bar',kitchen:'Kitchen',coaching:'Coaching',events:'Events and functions',front:'Front desk',grounds:'Grounds and setup'};
 export const KINDS={full_time:'Full time',part_time:'Part time',casual:'Casual',contractor:'Contractor (invoices the club)',volunteer:'Volunteer (unpaid)'};
 export const PAID=['full_time','part_time','casual'];
-// Who employs them. Ready SETCO (Sustainable Employment and Training Co-op) can pre-vet, train,
-// employ and pay staff and place them at the club; it must hold a Queensland labour hire licence.
-export const EMPLOYERS={club:'The club employs them',setco:'Placed by Ready SETCO (they employ and pay)'};
-export const VETTED={club:'We sighted it',setco:'Pre-vetted by Ready SETCO'};
+// Who employs them. The club does, unless a committee decision outsources some or all of it to
+// Ready SETCO or its RTO and employment agency arm (the Try-Everything Workforce model). The
+// decision, and which of them it is, is recorded on the set-up list; until then nobody can be
+// marked as placed. Whoever places workers must hold a Queensland labour hire licence.
+export const EMPLOYERS={club:'The club employs them',provider:'Placed by Ready SETCO or its employment agency (they employ and pay)'};
+export const VETTED={club:'We sighted it',provider:'Pre-vetted by Ready SETCO'};
+export const PROVIDER_DEFAULT='Ready SETCO';
 export const AWARDS={clubs:'Registered and Licensed Clubs Award [MA000058]',other:'Another award (checked with Fair Work)',none:'Award free (checked with Fair Work)',na:'Not an employee'};
 // Credentials: kind and expiry only. Never the card number or a copy.
 export const CREDS={blue_card:'Blue card',rsa:'RSA (responsible service of alcohol)',rmlv:'RMLV (licensed venue managers)',approved_manager:'Approved manager (liquor)',fss:'Food safety supervisor',food_handler:'Food handler training',first_aid:'First aid',coach:'Coaching accreditation'};
@@ -33,15 +36,15 @@ export const DUTY_CLOSE={cashup:'Cash-up done and locked away',barlock:'Bar lock
 // Employer set-up list, in plain words, with where to check.
 export const SETUP=[
  ['abn','The club is incorporated and has an ABN','https://www.business.gov.au/registrations/register-for-an-australian-business-number-abn'],
- ['labourhire','If Ready SETCO places staff: its Queensland labour hire licence checked on the register, and a written agreement saying who does what','https://www.labourhire.qld.gov.au/licensing'],
- ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker','setco'],
- ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll','setco'],
- ['tfn','New staff fill in their TFN declaration in the payroll software, never on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','setco'],
- ['super','Super paid every payday and in their fund within 7 business days (Payday Super)','https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/about-payday-super','setco'],
- ['workcover','WorkCover Queensland accident insurance, within 5 business days of hiring','https://www.worksafe.qld.gov.au/claims-and-insurance/workcover-insurance/types-of-insurance/accident-insurance','setco'],
- ['award','Award and pay level checked for every job','https://www.fairwork.gov.au/employment-conditions/awards/find-my-award','setco'],
- ['statements','Fair Work Information Statement for everyone, plus the casual statement for casuals','https://www.fairwork.gov.au/employment-conditions/information-statements','setco'],
- ['payslips','Pay slips out within one working day of payday','https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips','setco'],
+ ['labourhire','If the committee outsources to Ready SETCO or its employment agency: its Queensland labour hire licence checked on the register, and a written agreement saying who does what','https://www.labourhire.qld.gov.au/licensing'],
+ ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker','provider'],
+ ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll','provider'],
+ ['tfn','New staff fill in their TFN declaration in the payroll software, never on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','provider'],
+ ['super','Super paid every payday and in their fund within 7 business days (Payday Super)','https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/about-payday-super','provider'],
+ ['workcover','WorkCover Queensland accident insurance, within 5 business days of hiring','https://www.worksafe.qld.gov.au/claims-and-insurance/workcover-insurance/types-of-insurance/accident-insurance','provider'],
+ ['award','Award and pay level checked for every job','https://www.fairwork.gov.au/employment-conditions/awards/find-my-award','provider'],
+ ['statements','Fair Work Information Statement for everyone, plus the casual statement for casuals','https://www.fairwork.gov.au/employment-conditions/information-statements','provider'],
+ ['payslips','Pay slips out within one working day of payday','https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips','provider'],
  ['records','Time and wage records kept for 7 years','https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips-and-record-keeping/record-keeping'],
  ['bluecard','Blue cards for anyone working with kids, before they start','https://www.qld.gov.au/law/laws-regulated-industries-and-accountability/queensland-laws-and-regulations/regulated-industries-and-licensing/blue-card/required/individuals-businesses/sport-active-recreation'],
  ['liquor','Liquor licence: RSA for all bar staff, and an approved manager if our licence needs one','https://www.business.qld.gov.au/industries/hospitality-tourism-sport/liquor-gaming/liquor/licensing/responsibilities/staff-training'],
@@ -81,6 +84,8 @@ const cents=v=>{const s=String(v??'').replace(/[$,\s]/g,'');if(s==='')return 0;i
 // No long runs of digits in notes: card, licence and tax numbers do not belong here.
 const noNumbers=(v,what)=>{if(/\d[\d\s-]{5,}\d/.test(v))fail(400,'Leave the number off. We only keep the '+what+', not card, licence or tax numbers.','no_numbers');return v};
 
+// The committee's decision on outsourcing: the provider's name, and whether a resolution has been made.
+export async function providerOf(db){const r=await db.prepare("SELECT * FROM club_staff_setup WHERE key='provider'").first();return {name:r?.note||'',decided:!!r?.done_utc,decidedAt:r?.done_utc||null}}
 const STAFF_SQL=`SELECT s.*,p.full_name,p.preferred_name,p.email,a.username FROM club_staff s JOIN club_accounts a ON a.id=s.account_id LEFT JOIN club_people p ON p.account_id=s.account_id`;
 function staffOut(r,creds,{pay=false}={}){
  const mine=creds.filter(c=>c.staff_id===r.id).map(c=>({id:c.id,kind:c.kind,label:CREDS[c.kind]||c.kind,expiresOn:c.expires_on,current:!c.expires_on||c.expires_on>=today(),soon:!!c.expires_on&&c.expires_on>=today()&&c.expires_on<=addDays(today(),45),note:c.note,vetted:c.vetted||'club',vettedLabel:VETTED[c.vetted||'club'],sightedAt:c.sighted_utc}));
@@ -205,7 +210,7 @@ async function rosterAction(db,actor,b,action,at){
   const exp=b.expiresOn?day(b.expiresOn):'';if(b.expiresOn&&!exp)fail(400,'Use a real expiry date, or leave it blank if it doesn’t expire.','invalid_date');
   const note=noNumbers(field(b.note,200),'kind and expiry date');
   await db.prepare('UPDATE club_staff_creds SET removed_utc=? WHERE staff_id=? AND kind=? AND removed_utc IS NULL').bind(at,p.id,kind).run();
-  const vetted=b.vetted==='setco'?'setco':'club';
+  const vetted=b.vetted==='provider'?'provider':'club';
   await db.prepare('INSERT INTO club_staff_creds(id,staff_id,kind,expires_on,note,sighted_by,sighted_utc,vetted) VALUES(?,?,?,?,?,?,?,?)').bind(id(),p.id,kind,exp,note,actor,at,vetted).run();
   return p.id;
  }
@@ -225,14 +230,15 @@ const ROSTER_ACTIONS=['shift-save','shift-cancel','publish','assign','approve','
 // Approved hours for the payroll software (one row per shift). The payroll software applies the
 // award's penalty rates and loadings, works out tax and super, lodges STP and sends the pay slips.
 export async function payrollCsv(db,from,to,employer=''){
+ const providerName=(await providerOf(db)).name||PROVIDER_DEFAULT;
  const rows=(await db.prepare(`SELECT t.*,sh.day,sh.area,sh.public_holiday,s.payroll_id,s.employer,s.kind,s.position,s.rate_cents,s.award,s.level,p.full_name FROM club_timesheets t JOIN club_shifts sh ON sh.id=t.shift_id JOIN club_staff s ON s.id=t.staff_id LEFT JOIN club_people p ON p.account_id=s.account_id
   WHERE t.state='approved' AND sh.day>=? AND sh.day<=? ORDER BY p.full_name,sh.day,t.started`).bind(from,to).all()).results||[];
  const who=employer in EMPLOYERS?employer:'';
  const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const head=['employer','payroll_id','name','employment','award','level','date','day_type','area','position','start','finish','unpaid_break_mins','hours','base_hourly_rate','already_exported'];
  const lines=[head.join(',')];
- for(const r of rows.filter(r=>PAID.includes(r.kind)&&(!who||(r.employer||'club')===who)))lines.push([(r.employer||'club')==='setco'?'Ready SETCO':'Sandy Sports Club',r.payroll_id,r.full_name,KINDS[r.kind],AWARDS[r.award]||r.award,r.level,r.day,dayType(r.day,r.public_holiday),AREAS[r.area]||r.area,r.position,r.started,r.finished,r.break_mins,hoursOf(r.started,r.finished,r.break_mins).toFixed(2),(r.rate_cents/100).toFixed(2),r.exported_utc?'yes':'no'].map(cell).join(','));
- return new Response(lines.join('\r\n')+'\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="${who==='setco'?'ready-setco-hours':who==='club'?'sandy-club-payroll':'sandy-payroll'}-${from}-to-${to}.csv"`,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
+ for(const r of rows.filter(r=>PAID.includes(r.kind)&&(!who||(r.employer||'club')===who)))lines.push([(r.employer||'club')==='provider'?providerName:'Sandy Sports Club',r.payroll_id,r.full_name,KINDS[r.kind],AWARDS[r.award]||r.award,r.level,r.day,dayType(r.day,r.public_holiday),AREAS[r.area]||r.area,r.position,r.started,r.finished,r.break_mins,hoursOf(r.started,r.finished,r.break_mins).toFixed(2),(r.rate_cents/100).toFixed(2),r.exported_utc?'yes':'no'].map(cell).join(','));
+ return new Response(lines.join('\r\n')+'\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="${who==='provider'?'provider-hours':who==='club'?'sandy-club-payroll':'sandy-payroll'}-${from}-to-${to}.csv"`,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
 }
 const options={areas:AREAS,kinds:KINDS,awards:AWARDS,creds:CREDS,dutyOpen:DUTY_OPEN,dutyClose:DUTY_CLOSE,employers:EMPLOYERS,vetted:VETTED};
 
@@ -266,7 +272,8 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    if(PAID.includes(kind)&&b.award==='na')fail(400,'Employees need an award checked, or award free.','award_required');
    const areas=Array.isArray(b.areas)?[...new Set(b.areas.filter(a=>a in AREAS))]:[];
    const payrollId=field(b.payrollId,40);if(/^\d{8,9}$/.test(payrollId.replace(/\s/g,'')))fail(400,'That looks like a tax file number. Use the employee ID from the payroll software instead.','tfn_refused');
-   const employer=b.employer==='setco'?'setco':'club';
+   const employer=b.employer==='provider'?'provider':'club';
+   if(employer==='provider'&&!(await providerOf(db)).decided)fail(409,'Staff can only be placed by Ready SETCO once the committee has decided it. Record the decision on the Employer set-up tile.','no_provider');
    await db.prepare('UPDATE club_staff SET position=?,areas_json=?,kind=?,award=?,level=?,rate_cents=?,payroll_id=?,is_manager=?,is_events=?,can_duty=?,started_on=?,employer=?,updated_utc=? WHERE id=?')
     .bind(field(b.position,60),JSON.stringify(areas),kind,award,field(b.level,40),PAID.includes(kind)?rate:0,payrollId,b.manager?1:0,b.events?1:0,b.canDuty||b.manager||b.events?1:0,day(b.startedOn)||p.started_on,employer,at,p.id).run();
    await audit(db,identity,'staff_save','staff',p.id,at).run();
@@ -276,6 +283,11 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    await db.prepare("UPDATE club_staff SET state='ended',ended_on=?,is_manager=0,is_events=0,can_duty=0,updated_utc=? WHERE id=?").bind(end,at,p.id).run();
    await db.prepare("UPDATE club_shifts SET staff_id=NULL,updated_utc=? WHERE staff_id=? AND day>? AND state<>'cancelled' AND id NOT IN (SELECT shift_id FROM club_timesheets)").bind(at,p.id,end).run();
    await audit(db,identity,'staff_end','staff',p.id,at).run();
+  }else if(action==='provider'){
+   const name=field(b.name,80)||PROVIDER_DEFAULT,decided=!!b.decided;
+   if(!decided&&(await db.prepare("SELECT 1 FROM club_staff WHERE employer='provider' AND state='active'").first()))fail(409,'Some staff are still marked as placed by Ready SETCO. Move them back to the club first.','provider_in_use');
+   await db.prepare("INSERT INTO club_staff_setup(key,done_utc,done_by,note) VALUES('provider',?,?,?) ON CONFLICT(key) DO UPDATE SET done_utc=excluded.done_utc,done_by=excluded.done_by,note=excluded.note").bind(decided?at:null,decided?identity.id:'',name).run();
+   await audit(db,identity,'staff_provider','staff','provider',at).run();
   }else if(action==='setup'){
    const key=field(b.key,20);if(!SETUP.some(([k])=>k===key))fail(400,'Unknown set-up item.','invalid_setup');
    await db.prepare('INSERT INTO club_staff_setup(key,done_utc,done_by,note) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET done_utc=excluded.done_utc,done_by=excluded.done_by,note=excluded.note').bind(key,b.done?at:null,b.done?identity.id:'',field(b.note,200)).run();
@@ -287,7 +299,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
  const setup=Object.fromEntries(((await db.prepare('SELECT * FROM club_staff_setup').all()).results||[]).map(x=>[x.key,{done:!!x.done_utc,at:x.done_utc,note:x.note}]));
  const duty=((await db.prepare('SELECT * FROM club_duty_logs ORDER BY day DESC LIMIT 30').all()).results||[]).map(d=>({day:d.day,who:people.find(p=>p.id===d.staff_id)?.firstName||'',closed:!!d.closed_utc,incidents:d.incidents,handover:d.handover,notes:d.notes}));
  return json({canEdit:true,today:today(),range:r,...await venueData(db),staff:people,roster,checks:rosterChecks(roster,active),timesheets:(await sheets(db,"t.state<>'approved' OR sh.day>=?",[addDays(r.from,-28)])).map(t=>sheetOut(t,people)),
-  setup:SETUP.map(([key,label,link,who])=>({key,label,link,setco:who==='setco',...(setup[key]||{done:false})})),duty,options});
+  setup:SETUP.map(([key,label,link,who])=>({key,label,link,provider:who==='provider',...(setup[key]||{done:false})})),provider:await providerOf(db),duty,options});
 }
 
 // ---------- Members: My work ----------
@@ -362,7 +374,7 @@ export async function memberWorkEndpoint(req,env,path,identity){
  const onToday=all.filter(s=>s.day===today()&&s.state==='published'&&s.staffId);
  const dm=onToday.find(s=>s.duty);
  const dutyToday=dm&&dm.staffId===me.id?await db.prepare('SELECT * FROM club_duty_logs WHERE day=?').bind(today()).first():null;
- const out={staff:me,lead,clubManager:!!meRow.is_manager,today:today(),options,myShifts,open,
+ const out={provider:await providerOf(db),staff:me,lead,clubManager:!!meRow.is_manager,today:today(),options,myShifts,open,
   onDuty:dm?{who:dm.who,starts:dm.starts,ends:dm.ends}:null,team:onToday.map(s=>({who:s.who,area:s.areaLabel,starts:s.starts,ends:s.ends,duty:s.duty})),
   duty:dm&&dm.staffId===me.id?{day:today(),checks:parse(dutyToday?.checks_json,{}),notes:dutyToday?.notes||'',incidents:dutyToday?.incidents||'',handover:dutyToday?.handover||'',closed:!!dutyToday?.closed_utc,lastHandover:(await db.prepare('SELECT day,handover FROM club_duty_logs WHERE day<? ORDER BY day DESC LIMIT 1').bind(today()).first())||null}:null,
   timesheets:mineSheets,bookingsToday:await bookingsToday(db,today())};
