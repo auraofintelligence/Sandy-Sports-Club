@@ -25,7 +25,7 @@ export const PAID=['full_time','part_time','casual'];
 // Ready SETCO or its RTO and employment agency arm (the Try-Everything Workforce model). The
 // decision, and which of them it is, is recorded on the set-up list; until then nobody can be
 // marked as placed. Whoever places workers must hold a Queensland labour hire licence.
-export const EMPLOYERS={club:'The club employs them',provider:'Placed by Ready SETCO or its employment agency (they employ and pay)'};
+export const EMPLOYERS={club:'The club employs them',provider:'Placed by Ready SETCO (they’d employ and pay them)'};
 export const VETTED={club:'We sighted it',provider:'Pre-vetted by Ready SETCO'};
 export const PROVIDER_DEFAULT='Ready SETCO';
 export const AWARDS={clubs:'Registered and Licensed Clubs Award [MA000058]',other:'Another award (checked with Fair Work)',none:'Award free (checked with Fair Work)',na:'Not an employee'};
@@ -36,7 +36,7 @@ export const DUTY_CLOSE={cashup:'Cash-up done and locked away',barlock:'Bar lock
 // Employer set-up list, in plain words, with where to check.
 export const SETUP=[
  ['abn','The club is incorporated and has an ABN','https://www.business.gov.au/registrations/register-for-an-australian-business-number-abn'],
- ['labourhire','If the committee outsources to Ready SETCO or its employment agency: its Queensland labour hire licence checked on the register, and a written agreement saying who does what','https://www.labourhire.qld.gov.au/licensing'],
+ ['labourhire','If we bring Ready SETCO in to place staff: check its Queensland labour hire licence on the register, and write down who does what','https://www.labourhire.qld.gov.au/licensing'],
  ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker','provider'],
  ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll','provider'],
  ['tfn','New staff fill in their TFN declaration in the payroll software, never on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','provider'],
@@ -273,7 +273,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    const areas=Array.isArray(b.areas)?[...new Set(b.areas.filter(a=>a in AREAS))]:[];
    const payrollId=field(b.payrollId,40);if(/^\d{8,9}$/.test(payrollId.replace(/\s/g,'')))fail(400,'That looks like a tax file number. Use the employee ID from the payroll software instead.','tfn_refused');
    const employer=b.employer==='provider'?'provider':'club';
-   if(employer==='provider'&&!(await providerOf(db)).decided)fail(409,'Staff can only be placed by Ready SETCO once the committee has decided it. Record the decision on the Employer set-up tile.','no_provider');
+   if(employer==='provider'&&!(await providerOf(db)).decided)fail(409,'Bringing Ready SETCO in is a committee call. Once the committee decides, note it on the Employer set-up tile and you can mark people as placed.','no_provider');
    await db.prepare('UPDATE club_staff SET position=?,areas_json=?,kind=?,award=?,level=?,rate_cents=?,payroll_id=?,is_manager=?,is_events=?,can_duty=?,started_on=?,employer=?,updated_utc=? WHERE id=?')
     .bind(field(b.position,60),JSON.stringify(areas),kind,award,field(b.level,40),PAID.includes(kind)?rate:0,payrollId,b.manager?1:0,b.events?1:0,b.canDuty||b.manager||b.events?1:0,day(b.startedOn)||p.started_on,employer,at,p.id).run();
    await audit(db,identity,'staff_save','staff',p.id,at).run();
@@ -285,7 +285,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    await audit(db,identity,'staff_end','staff',p.id,at).run();
   }else if(action==='provider'){
    const name=field(b.name,80)||PROVIDER_DEFAULT,decided=!!b.decided;
-   if(!decided&&(await db.prepare("SELECT 1 FROM club_staff WHERE employer='provider' AND state='active'").first()))fail(409,'Some staff are still marked as placed by Ready SETCO. Move them back to the club first.','provider_in_use');
+   if(!decided&&(await db.prepare("SELECT 1 FROM club_staff WHERE employer='provider' AND state='active'").first()))fail(409,'A few people are still marked as placed by Ready SETCO. Move them back to the club first.','provider_in_use');
    await db.prepare("INSERT INTO club_staff_setup(key,done_utc,done_by,note) VALUES('provider',?,?,?) ON CONFLICT(key) DO UPDATE SET done_utc=excluded.done_utc,done_by=excluded.done_by,note=excluded.note").bind(decided?at:null,decided?identity.id:'',name).run();
    await audit(db,identity,'staff_provider','staff','provider',at).run();
   }else if(action==='setup'){
