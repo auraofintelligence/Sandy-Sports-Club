@@ -259,3 +259,12 @@ body:after{content:"";display:block;height:155px;background:#102d40}.back-to-top
 .wk-msg{min-height:1.2em;font-weight:700;color:#1b6b3a}.wk-msg.bad{color:#9b2c1a}
 button.linkish{background:none;border:0;padding:0;color:#8d3021;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 button.danger{border-color:#b33a22;color:#9b2c1a}
+/* Sport guides: the beginner version first, the official game folded underneath */
+.have-a-go{margin:1.2rem 0 .4rem}
+.have-a-go h3{margin:0 0 .3rem;font-size:1.35rem}
+.have-a-go>p{font-size:1.08rem;max-width:860px;margin:.2rem 0 0}
+.have-a-go .rules-list>div{border-top:4px solid #f2a516}
+.rules-official{margin-top:1rem;background:#ffffffb3;border:1px solid #c8dfd9;border-radius:16px;padding:.2rem 1.2rem;max-width:1200px}
+.rules-official summary{cursor:pointer;font:800 1.08rem Outfit,sans-serif;padding:.8rem 0;color:#0d5f6a}
+.rules-official[open]{padding-bottom:1rem}
+.rules-official .rules-format{margin-top:.4rem}
