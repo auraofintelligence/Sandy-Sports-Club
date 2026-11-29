@@ -9,7 +9,7 @@ function uuid(){return crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000
 const submissionId=uuid();
 function choices(){
  const d=new FormData(form),rows=[];
- form.querySelectorAll('tbody tr').forEach((tr,i)=>{const goal=d.get('goal-'+i);if(!goal)return;rows.push({sport:tr.querySelector('th').textContent,goal,rank:Number(d.get('rank-'+i))||99,order:i})});
+ form.querySelectorAll('tbody tr').forEach((tr,i)=>{const goal=d.get('goal-'+i);if(!goal)return;const th=tr.querySelector('th');rows.push({sport:th.dataset.sport||th.textContent,goal,rank:Number(d.get('rank-'+i))||99,order:i})});
  rows.sort((a,b)=>a.rank-b.rank||a.order-b.order);
  return rows.map(({sport,goal})=>({sport,goal}));
 }

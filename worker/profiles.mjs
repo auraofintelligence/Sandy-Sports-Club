@@ -9,7 +9,7 @@ const DDL=[`CREATE TABLE IF NOT EXISTS club_member_profiles(account_id TEXT PRIM
  `CREATE TABLE IF NOT EXISTS club_member_connections(low_id TEXT NOT NULL REFERENCES club_accounts(id),high_id TEXT NOT NULL REFERENCES club_accounts(id),requested_by TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN ('pending','connected','blocked')),blocked_by TEXT,created_utc TEXT NOT NULL,updated_utc TEXT NOT NULL,PRIMARY KEY(low_id,high_id),CHECK(low_id<high_id))`];
 const ready=new WeakSet();
 export async function ensureProfileTables(env,db){if(ready.has(env))return;for(const sql of DDL)await db.prepare(sql).run();ready.add(env)}
-export const SPORTS=['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Beach handball','Ultimate and flying disc','Netball crossover','AFL crossover','Fitness and movement','Multi-sport'];
+export const SPORTS=['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Beach handball','Ultimate and flying disc','Netball crossover','AFL crossover','Fitness and movement','Sand-trap golf','Pickleball','Multi-sport'];
 export const CREW=['Camera','Sound','Editing','Directing','Writing','Acting','Lighting','Projection and screen','Live streaming','Photography','Producing','Music'];
 export const HELPING=['Setting up courts','Running a session','Coaching','First aid','Events and markets','Social media','Grants and admin','Driving and transport','Cooking and catering'];
 export const AVAILABILITY=['Weekday morning','Weekday afternoon','Weekday evening','Weekend morning','Weekend afternoon','School holidays','Occasional events'];

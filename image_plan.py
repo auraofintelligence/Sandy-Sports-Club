@@ -582,3 +582,21 @@ def apply(page, html):
     html = CARD_RE.sub(_card(page), html)
     html = FIG_RE.sub(_figure(page), html)
     return html
+
+# Golf, tennis and pickleball (29 Nov 2026, owner): two new sports. Their own pictures are on the way
+# (made by the owner); placeholder pictures describing each shot hold the spots until then.
+# The seniors pickleball picture comes back from retirement as the pickleball page's hero.
+OWNER_RETIRED.discard('balanced-15-seniors-pickleball.webp')
+for _slug, _hero, _alt in (
+        ('sand-trap-chip-a-thon', 'sport-sand-trap-chip-a-thon.webp', 'families and locals chipping golf balls out of a raked sand arena towards target rings in the bush'),
+        ('tennis-and-pickleball-crossover', 'balanced-15-seniors-pickleball.webp', 'seniors playing social doubles pickleball beside the sand courts')):
+    HERO[f'sport-{_slug}.html'] = _hero
+    ALT[_hero] = 'Concept image of ' + _alt
+CARD[('sports.html', 'Sand-trap chip-a-thon')] = 'card-sport-sand-trap-chip-a-thon.webp'
+ALT['card-sport-sand-trap-chip-a-thon.webp'] = 'Concept image of a teenager chipping a golf ball out of sand towards a target'
+CARD[('sports.html', 'Tennis and pickleball crossover')] = 'card-sport-tennis-and-pickleball-crossover.webp'
+ALT['card-sport-tennis-and-pickleball-crossover.webp'] = 'Concept image of mixed-age doubles pickleball at a coastal court'
+CARD[('sport-sand-trap-chip-a-thon.html', 'Sports interest survey')] = 'card-survey-sand-trap-chip-a-thon.webp'
+ALT['card-survey-sand-trap-chip-a-thon.webp'] = 'Concept image of an older golfer answering on a phone on a clubhouse deck'
+CARD[('sport-tennis-and-pickleball-crossover.html', 'Sports interest survey')] = 'card-survey-tennis-and-pickleball-crossover.webp'
+ALT['card-survey-tennis-and-pickleball-crossover.webp'] = 'Concept image of a young tennis player answering on a phone courtside by the sand'

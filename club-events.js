@@ -3,7 +3,7 @@
 // Uses the events records (/api/suite/events), the run-sheet API and announcements for publishing.
 import {isReadOnlyView} from './club-view-client.js';
 import {ACCESS_GROUPS} from './studio/sandy-access.js';
-const ACTIVITIES=['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
+const ACTIVITIES=['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Sand-trap golf','Tennis and pickleball','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
 const TOWNS=['Dunwich / Goompi','Amity Point / Pulan','Point Lookout / Mulumba','Multi-town / TBD'];
 const OFFICES={webmaster:'Webmaster',president:'President',vice_president:'Vice President',secretary:'Secretary',assistant_secretary:'Assistant Secretary',treasurer:'Treasurer',committee:'Committee officer'};
 const STEPS=[['plan','1 Plan'],['run','2 Run sheet'],['publish','3 Publish'],['debrief','4 Debrief']];

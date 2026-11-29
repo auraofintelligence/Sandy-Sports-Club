@@ -795,6 +795,14 @@
   "dhash": "0d175e6ba1f15b49",
   "sha256": "3d54e2cf5fded0b94d545e4bcce712e54b9cc1e19a8c989d12a406499e4a582f"
  },
+ "assets/card-sport-sand-trap-chip-a-thon.webp": {
+  "dhash": "2e0e6676464e2e2e",
+  "sha256": "7b9ba4141dc45a202183bd0618cc830b689640842e90accc25c73e2a2bade049"
+ },
+ "assets/card-sport-tennis-and-pickleball-crossover.webp": {
+  "dhash": "1668919686941060",
+  "sha256": "768f23721a07fe023a08c0bfdf4091f0bfaadec11a17f8ed2b4f2b081f8e2426"
+ },
  "assets/card-sport-ultimate-and-flying-disc.webp": {
   "dhash": "22e97999b1b7b7b1",
   "sha256": "f067f21974f6ec4edfc33dacc691804a46f5797b40211c9ba27f2ae842e4c835"
@@ -935,6 +943,14 @@
   "dhash": "f7e78c2d4d497069",
   "sha256": "6f076d2bb9a924bd3c0d88d82fb9e6c142b38acb0297aca94ead30288ce149e8"
  },
+ "assets/card-survey-sand-trap-chip-a-thon.webp": {
+  "dhash": "5a5a5656565e5a5a",
+  "sha256": "bd3329760c6a13a48f72423b2bb8858a7b9018bff62671744dffaf8324cd84ca"
+ },
+ "assets/card-survey-tennis-and-pickleball-crossover.webp": {
+  "dhash": "24648592065e595a",
+  "sha256": "1053a5cc297c47967893323ab8a8065d03fbc48243e2895ee90c9ace50c63fc3"
+ },
  "assets/card-survey-ultimate-and-flying-disc.webp": {
   "dhash": "00002623235f1f59",
   "sha256": "a3d2beb031730a1acaff6e4a29382204d137c78ac0d47a53326d36c96b9ef3c1"
@@ -990,6 +1006,14 @@
  "assets/equip-netball-crossover.webp": {
   "dhash": "f9f9fd7d3d1e1e18",
   "sha256": "a39a420778916bba5e16c8428c8ae3b5dbedc2875712f596ed44ffb251b9808d"
+ },
+ "assets/equip-sand-trap-chip-a-thon.webp": {
+  "dhash": "00080666564c2000",
+  "sha256": "fda73ba6f7e26657767f1102587668ba6120ebce117043c27b0b8017277b38f6"
+ },
+ "assets/equip-tennis-and-pickleball-crossover.webp": {
+  "dhash": "091776768666e196",
+  "sha256": "965792046908a966d65b6d2427ff8a89b67d8812837fedcb89fd05a416f756eb"
  },
  "assets/equip-ultimate-and-flying-disc.webp": {
   "dhash": "e799d9383a6676b8",
@@ -1314,6 +1338,10 @@
  "assets/sport-netball-crossover.webp": {
   "dhash": "9d8b27870f221a0b",
   "sha256": "0e37a965b3967b6e34b92dfc0aa1fc0e245b9140c3d30b563e3759c14c6e406d"
+ },
+ "assets/sport-sand-trap-chip-a-thon.webp": {
+  "dhash": "8888888a8c8c8889",
+  "sha256": "b7f9e636fc28947475fca8bb5a69652089d098eae7ed03b760497e09378510d4"
  },
  "assets/sport-ultimate-and-flying-disc.webp": {
   "dhash": "ff0d0b5674182e17",

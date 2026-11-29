@@ -53,7 +53,7 @@ test('every referenced image exists and is a public file (no 404s)',()=>{
 });
 
 test('every sport page explains how it is played and its equipment, with a source and a survey link',()=>{
- assert.equal(SPORT_PAGES.length,14);
+ assert.equal(SPORT_PAGES.length,16);
  for(const f of SPORT_PAGES){
   const html=read(f),slug=f.slice(6,-5);
   assert.match(html,/<h2>How it's played<\/h2>/,f+' has no How it\'s played section');

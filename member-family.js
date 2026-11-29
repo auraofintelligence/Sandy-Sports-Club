@@ -2,7 +2,7 @@
 import {picturePicker,pictureSrc} from './picture.js';
 import {choiceGroup,summary} from './choices.js';
 const $=id=>document.getElementById(id),safe=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const sports=['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Beach handball','Fitness and movement','Film club','Multi-sport'];
+const sports=['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Beach handball','Fitness and movement','Sand-trap golf','Pickleball','Film club','Multi-sport'];
 const bands={'under16':'Under 16','16-17':'16 to 17'};
 const form=$('family-form'),list=$('family-list'),status=$('family-status');
 let children=[],childPicture=null;
