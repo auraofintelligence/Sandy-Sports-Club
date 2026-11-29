@@ -19,12 +19,19 @@ test('the sports menu links every sport page, its rules and equipment, and the s
  assert.ok(site.includes('<a href="/sports.html#survey">Sports survey</a>'));
  assert.match(read('sports.html'),/<section class="page-section sunny" id="survey">/);
 });
-test('the sports menu is a keyboard accessible disclosure that works in the mobile panel',()=>{
+test('the main menu opens as a dropdown at every viewport width',()=>{
+ assert.match(site,/class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav"/);
+ assert.match(css,/^\.site-header \.menu-toggle\{display:inline-flex/m);
+ assert.match(css,/^\.site-header nav,\.site-header nav\.open\{position:absolute;top:100%/m);
+ assert.match(css,/^\.site-header nav\{display:none\}\n\.site-header nav\.open\{display:flex\}/m);
+});
+test('the sports menu is a keyboard accessible disclosure inside the dropdown',()=>{
  assert.ok(site.includes('class="nav-sub-toggle" aria-expanded="false" aria-controls="nav-sports"'));
  assert.ok(site.includes('<div class="nav-sub" id="nav-sports" hidden>'));
- assert.ok(site.includes("e.key!=='Escape'"),'Escape closes the menu');
+ assert.match(site,/e\.key !== 'Escape'/,'Escape closes the menu');
  assert.match(css,/\.nav-sub-toggle\{[^}]*min-width:44px;min-height:44px/);
- assert.match(css,/@media\(max-width:1600px\)\{\n  \.site-header nav,\.site-header nav\.open\{flex-wrap:nowrap;justify-content:flex-start\}\n  \.site-header nav \.nav-group\{display:grid/,'the Menu panel shows the sports list inline without wrapping into columns');
+ assert.match(css,/^\.site-header nav \.nav-group\{display:grid/m);
+ assert.match(css,/^\.site-header nav \.nav-sub\{position:static;grid-column:1\/-1/m);
 });
 test('every public page loads the shared navigation',()=>{
  for(const f of PUBLIC_FILES.filter(f=>f.endsWith('.html'))){

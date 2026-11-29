@@ -32,7 +32,7 @@ ALT = {
     'hero-nearby.webp': 'Concept image of a planning table with an island map',
     'hero-trust.webp': 'Concept image of a club meeting planning shared responsibility',
     'card-index-clubhouses.webp': 'Concept image of a demountable container clubhouse with a green roof beside a sand court',
-    'hero-home.webp': 'Concept image of a Sandy Sports beach sport scene on the island',
+    'hero-home.webp': 'Concept image of the Sandy Sports waterfront clubhouse, an active sand court and a portable modular LED cinema screen on scaffold',
     'hero-sports.webp': 'Concept image of mixed beach volleyball on a sand court',
     'modular-led-concept.webp': 'Concept image of a modular LED screen for club film nights',
     'hero-constitution.webp': 'Concept image of a founding committee meeting around a timber table to agree club rules',

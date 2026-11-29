@@ -143,15 +143,47 @@ document.querySelectorAll('.card > img').forEach(img=>{
   label.textContent=img.dataset.kind||((img.getAttribute('src')||'').startsWith('/assets/site-ballow-')?'Actual Ballow Road photo':'Concept image');
   img.insertAdjacentElement('afterend',label);
 });
-const menu=document.querySelector('.menu-toggle'), navEl=document.querySelector('#nav');
-menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));navEl.classList.toggle('open',open)});
-navEl?.addEventListener('click',e=>{if(e.target.closest('a')){navEl.classList.remove('open');menu.setAttribute('aria-expanded','false')}});
-const subToggle=document.querySelector('.nav-sub-toggle'),subMenu=document.querySelector('#nav-sports');
-function sportsMenu(open,focusToggle){if(!subToggle)return;subToggle.setAttribute('aria-expanded',String(open));subMenu.hidden=!open;subToggle.setAttribute('aria-label',open?'Hide the sports menu':'Show the sports menu');if(!open&&focusToggle)subToggle.focus()}
-subToggle?.addEventListener('click',()=>sportsMenu(subMenu.hidden));
-subMenu?.addEventListener('click',e=>{if(e.target.closest('a'))sportsMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(subMenu&&!subMenu.hidden){sportsMenu(false,true);return}if(navEl?.classList.contains('open')){navEl.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus()}});
-document.addEventListener('click',e=>{if(subMenu&&!subMenu.hidden&&!e.target.closest('.nav-group'))sportsMenu(false)});
+const menu = document.querySelector('.menu-toggle');
+const navEl = document.querySelector('#nav');
+const subToggle = document.querySelector('.nav-sub-toggle');
+const subMenu = document.querySelector('#nav-sports');
+
+function setSportsMenu(open) {
+  if (!subToggle || !subMenu) return;
+  subMenu.hidden = !open;
+  subToggle.setAttribute('aria-expanded', String(open));
+  subToggle.setAttribute('aria-label', open ? 'Hide the sports menu' : 'Show the sports menu');
+}
+
+function setMainMenu(open) {
+  navEl.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (!open) setSportsMenu(false);
+}
+
+menu?.addEventListener('click', () => setMainMenu(!navEl.classList.contains('open')));
+subToggle?.addEventListener('click', () => setSportsMenu(subMenu.hidden));
+navEl?.addEventListener('click', event => {
+  if (event.target.closest('a')) setMainMenu(false);
+});
+
+document.addEventListener('click', event => {
+  if (!navEl?.classList.contains('open')) return;
+  if (!navEl.contains(event.target) && !menu.contains(event.target)) setMainMenu(false);
+  else if (!event.target.closest('.nav-group')) setSportsMenu(false);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !navEl?.classList.contains('open')) return;
+  if (subMenu && !subMenu.hidden) {
+    setSportsMenu(false);
+    subToggle.focus();
+    return;
+  }
+  setMainMenu(false);
+  menu.focus();
+});
+
 const guide=document.querySelector('#guide-panel'),guideButton=document.querySelector('#guide-button');
 function guideOpen(open){guide.hidden=!open;guideButton.setAttribute('aria-expanded',String(open));if(open){document.querySelector('#guide-close').focus();import('/mozzie-search.js').catch(()=>{})}else guideButton.focus()}
 guideButton?.addEventListener('click',()=>guideOpen(guide.hidden));document.querySelector('#guide-close')?.addEventListener('click',()=>guideOpen(false));
