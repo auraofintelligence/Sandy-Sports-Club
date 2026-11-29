@@ -21,6 +21,10 @@ import {ensureVenue,venueAction,VENUE_ACTIONS,venueData,bookingsToday} from './v
 export const AREAS={manage:'Management',bar:'Bar',kitchen:'Kitchen',coaching:'Coaching',events:'Events and functions',front:'Front desk',grounds:'Grounds and setup'};
 export const KINDS={full_time:'Full time',part_time:'Part time',casual:'Casual',contractor:'Contractor (invoices the club)',volunteer:'Volunteer (unpaid)'};
 export const PAID=['full_time','part_time','casual'];
+// Who employs them. Ready SETCO (Sustainable Employment and Training Co-op) can pre-vet, train,
+// employ and pay staff and place them at the club; it must hold a Queensland labour hire licence.
+export const EMPLOYERS={club:'The club employs them',setco:'Placed by Ready SETCO (they employ and pay)'};
+export const VETTED={club:'We sighted it',setco:'Pre-vetted by Ready SETCO'};
 export const AWARDS={clubs:'Registered and Licensed Clubs Award [MA000058]',other:'Another award (checked with Fair Work)',none:'Award free (checked with Fair Work)',na:'Not an employee'};
 // Credentials: kind and expiry only. Never the card number or a copy.
 export const CREDS={blue_card:'Blue card',rsa:'RSA (responsible service of alcohol)',rmlv:'RMLV (licensed venue managers)',approved_manager:'Approved manager (liquor)',fss:'Food safety supervisor',food_handler:'Food handler training',first_aid:'First aid',coach:'Coaching accreditation'};
@@ -29,14 +33,15 @@ export const DUTY_CLOSE={cashup:'Cash-up done and locked away',barlock:'Bar lock
 // Employer set-up list, in plain words, with where to check.
 export const SETUP=[
  ['abn','The club is incorporated and has an ABN','https://www.business.gov.au/registrations/register-for-an-australian-business-number-abn'],
- ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker'],
- ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll'],
- ['tfn','New staff fill in their TFN declaration in the payroll software, never on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration'],
- ['super','Super paid every payday and in their fund within 7 business days (Payday Super)','https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/about-payday-super'],
- ['workcover','WorkCover Queensland accident insurance, within 5 business days of hiring','https://www.worksafe.qld.gov.au/claims-and-insurance/workcover-insurance/types-of-insurance/accident-insurance'],
- ['award','Award and pay level checked for every job','https://www.fairwork.gov.au/employment-conditions/awards/find-my-award'],
- ['statements','Fair Work Information Statement for everyone, plus the casual statement for casuals','https://www.fairwork.gov.au/employment-conditions/information-statements'],
- ['payslips','Pay slips out within one working day of payday','https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips'],
+ ['labourhire','If Ready SETCO places staff: its Queensland labour hire licence checked on the register, and a written agreement saying who does what','https://www.labourhire.qld.gov.au/licensing'],
+ ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker','setco'],
+ ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll','setco'],
+ ['tfn','New staff fill in their TFN declaration in the payroll software, never on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','setco'],
+ ['super','Super paid every payday and in their fund within 7 business days (Payday Super)','https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/about-payday-super','setco'],
+ ['workcover','WorkCover Queensland accident insurance, within 5 business days of hiring','https://www.worksafe.qld.gov.au/claims-and-insurance/workcover-insurance/types-of-insurance/accident-insurance','setco'],
+ ['award','Award and pay level checked for every job','https://www.fairwork.gov.au/employment-conditions/awards/find-my-award','setco'],
+ ['statements','Fair Work Information Statement for everyone, plus the casual statement for casuals','https://www.fairwork.gov.au/employment-conditions/information-statements','setco'],
+ ['payslips','Pay slips out within one working day of payday','https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips','setco'],
  ['records','Time and wage records kept for 7 years','https://www.fairwork.gov.au/pay-and-wages/paying-wages/pay-slips-and-record-keeping/record-keeping'],
  ['bluecard','Blue cards for anyone working with kids, before they start','https://www.qld.gov.au/law/laws-regulated-industries-and-accountability/queensland-laws-and-regulations/regulated-industries-and-licensing/blue-card/required/individuals-businesses/sport-active-recreation'],
  ['liquor','Liquor licence: RSA for all bar staff, and an approved manager if our licence needs one','https://www.business.qld.gov.au/industries/hospitality-tourism-sport/liquor-gaming/liquor/licensing/responsibilities/staff-training'],
@@ -53,7 +58,13 @@ const DDL=[
  `CREATE TABLE IF NOT EXISTS club_staff_setup(key TEXT PRIMARY KEY,done_utc TEXT,done_by TEXT NOT NULL DEFAULT '',note TEXT NOT NULL DEFAULT '')`
 ];
 const ready=new WeakSet();
-async function ensureStaff(env,db){if(ready.has(env))return;for(const s of DDL)await db.prepare(s).run();await ensureNotify(env,db);await ensureVenue(env,db);ready.add(env)}
+async function ensureStaff(env,db){
+ if(ready.has(env))return;for(const s of DDL)await db.prepare(s).run();
+ const cols=async t=>new Set(((await db.prepare('PRAGMA table_info('+t+')').all()).results||[]).map(c=>c.name));
+ if(!(await cols('club_staff')).has('employer'))await db.prepare("ALTER TABLE club_staff ADD COLUMN employer TEXT NOT NULL DEFAULT 'club'").run();
+ if(!(await cols('club_staff_creds')).has('vetted'))await db.prepare("ALTER TABLE club_staff_creds ADD COLUMN vetted TEXT NOT NULL DEFAULT 'club'").run();
+ await ensureNotify(env,db);await ensureVenue(env,db);ready.add(env);
+}
 
 const parse=(s,d=[])=>{try{return JSON.parse(s||'')??d}catch{return d}};
 const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!isNaN(Date.parse(v+'T00:00:00Z'))?v:'';
@@ -72,8 +83,8 @@ const noNumbers=(v,what)=>{if(/\d[\d\s-]{5,}\d/.test(v))fail(400,'Leave the numb
 
 const STAFF_SQL=`SELECT s.*,p.full_name,p.preferred_name,p.email,a.username FROM club_staff s JOIN club_accounts a ON a.id=s.account_id LEFT JOIN club_people p ON p.account_id=s.account_id`;
 function staffOut(r,creds,{pay=false}={}){
- const mine=creds.filter(c=>c.staff_id===r.id).map(c=>({id:c.id,kind:c.kind,label:CREDS[c.kind]||c.kind,expiresOn:c.expires_on,current:!c.expires_on||c.expires_on>=today(),soon:!!c.expires_on&&c.expires_on>=today()&&c.expires_on<=addDays(today(),45),note:c.note,sightedAt:c.sighted_utc}));
- return {id:r.id,accountId:r.account_id,name:r.full_name||r.username,firstName:first(r),position:r.position,areas:parse(r.areas_json),kind:r.kind,kindLabel:KINDS[r.kind]||r.kind,
+ const mine=creds.filter(c=>c.staff_id===r.id).map(c=>({id:c.id,kind:c.kind,label:CREDS[c.kind]||c.kind,expiresOn:c.expires_on,current:!c.expires_on||c.expires_on>=today(),soon:!!c.expires_on&&c.expires_on>=today()&&c.expires_on<=addDays(today(),45),note:c.note,vetted:c.vetted||'club',vettedLabel:VETTED[c.vetted||'club'],sightedAt:c.sighted_utc}));
+ return {id:r.id,accountId:r.account_id,name:r.full_name||r.username,firstName:first(r),position:r.position,areas:parse(r.areas_json),kind:r.kind,kindLabel:KINDS[r.kind]||r.kind,employer:r.employer||'club',employerLabel:EMPLOYERS[r.employer||'club'],
   manager:!!r.is_manager,events:!!r.is_events,canDuty:!!r.can_duty,availability:r.availability,startedOn:r.started_on,endedOn:r.ended_on,state:r.state,creds:mine,
   ...(pay?{award:r.award,awardLabel:AWARDS[r.award]||r.award,level:r.level,rate:(r.rate_cents/100).toFixed(2),payrollId:r.payroll_id,email:r.email||''}:{})};
 }
@@ -194,7 +205,8 @@ async function rosterAction(db,actor,b,action,at){
   const exp=b.expiresOn?day(b.expiresOn):'';if(b.expiresOn&&!exp)fail(400,'Use a real expiry date, or leave it blank if it doesn’t expire.','invalid_date');
   const note=noNumbers(field(b.note,200),'kind and expiry date');
   await db.prepare('UPDATE club_staff_creds SET removed_utc=? WHERE staff_id=? AND kind=? AND removed_utc IS NULL').bind(at,p.id,kind).run();
-  await db.prepare('INSERT INTO club_staff_creds(id,staff_id,kind,expires_on,note,sighted_by,sighted_utc) VALUES(?,?,?,?,?,?,?)').bind(id(),p.id,kind,exp,note,actor,at).run();
+  const vetted=b.vetted==='setco'?'setco':'club';
+  await db.prepare('INSERT INTO club_staff_creds(id,staff_id,kind,expires_on,note,sighted_by,sighted_utc,vetted) VALUES(?,?,?,?,?,?,?,?)').bind(id(),p.id,kind,exp,note,actor,at,vetted).run();
   return p.id;
  }
  if(action==='cred-remove'){
@@ -212,16 +224,17 @@ const ROSTER_ACTIONS=['shift-save','shift-cancel','publish','assign','approve','
 
 // Approved hours for the payroll software (one row per shift). The payroll software applies the
 // award's penalty rates and loadings, works out tax and super, lodges STP and sends the pay slips.
-export async function payrollCsv(db,from,to){
- const rows=(await db.prepare(`SELECT t.*,sh.day,sh.area,sh.public_holiday,s.payroll_id,s.kind,s.position,s.rate_cents,s.award,s.level,p.full_name FROM club_timesheets t JOIN club_shifts sh ON sh.id=t.shift_id JOIN club_staff s ON s.id=t.staff_id LEFT JOIN club_people p ON p.account_id=s.account_id
+export async function payrollCsv(db,from,to,employer=''){
+ const rows=(await db.prepare(`SELECT t.*,sh.day,sh.area,sh.public_holiday,s.payroll_id,s.employer,s.kind,s.position,s.rate_cents,s.award,s.level,p.full_name FROM club_timesheets t JOIN club_shifts sh ON sh.id=t.shift_id JOIN club_staff s ON s.id=t.staff_id LEFT JOIN club_people p ON p.account_id=s.account_id
   WHERE t.state='approved' AND sh.day>=? AND sh.day<=? ORDER BY p.full_name,sh.day,t.started`).bind(from,to).all()).results||[];
+ const who=employer in EMPLOYERS?employer:'';
  const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
- const head=['payroll_id','name','employment','award','level','date','day_type','area','position','start','finish','unpaid_break_mins','hours','base_hourly_rate','already_exported'];
+ const head=['employer','payroll_id','name','employment','award','level','date','day_type','area','position','start','finish','unpaid_break_mins','hours','base_hourly_rate','already_exported'];
  const lines=[head.join(',')];
- for(const r of rows.filter(r=>PAID.includes(r.kind)))lines.push([r.payroll_id,r.full_name,KINDS[r.kind],AWARDS[r.award]||r.award,r.level,r.day,dayType(r.day,r.public_holiday),AREAS[r.area]||r.area,r.position,r.started,r.finished,r.break_mins,hoursOf(r.started,r.finished,r.break_mins).toFixed(2),(r.rate_cents/100).toFixed(2),r.exported_utc?'yes':'no'].map(cell).join(','));
- return new Response(lines.join('\r\n')+'\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="sandy-payroll-${from}-to-${to}.csv"`,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
+ for(const r of rows.filter(r=>PAID.includes(r.kind)&&(!who||(r.employer||'club')===who)))lines.push([(r.employer||'club')==='setco'?'Ready SETCO':'Sandy Sports Club',r.payroll_id,r.full_name,KINDS[r.kind],AWARDS[r.award]||r.award,r.level,r.day,dayType(r.day,r.public_holiday),AREAS[r.area]||r.area,r.position,r.started,r.finished,r.break_mins,hoursOf(r.started,r.finished,r.break_mins).toFixed(2),(r.rate_cents/100).toFixed(2),r.exported_utc?'yes':'no'].map(cell).join(','));
+ return new Response(lines.join('\r\n')+'\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="${who==='setco'?'ready-setco-hours':who==='club'?'sandy-club-payroll':'sandy-payroll'}-${from}-to-${to}.csv"`,'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
 }
-const options={areas:AREAS,kinds:KINDS,awards:AWARDS,creds:CREDS,dutyOpen:DUTY_OPEN,dutyClose:DUTY_CLOSE};
+const options={areas:AREAS,kinds:KINDS,awards:AWARDS,creds:CREDS,dutyOpen:DUTY_OPEN,dutyClose:DUTY_CLOSE,employers:EMPLOYERS,vetted:VETTED};
 
 // ---------- Committee: Staff and rosters desk ----------
 export async function committeeStaffEndpoint(req,env,path,identity){
@@ -230,7 +243,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
  if(path==='/api/committee/staff/payroll.csv'){
   const from=day(url.searchParams.get('from')),to=day(url.searchParams.get('to'));
   if(!from||!to||to<from)fail(400,'Pick the pay period.','invalid_dates');
-  return payrollCsv(db,from,to);
+  return payrollCsv(db,from,to,url.searchParams.get('employer')||'');
  }
  if(req.method==='POST'){
   const b=await payload(req,8000),action=field(b.action,20);
@@ -253,8 +266,9 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    if(PAID.includes(kind)&&b.award==='na')fail(400,'Employees need an award checked, or award free.','award_required');
    const areas=Array.isArray(b.areas)?[...new Set(b.areas.filter(a=>a in AREAS))]:[];
    const payrollId=field(b.payrollId,40);if(/^\d{8,9}$/.test(payrollId.replace(/\s/g,'')))fail(400,'That looks like a tax file number. Use the employee ID from the payroll software instead.','tfn_refused');
-   await db.prepare('UPDATE club_staff SET position=?,areas_json=?,kind=?,award=?,level=?,rate_cents=?,payroll_id=?,is_manager=?,is_events=?,can_duty=?,started_on=?,updated_utc=? WHERE id=?')
-    .bind(field(b.position,60),JSON.stringify(areas),kind,award,field(b.level,40),PAID.includes(kind)?rate:0,payrollId,b.manager?1:0,b.events?1:0,b.canDuty||b.manager||b.events?1:0,day(b.startedOn)||p.started_on,at,p.id).run();
+   const employer=b.employer==='setco'?'setco':'club';
+   await db.prepare('UPDATE club_staff SET position=?,areas_json=?,kind=?,award=?,level=?,rate_cents=?,payroll_id=?,is_manager=?,is_events=?,can_duty=?,started_on=?,employer=?,updated_utc=? WHERE id=?')
+    .bind(field(b.position,60),JSON.stringify(areas),kind,award,field(b.level,40),PAID.includes(kind)?rate:0,payrollId,b.manager?1:0,b.events?1:0,b.canDuty||b.manager||b.events?1:0,day(b.startedOn)||p.started_on,employer,at,p.id).run();
    await audit(db,identity,'staff_save','staff',p.id,at).run();
   }else if(action==='staff-end'){
    const p=await db.prepare("SELECT * FROM club_staff WHERE id=? AND state='active'").bind(field(b.id,40)).first();if(!p)fail(404,'That person isn’t on the active staff list.','not_found');
@@ -273,7 +287,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
  const setup=Object.fromEntries(((await db.prepare('SELECT * FROM club_staff_setup').all()).results||[]).map(x=>[x.key,{done:!!x.done_utc,at:x.done_utc,note:x.note}]));
  const duty=((await db.prepare('SELECT * FROM club_duty_logs ORDER BY day DESC LIMIT 30').all()).results||[]).map(d=>({day:d.day,who:people.find(p=>p.id===d.staff_id)?.firstName||'',closed:!!d.closed_utc,incidents:d.incidents,handover:d.handover,notes:d.notes}));
  return json({canEdit:true,today:today(),range:r,...await venueData(db),staff:people,roster,checks:rosterChecks(roster,active),timesheets:(await sheets(db,"t.state<>'approved' OR sh.day>=?",[addDays(r.from,-28)])).map(t=>sheetOut(t,people)),
-  setup:SETUP.map(([key,label,link])=>({key,label,link,...(setup[key]||{done:false})})),duty,options});
+  setup:SETUP.map(([key,label,link,who])=>({key,label,link,setco:who==='setco',...(setup[key]||{done:false})})),duty,options});
 }
 
 // ---------- Members: My work ----------
@@ -286,7 +300,7 @@ export async function memberWorkEndpoint(req,env,path,identity){
  if(path==='/api/member/work/payroll.csv'){
   if(!meRow.is_manager)fail(403,'The club manager exports hours for payroll.','manager_only');
   const from=day(url.searchParams.get('from')),to=day(url.searchParams.get('to'));if(!from||!to||to<from)fail(400,'Pick the pay period.','invalid_dates');
-  return payrollCsv(db,from,to);
+  return payrollCsv(db,from,to,url.searchParams.get('employer')||'');
  }
  if(req.method==='POST'){
   const b=await payload(req,8000),action=field(b.action,20);

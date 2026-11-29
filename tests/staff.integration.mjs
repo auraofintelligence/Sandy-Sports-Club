@@ -79,8 +79,8 @@ test('committee hires, the manager rosters, staff enter hours, approved hours ex
  // Payroll export: employees only, with the base rate and day type. No tax or bank details anywhere.
  const csv=await f.request(kim,'/api/member/work/payroll.csv?from='+plus(-7)+'&to='+plus(7));
  assert.equal(csv.status,200);const body=await csv.text();
- assert.match(body,/^payroll_id,name,employment,award,level,date,day_type,area,position,start,finish,unpaid_break_mins,hours,base_hourly_rate,already_exported/);
- assert.match(body,/EMP-002,Fictional alibar,Casual,Registered and Licensed Clubs Award \[MA000058\],Level 2,/);
+ assert.match(body,/^employer,payroll_id,name,employment,award,level,date,day_type,area,position,start,finish,unpaid_break_mins,hours,base_hourly_rate,already_exported/);
+ assert.match(body,/Sandy Sports Club,EMP-002,Fictional alibar,Casual,Registered and Licensed Clubs Award \[MA000058\],Level 2,/);
  assert.match(body,/,16:00,22:30,30,6\.00,31\.20,no/);
  assert.doesNotMatch(body,/volunteer/i);
  assert.equal((await f.request(ali,'/api/member/work/payroll.csv?from='+plus(-7)+'&to='+plus(7))).status,403);
@@ -90,7 +90,7 @@ test('committee hires, the manager rosters, staff enter hours, approved hours ex
  assert.equal(d.timesheets.find(x=>x.id===sheet.id).corrections,1);
  assert.equal(d.staff.find(s=>s.name.includes('alibar')).rate,'31.20','pay rates show on the committee desk');
  assert.equal((await f.call(ali,'/api/member/work')).staff.rate,undefined,'pay rates never go to the staff tab');
- assert.equal(d.setup.length,13);
+ assert.equal(d.setup.length,14);
 
  // Duty log: only today's duty manager, and closing needs the close-up checks.
  await f.call(ali,'/api/member/work','POST',{action:'duty',notes:'x'},403);
@@ -151,4 +151,27 @@ test('venue hire: spaces, enquiries, clashes, confirming and rostering a functio
  // Cancelling the booking takes its unworked shifts off the roster.
  await f.call(eve,'/api/member/work','POST',{action:'booking-state',id:bk.id,state:'cancelled',note:'Changed venue'});
  assert.equal((await f.call('pres','/api/committee/staff?from='+plus(20))).roster.filter(s=>s.bookingId===bk.id).length,0);
+});
+
+test('Ready SETCO can employ and place staff: their hours go in a separate file, their cards can be pre-vetted',async t=>{
+ const f=fixture(t,{});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const kim=await join(f,'kimclub'),sam=await join(f,'samsetco');
+ for(const m of ['kimclub','samsetco'])await f.call('pres','/api/committee/staff','POST',{action:'staff-add',member:m});
+ let d=await f.call('pres','/api/committee/staff');const sid=n=>d.staff.find(s=>s.name.includes(n)).id;
+ assert.ok(d.setup.some(s=>s.key==='labourhire'),'labour hire licence check is on the set-up list');
+ assert.ok(d.setup.find(s=>s.key==='super').setco&&!d.setup.find(s=>s.key==='liquor').setco,'Ready SETCO can cover employer items, not the venue licences');
+ await f.call('pres','/api/committee/staff','POST',{action:'staff-save',id:sid('kimclub'),position:'Club manager',areas:['manage','bar'],kind:'full_time',award:'clubs',rate:'38',payrollId:'EMP-1',manager:true});
+ await f.call('pres','/api/committee/staff','POST',{action:'staff-save',id:sid('samsetco'),employer:'setco',position:'Bar attendant',areas:['bar'],kind:'casual',award:'clubs',rate:'31',payrollId:'RS-77'});
+ await f.call('pres','/api/committee/staff','POST',{action:'cred-save',staffId:sid('samsetco'),kind:'rsa',vetted:'setco'});
+ d=await f.call('pres','/api/committee/staff');const s=d.staff.find(x=>x.id===sid('samsetco'));
+ assert.equal(s.employer,'setco');assert.equal(s.creds[0].vettedLabel,'Pre-vetted by Ready SETCO');
+ for(const [who,id] of [[kim,sid('kimclub')],[kim,sid('samsetco')]])await f.call(kim,'/api/member/work','POST',{action:'shift-save',day:today,starts:'16:00',ends:'20:00',area:'bar',staffId:id,duty:id===sid('kimclub')});
+ await f.call(kim,'/api/member/work','POST',{action:'publish',from:today,to:today});
+ for(const [who,n] of [[kim,'kimclub'],[sam,'samsetco']]){const w=await f.call(who,'/api/member/work');await f.call(who,'/api/member/work','POST',{action:'hours',shiftId:w.myShifts[0].id,started:'16:00',finished:'20:00'})}
+ for(const x of (await f.call(kim,'/api/member/work')).approvals)await f.call(kim,'/api/member/work','POST',{action:'approve',id:x.id});
+ const file=async e=>(await (await f.request(kim,'/api/member/work/payroll.csv?from='+today+'&to='+today+'&employer='+e)).text());
+ const setco=await file('setco'),club=await file('club');
+ assert.match(setco,/^employer,payroll_id/);assert.match(setco,/Ready SETCO,RS-77,/);assert.doesNotMatch(setco,/EMP-1/);
+ assert.match(club,/Sandy Sports Club,EMP-1,/);assert.doesNotMatch(club,/RS-77/);
+ assert.match((await f.request(kim,'/api/member/work/payroll.csv?from='+today+'&to='+today+'&employer=setco')).headers.get('content-disposition'),/ready-setco-hours/);
 });
