@@ -7,7 +7,7 @@ Brand assets (logo, icon, favicon, mozzie mascot) are UI marks, exempt from the 
 """
 import re
 
-CONCEPT_CAPTION = 'Concept image only; not an approved design. No facility or event is confirmed.'
+CONCEPT_CAPTION = 'Concept image. Nothing here is built or booked yet.'
 REAL_CREDIT = {}
 REAL_KIND = {}
 # Cards whose photo credit sits in a muted line under the image instead of over it.
@@ -511,7 +511,7 @@ CARD[('sports.html', 'Your sport on sand')] = 'sport-island-made-formats.webp'
 ALT['sport-island-made-formats.webp'] = 'Concept image of a busy sand field with kids and adults playing different games at once'
 for _t in ('Beach rankings', 'Adelaide 2025', 'Paris 2024 crowd', '20 million players', 'One million reached', '16 nations', 'Youth Olympics'):
     CARD.pop(('sports.html', _t), None)
-OWNER_RETIRED |= {'card-stat-rankings-island.webp', 'card-stat-adelaide-island.webp', 'card-stat-paris-island.webp',
+OWNER_RETIRED |= {'card-src-plfc.webp', 'card-stat-rankings-island.webp', 'card-stat-adelaide-island.webp', 'card-stat-paris-island.webp',
                   'card-stat-beach-soccer-island.webp', 'card-sport-island-made-formats-mixed.webp'}
 
 

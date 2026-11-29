@@ -13,11 +13,11 @@
    ]},
   {key:'committee',title:'Committee room',href:'/club-admin.html#committee/notices',
    steps:[
-    ['Open the committee room','Choose Committee room from the Clubhouse menu. The available work desks match PLFC topics.'],
+    ['Open the committee room','Choose Committee room from the Clubhouse menu. Each desk is one job the committee looks after.'],
     ['Pick one desk','Find Committee notices, To-do lists, Newsletters, Meetings, Grants, Assets, AGM jobs and more, grouped by activity.'],
     ['Save your real working record','Select New working record, write a title, officer, date, notes and next action, then Save. It goes into shared Sandy D1.'],
     ['Find edits and owners','Open an existing record, choose Edit or History. You can inspect the real officer office and revision timestamps.'],
-    ['Know what is not live','Publishing, payments, formal approval, bulk email and PLFC-specific meeting processing are not automatically enabled.']
+    ['Know what is not live','Publishing, payments, formal approvals and bulk email aren't switched on yet.']
    ]},
   {key:'social',title:'Social Media Hub',href:'/club-admin.html#social',
    steps:[
