@@ -13,6 +13,9 @@ const set=JSON.parse(read('tools/balanced-set.json'));
 // Owner image review, 28 Nov 2026: pickleball on a hard court came off the beach tennis card,
 // which went back to its beach tennis image. It stays in the set and the gallery.
 const RETIRED=new Set(['balanced-15-seniors-pickleball.webp']),BACK=new Set(['card-sport-beach-tennis-and-net-games.webp','card-ch-teams.webp']);
+// Sports page reframe, 29 Nov 2026: two replaced originals were re-homed to new slots on the
+// sports page (hero and the "Your sport on sand" card). Each is live exactly once.
+const REHOMED=new Set(['card-msports-mixed.webp','sport-island-made-formats.webp']);
 const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html')&&f!=='image-gallery.html');
 const gallery=read('image-gallery.html');
 const block=(html,title)=>{
@@ -50,6 +53,7 @@ test('the images the balanced set replaced stay as files and show as Previously 
  const prev=[...pairs.matchAll(/PREVIOUSLY USED<\/p><figure class="gallery-item"><img src="\/assets\/([^"]+)"[^>]*><figcaption><strong>[^<]+<\/strong> <span class="gallery-status (?:removed|live)">(?:Previously used|Live now)<\/span>/g)].map(m=>m[1]);
  assert.equal(prev.length,30,'every balanced slot shows the image it replaced');
  for(const f of prev){
+  if(REHOMED.has(f)){assert.equal(pages.reduce((c,p)=>c+(read(p).split(`/assets/${f}"`).length-1),0),1,f+' re-homed: live exactly once');continue}
   if(!BACK.has(f))assert.ok(pairs.includes(`/assets/${f}" alt="${f}" loading="lazy"><figcaption><strong>${f}</strong> <span class="gallery-status removed">`),f+' shows as Previously used');
   assert.ok(existsSync(join(root,'assets',f)),f+' file kept');
   if(BACK.has(f))continue;
@@ -88,10 +92,14 @@ test('the LED screen is described as mobile and segmented, and the original stay
 test('site wide pass redraws are live once each and paired in the gallery',()=>{
  const sec=gallery.slice(gallery.indexOf('id="sitewide"'),gallery.indexOf('id="real-island"'));
  const news=['sport-flag-football-island','grants-capital-island','card-stat-paris-island','card-stat-adelaide-island','card-stat-rankings-island','card-stat-beach-soccer-island','card-grant-infrastructure-equal','card-grant-private-investment-equal','card-sport-beach-cricket-family','card-sport-beach-rugby-league-mixed','card-sport-island-made-formats-mixed','card-survey-afl-crossover-mixed','card-survey-beach-handball-mixed','card-survey-beach-rugby-league-mixed','card-asset-broadcast-mixed','card-asset-mobile-panels-mixed','card-asset-resilience-mixed','card-ch-facilities-mixed'];
+ // Sports page reframe, 29 Nov 2026: the stat cards lost their pictures and sport 14 changed, so these
+ // redraws are retired: kept in the gallery, no longer live.
+ const OFF=new Set(['card-stat-paris-island','card-stat-adelaide-island','card-stat-rankings-island','card-stat-beach-soccer-island','card-sport-island-made-formats-mixed']);
  for(const n of news){
   const uses=pages.filter(p=>read(p).includes('/assets/'+n+'.webp'));
-  assert.equal(uses.length,1,n+' live once');
+  assert.equal(uses.length,OFF.has(n)?0:1,n+(OFF.has(n)?' retired':' live once'));
   assert.ok(sec.includes('/assets/'+n+'.webp'),n+' paired in the gallery');
  }
- assert.equal((sec.match(/Previously used/g)||[]).length,18);
+ // 18 replaced images, plus the 5 redraws retired from the sports page on 29 Nov 2026.
+ assert.equal((sec.match(/Previously used/g)||[]).length,18+OFF.size);
 });

@@ -52,7 +52,7 @@ test('an anonymous response stores ranked sports with goals and optional details
   [['Mixed beach volleyball','compete',1],['Flag football','casual',2],['Beach cricket','training',3]]);
  const row=f.sql.prepare('SELECT * FROM club_survey_responses').get();
  assert.match(row.ip_hash,/^[a-f0-9]{24}$/);assert.ok(!JSON.stringify(row).includes('198.51.100'));
- assert.deepEqual(Object.keys(row).sort(),['age_group','created_utc','frequency','id','ip_hash','town'],'no name or email columns');
+ assert.deepEqual(Object.keys(row).sort(),['age_group','created_utc','frequency','id','ip_hash','other_sports','town'],'no name or email columns');
  // Retrying the same submission adds nothing.
  assert.equal((await f.request(null,'/api/survey','POST',body,'https://sandy.test',ip(1))).status,202);
  assert.equal(f.count('club_survey_responses'),1);
@@ -104,9 +104,25 @@ test('Webmaster and Secretary see tallies by sport and goal and can export CSV; 
  const res=await f.request('web','/api/committee/survey.csv');
  assert.equal(res.status,200);assert.match(res.headers.get('content-type'),/text\/csv/);assert.match(res.headers.get('content-disposition'),/attachment/);
  const lines=(await res.text()).trim().split('\r\n');
- assert.equal(lines[0],'response_id,received_utc,age_group,town,how_often,rank,sport,goal');
+ assert.equal(lines[0],'response_id,received_utc,age_group,town,how_often,rank,sport,goal,other_sports');
  assert.equal(lines.length,1+5);
- assert.ok(lines.some(l=>l.endsWith(',1,Mixed beach volleyball,Compete in regional competitions')));
+ assert.ok(lines.some(l=>l.endsWith(',1,Mixed beach volleyball,Compete in regional competitions,')));
+});
+
+test('people can name other sports they would love on the sand, with or without ranking them',async t=>{
+ const f=fixture(t,opts);mockNetwork(t);switchOn(f.env);
+ const post=(b,n)=>f.request(null,'/api/survey','POST',answer(b),'https://sandy.test',ip(n));
+ assert.equal((await post({choices:[],otherSports:'Roundnet,  touch footy'},1)).status,202,'other sports alone is a valid answer');
+ assert.equal((await post({choices:[{sport:'Your sport on sand',goal:'casual'}],otherSports:'roundnet,  touch footy'},2)).status,202);
+ assert.equal((await post({choices:[{sport:'Your sport on sand',goal:'casual'}],otherSports:''},3)).status,400,'ranking your own sport needs its name');
+ assert.equal((await post({choices:[],otherSports:'visit https://spam.example'},3)).status,400,'no links');
+ assert.equal((await post({choices:[],otherSports:'me@example.com'},3)).status,400,'no contact details');
+ const t1=await f.call('sec','/api/committee/survey');
+ assert.deepEqual(t1.otherSports,[{value:'Roundnet, touch footy',count:2}],'grouped regardless of case and spacing');
+ const csv=await (await f.request('web','/api/committee/survey.csv')).text();
+ assert.match(csv,/,,,Roundnet, touch footy|,,,"Roundnet, touch footy"/);
+ const page=readFileSync(new URL('../sports.html',import.meta.url),'utf8');
+ assert.match(page,/Which other sports would you love to play on a sand arena\?<input name="otherSports"/);
 });
 
 test('before migration 0004 the officer view shows empty tallies instead of an error',async t=>{

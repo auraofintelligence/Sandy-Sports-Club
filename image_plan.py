@@ -500,6 +500,19 @@ HERO['news.html'] = 'hero-film.webp'
 # How the club works (29 Nov 2026): the yarning-circle image that came off the home page's clubhouse card.
 HERO['how-it-works.html'] = 'hero-trust.webp'
 ALT['hero-film.webp'] = 'Concept image of an outdoor community film night with a camera crew filming beside the crowd'
+# Sports page reframe (29 Nov 2026, owner): a joyful top with plain-language numbers.
+# The hero becomes a mixed-age high five, the stat cards become number cards with no pictures
+# (their images did not match the stats), and sport 14 becomes "Your sport on sand" with a busy
+# sand field instead of the roundnet dive that looked like a face plant.
+HERO['sports.html'] = 'card-msports-mixed.webp'
+ALT['card-msports-mixed.webp'] = 'Concept image of players of mixed ages high-fiving after an evening game of beach volleyball'
+CARD.pop(('sports.html', 'Island-made formats'), None)
+CARD[('sports.html', 'Your sport on sand')] = 'sport-island-made-formats.webp'
+ALT['sport-island-made-formats.webp'] = 'Concept image of a busy sand field with kids and adults playing different games at once'
+for _t in ('Beach rankings', 'Adelaide 2025', 'Paris 2024 crowd', '20 million players', 'One million reached', '16 nations', 'Youth Olympics'):
+    CARD.pop(('sports.html', _t), None)
+OWNER_RETIRED |= {'card-stat-rankings-island.webp', 'card-stat-adelaide-island.webp', 'card-stat-paris-island.webp',
+                  'card-stat-beach-soccer-island.webp', 'card-sport-island-made-formats-mixed.webp'}
 
 
 # Inline figures: (page, old src) -> new src, or None to remove the figure.
