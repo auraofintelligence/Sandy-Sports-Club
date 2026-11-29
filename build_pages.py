@@ -38,7 +38,7 @@ def survey_card(title_for):
 def survey_form():
     rows=''.join(f'<tr><th scope="row">{t}</th><td><select name="goal-{i}" aria-label="{t}: what you want"><option value="">Not for me</option><option value="casual">Casual play</option><option value="training">Regular training</option><option value="compete">Compete in regional competitions</option></select></td><td><select name="rank-{i}" aria-label="{t}: priority"><option value="">Any order</option>'+''.join(f'<option value="{n}">{n}</option>' for n in range(1,len(SURVEY_SPORTS)+1))+'</select></td></tr>' for i,t in enumerate(SURVEY_SPORTS))
     opt=lambda items:'<option value="">Prefer not to say</option>'+''.join(f'<option>{x}</option>' for x in items)
-    return ('<div class="survey-state" id="survey-state" role="status"><strong>Survey opening soon.</strong> The organisers are getting the survey ready. You can look at the questions now; answers can be sent once it opens.</div>'
+    return ('<div class="survey-state" id="survey-state" role="status">Checking survey availability…</div>'
      '<form class="interest-form survey-form" id="survey-form"><fieldset id="survey-fields" disabled><legend>Which sports do you want, and how?</legend>'
      '<p class="form-tip">For each sport you are interested in, choose what you want. Add a priority number (1 is your top choice) if you would like to rank them.</p>'
      '<div class="table-wrap"><table class="survey-table"><thead><tr><th scope="col">Sport</th><th scope="col">What you want</th><th scope="col">Priority</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
@@ -46,7 +46,7 @@ def survey_form():
      '<label>Town (optional)<select name="town">'+opt(['Dunwich','Amity','Point Lookout','Visitor','Other'])+'</select></label>'
      '<label>How often would you play? (optional)<select name="frequency">'+opt(['Weekly or more','A few times a month','About once a month','A few times a year','Not sure yet'])+'</select></label>'
      '<label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><div class="wide" id="survey-verify" hidden></div></div>'
-     '<button class="button coral" type="submit" id="survey-submit">Survey opening soon</button><p class="form-tip" id="survey-status" role="status">We do not ask for your name, email or contact details.</p></fieldset></form>')
+     '<button class="button coral" type="submit" id="survey-submit">Send my answers</button><p class="form-tip" id="survey-status" role="status">We do not ask for your name, email or contact details.</p></fieldset></form>')
 def junior_info(title):
     j=JUNIOR[title]
     if j:

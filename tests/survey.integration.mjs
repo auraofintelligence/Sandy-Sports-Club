@@ -1,4 +1,4 @@
-// Sports interest survey: switched off by default, anonymous, the nominations spam
+// Sports interest survey: availability gate, anonymous responses, and the nominations spam
 // protection (Turnstile, honeypot, rate limits, quarantine), officer-only tallies and CSV.
 // Fictional answers only; Turnstile is mocked. No email is ever sent by the survey.
 import test from 'node:test';
@@ -26,7 +26,7 @@ const answer=(extra={})=>({submissionId:randomUUID(),choices:[{sport:'Mixed beac
 const ip=n=>({'cf-connecting-ip':'198.51.100.'+n,'user-agent':'FictionalBrowser/2.0'});
 const opts={nominations:true,survey:true};
 
-test('switched off by default: wrangler keeps it disabled, nothing is stored and the page says opening soon',async t=>{
+test('the Worker refuses submissions when the survey is turned off and the live setting is enabled',async t=>{
  const f=fixture(t,opts);mockNetwork(t);
  const cfg=await f.call(null,'/api/survey');
  assert.equal(cfg.open,false);assert.equal(cfg.siteKey,null);assert.deepEqual(cfg.sports,SPORTS);
@@ -34,9 +34,9 @@ test('switched off by default: wrangler keeps it disabled, nothing is stored and
  assert.equal(f.count('club_survey_responses'),0);assert.equal(f.count('club_spam_quarantine'),0);
  assert.equal((await f.call(null,'/api/public-config')).publicSurveyReady,false);
  const w=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
- assert.equal(w.vars.SANDY_SURVEY_ENABLED,'disabled');
+ assert.equal(w.vars.SANDY_SURVEY_ENABLED,'enabled');
  const page=readFileSync(new URL('../sports.html',import.meta.url),'utf8');
- assert.match(page,/id="survey"/);assert.match(page,/Survey opening soon/);
+ assert.match(page,/id="survey"/);assert.match(page,/Checking survey availability/);
  const js=readFileSync(new URL('../survey.js',import.meta.url),'utf8');
  assert.match(js,/\/api\/survey/);
 });
@@ -146,4 +146,14 @@ test('beach tennis and pickleball have separate choices and earlier answers keep
   'Pickleball':{casual:1,training:0,compete:0},
   'Tennis and pickleball crossover (earlier survey option)':{casual:0,training:0,compete:1}
  });
+});
+
+test('every current survey choice can be ranked in a single response',async t=>{
+ const f=fixture(t,opts);mockNetwork(t);switchOn(f.env);
+ const choices=SPORTS.map(sport=>({sport,goal:'casual'}));
+ const res=await f.request(null,'/api/survey','POST',answer({choices,otherSports:'Roundnet'}),'https://sandy.test',ip(1));
+ assert.equal(res.status,202,await res.text());
+ const rows=f.sql.prepare('SELECT sport,rank FROM club_survey_choices ORDER BY rank').all();
+ assert.deepEqual(rows.map(r=>r.sport),SPORTS);
+ assert.equal(rows.at(-1).rank,SPORTS.length);
 });

@@ -7,12 +7,11 @@ Amity, Point Lookout, visitor or other) and how often they would play are option
 
 It asks for no names, emails or contact details. It sends no emails.
 
-## Current state: switched off
+## Current state
 
-- `SANDY_SURVEY_ENABLED` is `"disabled"` in wrangler.jsonc.
-- sports.html shows the questions with the form disabled and a "Survey opening soon" note.
-- `POST /api/survey` answers 503 "The sports survey is opening soon." and stores nothing.
-- Migration `backend/migrations/0004_survey.sql` is written but NOT applied to the live D1.
+- The live survey is enabled in `wrangler.jsonc` and reuses the site's Turnstile widget.
+- The live D1 has migrations 0003 and 0004, including support for every current ranked choice.
+- Results are available to the Webmaster and Secretary from Sports survey results in My Clubhouse.
 
 ## What is built
 
@@ -38,10 +37,10 @@ It asks for no names, emails or contact details. It sends no emails.
 4. Turnstile: the survey reuses `SANDY_TURNSTILE_SECRET` and `SANDY_TURNSTILE_SITE_KEY`
    (see backend/NOMINATIONS.md step 2). Both must be set or the survey stays closed.
 5. Change `"SANDY_SURVEY_ENABLED": "disabled"` to `"enabled"` in wrangler.jsonc and push.
-6. Send one test response with fictional answers, then check the admin tab and the CSV.
-   Delete the test row afterwards if it should not count.
+6. Check that the public form loads with Turnstile and that the admin tab and CSV respond.
+   Use the integration tests for fictional submissions so they stay out of the live results.
 
 ## Switching it off
 
-Set `SANDY_SURVEY_ENABLED` back to `disabled` and push. The page returns to "Survey opening
-soon", nothing further is stored, and existing answers stay available to officers.
+Set `SANDY_SURVEY_ENABLED` back to `disabled` and push. The public form shows a closed message.
+Existing answers stay available to officers.

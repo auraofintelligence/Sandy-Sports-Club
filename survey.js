@@ -1,6 +1,4 @@
-// Sports interest survey on sports.html. While the survey is switched off (the default),
-// the questions are shown but the form stays disabled with a "Survey opening soon" note.
-// When the owner switches it on, answers go to /api/survey with a Turnstile check.
+// Sports interest survey on sports.html. Answers go to /api/survey with a Turnstile check.
 // Visitors can also name other sports they would love to play on a sand arena.
 // No names, emails or contact details are collected.
 const form=document.querySelector('#survey-form'),fields=document.querySelector('#survey-fields'),status=document.querySelector('#survey-status'),state=document.querySelector('#survey-state');
@@ -38,5 +36,13 @@ async function send(){
  }catch{status.textContent='Your answers could not be sent. Check your connection and try again.'}
  button.disabled=false;
 }
-form?.addEventListener('submit',e=>{e.preventDefault();if(fields.disabled){status.textContent='The survey is opening soon. Answers can be sent once it opens.';return}send()});
-if(form)fetch('/api/survey',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(c=>{if(c?.open&&c.siteKey)return open(c.siteKey)}).catch(()=>{});
+form?.addEventListener('submit',e=>{e.preventDefault();if(fields.disabled){status.textContent='The survey is unavailable right now.';return}send()});
+if(form)fetch('/api/survey',{headers:{Accept:'application/json'}}).then(r=>{
+ if(!r.ok)throw new Error('Survey settings unavailable');
+ return r.json();
+}).then(c=>{
+ if(c.open&&c.siteKey)return open(c.siteKey);
+ state.textContent='The sports survey is currently closed.';
+}).catch(()=>{
+ state.textContent='The survey could not load. Refresh the page to try again.';
+});

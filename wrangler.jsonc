@@ -48,7 +48,7 @@
     "SANDY_INVITES_ENABLED": "enabled",
     "SANDY_PRIVATE_LIBRARY_ENABLED": "disabled",
     "SANDY_NOMINATIONS_ENABLED": "disabled",
-    "SANDY_SURVEY_ENABLED": "disabled",
+    "SANDY_SURVEY_ENABLED": "enabled",
     "SANDY_VENUE_ENQUIRIES": "disabled"
   },
   "triggers": {

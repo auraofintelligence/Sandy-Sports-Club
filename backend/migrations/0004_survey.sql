@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS club_survey_responses(
  age_group TEXT NOT NULL DEFAULT '',
  town TEXT NOT NULL DEFAULT '',
  frequency TEXT NOT NULL DEFAULT '',
- ip_hash TEXT NOT NULL DEFAULT ''
+ ip_hash TEXT NOT NULL DEFAULT '',
+ other_sports TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS club_survey_time ON club_survey_responses(created_utc);
 CREATE INDEX IF NOT EXISTS club_survey_ip ON club_survey_responses(ip_hash,created_utc);
@@ -19,7 +20,7 @@ CREATE TABLE IF NOT EXISTS club_survey_choices(
  response_id TEXT NOT NULL REFERENCES club_survey_responses(id) ON DELETE CASCADE,
  sport TEXT NOT NULL,
  goal TEXT NOT NULL CHECK(goal IN ('casual','training','compete')),
- rank INTEGER NOT NULL CHECK(rank BETWEEN 1 AND 14),
+ rank INTEGER NOT NULL CHECK(rank BETWEEN 1 AND 20),
  PRIMARY KEY(response_id,sport)
 );
 CREATE INDEX IF NOT EXISTS club_survey_choice_sport ON club_survey_choices(sport,goal);
