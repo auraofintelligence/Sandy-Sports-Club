@@ -176,25 +176,26 @@ def main():
     for _, _, age, _, _ in balanced:
         ages[age] = ages.get(age, 0) + 1
     import sys; sys.path.insert(0, ROOT); import image_plan
-    def swap_pair(new_img, title):
+    def swap_pair(new_img, title, heading='IN THAT SLOT NOW'):
         old_img = image_plan.SWAPPED.get(new_img)
         left = figure(old_img) if old_img else '<figure class="gallery-item gallery-empty"><figcaption>No earlier image in this slot.</figcaption></figure>'
         return (f'<div class="gallery-pair"><h3>{escape(title)}</h3><div class="gallery-pair-grid"><div><p class="eyebrow">PREVIOUSLY USED</p>{left}</div>'
-                f'<div><p class="eyebrow">IN THAT SLOT NOW</p>{figure(new_img)}</div></div></div>')
+                f'<div><p class="eyebrow">{heading}</p>{figure(new_img)}</div></div></div>')
     bal = []
     for n, slug, age, desc, slot in balanced:
         f = f'balanced-{n}-{slug}.webp'
         assert os.path.exists(os.path.join('assets', f)), f
         # Owner image review, 28 Nov 2026: a few approved images were taken back off their slots.
         assert f in current or f in image_plan.OWNER_RETIRED, f + ' was approved for a live slot and must be on its page'
-        bal.append(swap_pair(f, f'{n}. {desc} ({age}). Slot: {slot}'))
+        heading = 'IN THAT SLOT NOW' if f in current else 'BALANCED SET IMAGE'
+        bal.append(swap_pair(f, f'{n}. {desc} ({age}). Slot: {slot}', heading))
     retired = ''.join(figure(f, 'Earlier draft of a balanced image, redrawn before it went live.') for f in retired_balanced)
     body += (
         '<section class="page-section" id="balanced"><p class="eyebrow">SECTION 3</p><h2>Balanced club set</h2>'
         f'<p class="lead">{len(balanced)} concept images showing a natural mix of ages across the club: '
         + ', '.join(f'{v} {k.lower()}' for k, v in ages.items()) +
         '. Every junior and teen scene shows coaches or adults supervising and everyone in sportswear. '
-        'The owner approved them for their suggested slots, so each pair shows the image previously used in that slot next to the balanced image there now. '
+        'Each pair shows the earlier image for the slot alongside its balanced set image. The status shows where each image is used. '
         'No original and no location photo was replaced.</p>'
         + ''.join(bal) + (f'<div class="gallery-grid">{retired}</div>' if retired else '') + '</section>')
     scale = [f'{img}.webp' for _, _, img, _ in image_plan.STRADDIE_SCALE]

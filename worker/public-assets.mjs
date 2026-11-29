@@ -252,6 +252,7 @@ export const PUBLIC_FILES=Object.freeze([
  "assets/equip-mixed-beach-volleyball.webp",
  "assets/equip-netball-crossover.webp",
  "assets/sport-sand-trap-chip-a-thon.webp",
+ "assets/sport-tennis-and-pickleball-crossover.webp",
  "assets/card-survey-tennis-and-pickleball-crossover.webp",
  "assets/equip-tennis-and-pickleball-crossover.webp",
  "assets/card-sport-tennis-and-pickleball-crossover.webp",

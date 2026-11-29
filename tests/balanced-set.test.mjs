@@ -12,12 +12,9 @@ const read=p=>readFileSync(join(root,p),'utf8');
 const set=JSON.parse(read('tools/balanced-set.json'));
 // Owner image review, 28 Nov 2026: pickleball on a hard court came off the beach tennis card,
 // which went back to its beach tennis image. It stays in the set and the gallery.
-const RETIRED=new Set([]),BACK=new Set(['card-sport-beach-tennis-and-net-games.webp','card-ch-teams.webp']);
+const RETIRED=new Set(['balanced-15-seniors-pickleball.webp']),BACK=new Set(['card-sport-beach-tennis-and-net-games.webp','card-ch-teams.webp']);
 // Sports page reframe, 29 Nov 2026: two replaced originals were re-homed to new slots on the
 // sports page (hero and the "Your sport on sand" card). Each is live exactly once.
-// Golf, tennis and pickleball, 29 Nov 2026: the retired seniors pickleball picture came back as the
-// banner of the new tennis and pickleball crossover page.
-const MOVED={'balanced-15-seniors-pickleball.webp':'sport-tennis-and-pickleball-crossover.html page banner'};
 const REHOMED=new Set(['card-msports-mixed.webp','sport-island-made-formats.webp']);
 const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html')&&f!=='image-gallery.html');
 const gallery=read('image-gallery.html');
@@ -42,7 +39,7 @@ test('each balanced image is live in exactly its suggested slot and nowhere else
   if(RETIRED.has(f.slice(7))){assert.ok(gallery.includes(`/${f}"`)&&pages.every(p=>!read(p).includes(`/${f}"`)),f+' retired: in the gallery, not live');continue}
   assert.ok(existsSync(join(root,f))&&PUBLIC_FILES.includes(f),f+' missing or not public');
   assert.ok(gallery.includes(`/${f}"`),f+' not in the gallery');
-  const m=(MOVED[f.slice(7)]||slot).match(/^(\S+\.html) (?:page banner|card "(.*)")$/);
+  const m=slot.match(/^(\S+\.html) (?:page banner|card "(.*)")$/);
   assert.ok(m,slot);
   const html=read(m[1]);
   if(m[2]===undefined)assert.match(html,new RegExp(`<section class="page-hero"><img src="/${f.replace(/[.]/g,'\\.')}"`),f+' should be the banner of '+m[1]);

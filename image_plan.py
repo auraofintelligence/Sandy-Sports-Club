@@ -583,20 +583,26 @@ def apply(page, html):
     html = FIG_RE.sub(_figure(page), html)
     return html
 
-# Golf, tennis and pickleball (29 Nov 2026, owner): two new sports. Their own pictures are on the way
-# (made by the owner); placeholder pictures describing each shot hold the spots until then.
-# The seniors pickleball picture comes back from retirement as the pickleball page's hero.
-OWNER_RETIRED.discard('balanced-15-seniors-pickleball.webp')
-for _slug, _hero, _alt in (
-        ('sand-trap-chip-a-thon', 'sport-sand-trap-chip-a-thon.webp', 'families and locals chipping golf balls out of a raked sand arena towards target rings next to the courts'),
-        ('tennis-and-pickleball-crossover', 'balanced-15-seniors-pickleball.webp', 'seniors playing social doubles pickleball beside the sand courts')):
-    HERO[f'sport-{_slug}.html'] = _hero
-    ALT[_hero] = 'Concept image of ' + _alt
-CARD[('sports.html', 'Sand-trap chip-a-thon')] = 'card-sport-sand-trap-chip-a-thon.webp'
-ALT['card-sport-sand-trap-chip-a-thon.webp'] = 'Concept image of a teenager chipping a golf ball out of sand towards a target'
-CARD[('sports.html', 'Tennis and pickleball crossover')] = 'card-sport-tennis-and-pickleball-crossover.webp'
-ALT['card-sport-tennis-and-pickleball-crossover.webp'] = 'Concept image of mixed-age doubles pickleball at a coastal court'
-CARD[('sport-sand-trap-chip-a-thon.html', 'Sports interest survey')] = 'card-survey-sand-trap-chip-a-thon.webp'
-ALT['card-survey-sand-trap-chip-a-thon.webp'] = 'Concept image of an older golfer answering on a phone beside the sand courts'
-CARD[('sport-tennis-and-pickleball-crossover.html', 'Sports interest survey')] = 'card-survey-tennis-and-pickleball-crossover.webp'
-ALT['card-survey-tennis-and-pickleball-crossover.webp'] = 'Concept image of a young tennis player answering on a phone courtside by the sand'
+# Golf and racquet crossover images for the shared sand sports area.
+for _slug, _title in (
+        ('sand-trap-chip-a-thon', 'Sand-trap chip-a-thon'),
+        ('tennis-and-pickleball-crossover', 'Tennis and pickleball crossover')):
+    _page = f'sport-{_slug}.html'
+    HERO[_page] = f'sport-{_slug}.webp'
+    CARD[('sports.html', _title)] = f'card-sport-{_slug}.webp'
+    CARD[(_page, 'Sports interest survey')] = f'card-survey-{_slug}.webp'
+    _equipment = f'equip-{_slug}.webp'
+    FIGURE[(_page, _equipment)] = _equipment
+
+ALT.update({
+    'sport-sand-trap-chip-a-thon.webp': 'Concept image of a golfer chipping from a sand bay towards target hoops beside a volleyball court',
+    'sport-tennis-and-pickleball-crossover.webp': 'Concept image of four barefoot players volleying a beach tennis ball across a net on sand',
+    'card-sport-sand-trap-chip-a-thon.webp': 'Concept image of a young golfer chipping a ball from sand towards a target hoop',
+    'card-sport-tennis-and-pickleball-crossover.webp': 'Concept image of two players volleying with pickleball paddles across a portable net on sand',
+    'card-survey-sand-trap-chip-a-thon.webp': 'Concept image of a golfer checking a phone beside a chipping target in the sand',
+    'card-survey-tennis-and-pickleball-crossover.webp': 'Concept image of a player checking a phone next to a beach tennis paddle and sand court',
+})
+FIGURE_ALT.update({
+    'equip-sand-trap-chip-a-thon.webp': 'Concept image of golf wedges, practice balls, a target hoop, flag and rake on sand',
+    'equip-tennis-and-pickleball-crossover.webp': 'Concept image of pickleball and beach tennis paddles and balls on sand beside the portable net',
+})
