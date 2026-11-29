@@ -1,4 +1,4 @@
-import {CAMPAIGN_LAYERS,POSTING_DAY_TYPES,dayPostingBounds,normaliseDailyLimits,defaultCampaignSettings,generateCampaignYear,monthSettingsFor,copyMonthSettings,weekStart,settingsForDate,scopeSettingsFor} from './social-campaign-engine.js?v=20261123-annual-events';
+import {CAMPAIGN_LAYERS,addPickleballLayer,POSTING_DAY_TYPES,dayPostingBounds,normaliseDailyLimits,defaultCampaignSettings,generateCampaignYear,monthSettingsFor,copyMonthSettings,weekStart,settingsForDate,scopeSettingsFor} from './social-campaign-engine.js?v=20261123-annual-events';
 import {BUILTIN_DAY_PATTERNS,allDayPresets,patternFor,planFromPattern,planFromPosts,newDaySlot,validSlot} from './social-day-patterns.js?v=20261124-itemised';
 import {renderItemisedDay,renderWeekItemised,mondayOf,nextDay} from './social-day-ui.js?v=20261123-annual-events';
 import {renderSaveFeedback,renderCampaignHistory} from './social-save-history.js?v=20261123-history';
@@ -38,7 +38,7 @@ export function setupAnnualCampaigns({mount,api,esc,isActive,onUse,reviewOnly=fa
       for(const scoped of Object.values(config[bucket])){
         scoped.postingTime??='auto';scoped.limits=normaliseDailyLimits(scoped.limits);
       }
-    return config;
+    return addPickleballLayer(config);
   };
   const browserDraft=()=>{
     try{
@@ -1141,7 +1141,8 @@ export function setupAnnualCampaigns({mount,api,esc,isActive,onUse,reviewOnly=fa
       modalDay=null;modalPostId=null;modalView='day';
       onUse({title:postLabel(post,edit),body:postBrief(post,edit)+(edit.notes?'\n\nWorking notes: '+edit.notes:'')+
         '\n\nSuggested format: '+post.format+' ('+post.size+'). '+post.cta+
-        '.\n[Planning note only: target '+postTime(post,edit)+' AEST (Australia/Brisbane). Remove this note before publishing.]',
+        '.'+(post.sourcePage?'\n'+new URL(post.sourcePage,location.origin).href:'')+
+        '\n[Planning note only: target '+postTime(post,edit)+' AEST (Australia/Brisbane). Remove this note before publishing.]',
         channels:post.channels,plannedDate:post.date,plannedTime:postTime(post,edit),
         postId:post.id,topicLayers:post.layerIds,format:post.format,
         creativeVariants:post.creativeVariants||[],timingSignal:post.timingSignal||null,timeOfDaySignal:post.timeOfDaySignal||null,

@@ -9,7 +9,8 @@ import {stableId} from './meetings.mjs';
 import {verifyTurnstile} from './people.mjs';
 import {quarantine,sourceHash} from './nominations.mjs';
 
-export const SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis and net games','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Tennis and pickleball crossover','Your sport on sand'];
+export const SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Your sport on sand'];
+const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover'];
 export const OTHER_LIMIT=200;
 const cleanOther=v=>field(v,OTHER_LIMIT).replace(/\s+/g,' ').trim();
 async function ensureOtherColumn(db){
@@ -39,7 +40,7 @@ function validate(d){
  if(d.choices.length>SPORTS.length)return 'Choose each sport once.';
  const seen=new Set();
  for(const c of d.choices){
-  if(!SPORTS.includes(c.sport))return 'Choose sports from the list.';
+  if(!SPORTS.includes(c.sport)&&!EARLIER_SPORTS.includes(c.sport))return 'Choose sports from the list.';
   if(seen.has(c.sport))return 'Choose each sport once.';
   seen.add(c.sport);
   if(!GOALS[c.goal])return 'For each sport, choose casual play, regular training or regional competition.';
@@ -85,12 +86,13 @@ async function publicSubmit(req,env){
 async function tallies(db){
  const total=(await db.prepare('SELECT COUNT(*) AS n FROM club_survey_responses').first())?.n||0;
  const rows=(await db.prepare('SELECT sport,goal,COUNT(*) AS n,SUM(CASE WHEN rank=1 THEN 1 ELSE 0 END) AS top,AVG(rank) AS avgRank FROM club_survey_choices GROUP BY sport,goal').all()).results||[];
- const bySport=SPORTS.map(sport=>{
+ const earlier=EARLIER_SPORTS.filter(sport=>rows.some(r=>r.sport===sport));
+ const bySport=[...SPORTS,...earlier].map(sport=>{
   const mine=rows.filter(r=>r.sport===sport);
   const goals=Object.fromEntries(Object.keys(GOALS).map(g=>[g,mine.find(r=>r.goal===g)?.n||0]));
   const chosen=Object.values(goals).reduce((a,b)=>a+b,0);
   const rankSum=mine.reduce((a,r)=>a+r.avgRank*r.n,0);
-  return {sport,chosen,firstChoice:mine.reduce((a,r)=>a+(r.top||0),0),averageRank:chosen?Math.round(rankSum/chosen*10)/10:null,goals};
+  return {sport:earlier.includes(sport)?sport+' (earlier survey option)':sport,chosen,firstChoice:mine.reduce((a,r)=>a+(r.top||0),0),averageRank:chosen?Math.round(rankSum/chosen*10)/10:null,goals};
  }).sort((a,b)=>b.chosen-a.chosen||b.firstChoice-a.firstChoice||a.sport.localeCompare(b.sport));
  const count=async col=>((await db.prepare('SELECT '+col+' AS k,COUNT(*) AS n FROM club_survey_responses GROUP BY '+col).all()).results||[]).map(r=>({value:r.k||'Not given',count:r.n}));
  await ensureOtherColumn(db);

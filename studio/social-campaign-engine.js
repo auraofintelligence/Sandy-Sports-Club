@@ -67,7 +67,6 @@ export const CAMPAIGN_LAYERS = [
       "AirBadminton explained",
       "Outdoor shuttle skills in a breeze",
       "Would you try AirBadminton?",
-      "Beach tennis rally challenge",
       "Other portable net games for a shared space",
       "Ultimate frisbee in a nutshell",
       "A flying-disc passing challenge",
@@ -565,19 +564,35 @@ export const CAMPAIGN_LAYERS = [
   },
   {
     "id": "beachTennis",
-    "label": "Beach tennis and net games",
+    "label": "Beach tennis",
     "frequency": 2,
     "priority": 6,
     "topics": [
-      "Beach tennis and net games: how it works",
-      "Beach tennis and net games: beginner skills and a simple challenge",
-      "Beach tennis and net games: equipment and facilities to explore",
-      "Beach tennis and net games: could Sandy Sports offer this?"
+      "Beach tennis: how it works",
+      "Beach tennis: beginner skills and a simple challenge",
+      "Beach tennis: equipment and facilities to explore",
+      "Beach tennis: could Sandy Sports offer this?"
     ],
-    "cta": "Explore the Beach tennis and net games proposal",
+    "cta": "Explore the Beach tennis proposal",
     "url": "/sport-beach-tennis-and-net-games.html",
     "group": "Sport",
     "emoji": "🎾"
+  },
+  {
+    "id": "pickleball",
+    "label": "Pickleball",
+    "frequency": 2,
+    "priority": 6,
+    "topics": [
+      "Pickleball on sand: the proposed no-bounce paddle drills",
+      "Pickleball: soft volleys and paddle control for beginners",
+      "Pickleball kit: solid paddles, perforated balls and a low net",
+      "Would you try a social pickleball practice on sand?"
+    ],
+    "cta": "Explore the Sandy Sports pickleball proposal",
+    "url": "/sport-pickleball.html",
+    "group": "Sport",
+    "emoji": "🏓"
   },
   {
     "id": "ultimate",
@@ -779,6 +794,9 @@ const inNSWHoliday = day => inNSWEasternHoliday(day)||inNSWWesternExtension(day)
 export const holidayInfluences = day => ({qld:inHoliday(day),nswEastern:inNSWEasternHoliday(day),nswWestern:inNSWWesternExtension(day)});
 const dayBeforeHoliday = day => QLD_SCHOOL_HOLIDAYS.some(([a])=>iso(dayMs(a)-MS)===day);
 const dayBeforeNSW = day => NSW_SCHOOL_HOLIDAYS_EASTERN.some(([a])=>iso(dayMs(a)-MS)===day);
+const defaultLayerSettings=layer=>({enabled:false,visible:true,weekly:layer.frequency,
+  audience:{membership:['all'],gender:['all'],place:layer.id==='nswHolidays'?['tourist','regional']:['all']}});
+
 export const defaultCampaignSettings = () => ({
   monthOverrides:{},weekOverrides:{},dayOverrides:{},dayPlans:{},dayArchetypes:{},
   timingSignals:{
@@ -800,9 +818,25 @@ export const defaultCampaignSettings = () => ({
     paid:['youtube','facebook','instagram','tiktok','noticeboard'],
     paidPlanning:false
   },
-  layers:Object.fromEntries(CAMPAIGN_LAYERS.map(layer=>[layer.id,{enabled:false,visible:true,weekly:layer.frequency,
-    audience:{membership:['all'],gender:['all'],place:layer.id==='nswHolidays'?['tourist','regional']:['all']}}]))
+  layers:Object.fromEntries(CAMPAIGN_LAYERS.map(layer=>[layer.id,defaultLayerSettings(layer)]))
 });
+
+// Existing annual plans and their overrides may predate the pickleball topic.
+export function addPickleballLayer(config, previous) {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) return config;
+  const layer=CAMPAIGN_LAYERS.find(item=>item.id==='pickleball');
+  function fill(scope, previousScope) {
+    const layers=scope?.layers;
+    if (!layers || typeof layers !== 'object' || Array.isArray(layers) || Object.hasOwn(layers,'pickleball')) return;
+    const saved=previousScope?.layers?.pickleball;
+    layers.pickleball=saved ? structuredClone(saved) : defaultLayerSettings(layer);
+  }
+  fill(config,previous);
+  for (const kind of ['monthOverrides','weekOverrides','dayOverrides']) {
+    for (const [key,scope] of Object.entries(config[kind]||{})) fill(scope,previous?.[kind]?.[key]);
+  }
+  return config;
+}
 export const monthSettingsFor=(settings,month)=>settings.monthOverrides?.[month.slice(0,7)]||settings;
 export const weekStart=day=>iso(dayMs(day)-((weekday(day)+6)%7)*MS);
 export const settingsForDate=(settings,day)=>settings.dayOverrides?.[day]||
@@ -878,7 +912,7 @@ function basePost(layer,day,weekKey,index){
   const weather=layer.id==='weather';
   const text=weather?'Use a freshly verified outdoor weather forecast and official safety advice. Never present a future forecast as already verified.':
     ['events','funding','facilities','volunteers','news'].includes(layer.id)?'Verify the real club record, dates, permissions and current status before publishing.':'Sandy Sports is only a proposal. Confirm any date, sport rule, safety claim, permission or image before publishing.';
-  return {id:layer.id+'-'+day,date:day,layerIds:[layer.id],title:topic,brief:text,cta:layer.cta,
+  return {id:layer.id+'-'+day,date:day,layerIds:[layer.id],title:topic,brief:text,cta:layer.cta,sourcePage:layer.url,
     audience:null,priority:layer.priority,composite:false,sections:[topic],status:'suggestion'};
 }
 function assignWeek(days,settings,postsByDay){
@@ -1114,7 +1148,7 @@ export function generateCampaignYear(startMonth,settings=defaultCampaignSettings
     const result=manual?{omitted:0,posts:dayPlan.items.map((slot,index)=>{
       const layer=CAMPAIGN_LAYERS.find(item=>item.id===slot.layerId)||CAMPAIGN_LAYERS.find(item=>item.id==='community');
       return {id:'curated-'+day+'-'+slot.id,date:day,layerIds:[layer.id],
-        title:slot.title,brief:slot.brief,cta:layer.cta,
+        title:slot.title,brief:slot.brief,cta:layer.cta,sourcePage:layer.url,
         audience:effective.layers[layer.id].audience,priority:20,composite:false,
         sections:[slot.title],status:'suggestion',curated:true,
         requestedFormat:slot.format,requestedTime:slot.time};

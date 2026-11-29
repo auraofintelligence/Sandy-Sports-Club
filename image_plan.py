@@ -190,7 +190,7 @@ _NEW_CARDS = [
     ('sports.html', 'Beach rugby league', 'card-sport-beach-rugby-league', 'beach rugby league players running the ball'),
     ('sports.html', 'Beach 5s rugby', 'card-sport-beach-5s-rugby', 'a fast beach 5s rugby game'),
     ('sports.html', 'AirBadminton', 'card-sport-airbadminton', 'an outdoor AirBadminton rally on sand'),
-    ('sports.html', 'Beach tennis and net games', 'card-sport-beach-tennis-and-net-games', 'a beach tennis doubles point'),
+    ('sports.html', 'Beach tennis', 'card-sport-beach-tennis-and-net-games', 'a beach tennis doubles point'),
     ('sports.html', 'Ultimate and flying disc', 'card-sport-ultimate-and-flying-disc', 'a beach ultimate catch in the end zone'),
     ('sports.html', 'Beach handball', 'card-sport-beach-handball', 'a beach handball shot at goal'),
     ('sports.html', 'Netball crossover', 'card-sport-netball-crossover', 'netball players passing on a sand court'),
@@ -483,7 +483,7 @@ for _new, (_old, _who, _lic, _what, _alt) in REAL_PHOTOS.items():
 # replace stay as files and show in the gallery as Previously used.
 OWNER_FIXES = [
     # Pickleball on a blue hard court did not suit a sand club card.
-    ('sports.html', 'Beach tennis and net games', 'card-sport-beach-tennis-and-net-games.webp', 'a beach tennis doubles point on sand'),
+    ('sports.html', 'Beach tennis', 'card-sport-beach-tennis-and-net-games.webp', 'a beach tennis doubles point on sand'),
     # A scenic headland with nobody in it did not suit "Island calendar and people".
     ('clubhouse.html', 'Island calendar and people', 'card-ch-teams.webp', 'club members in a huddle on the sand outside the clubhouse'),
     # An empty function room did not suit the grants and opportunity register desk.
@@ -583,10 +583,10 @@ def apply(page, html):
     html = FIG_RE.sub(_figure(page), html)
     return html
 
-# Golf and racquet crossover images for the shared sand sports area.
+# Golf and pickleball images for the shared sand sports area.
 for _slug, _title in (
         ('sand-trap-chip-a-thon', 'Sand-trap chip-a-thon'),
-        ('tennis-and-pickleball-crossover', 'Tennis and pickleball crossover')):
+        ('pickleball', 'Pickleball')):
     _page = f'sport-{_slug}.html'
     HERO[_page] = f'sport-{_slug}.webp'
     CARD[('sports.html', _title)] = f'card-sport-{_slug}.webp'
@@ -596,13 +596,13 @@ for _slug, _title in (
 
 ALT.update({
     'sport-sand-trap-chip-a-thon.webp': 'Concept image of a golfer chipping from a sand bay towards target hoops beside a volleyball court',
-    'sport-tennis-and-pickleball-crossover.webp': 'Concept image of four barefoot players volleying a beach tennis ball across a net on sand',
+    'sport-pickleball.webp': 'Concept image of four players with solid pickleball paddles following an airborne pickleball on sand',
     'card-sport-sand-trap-chip-a-thon.webp': 'Concept image of a young golfer chipping a ball from sand towards a target hoop',
-    'card-sport-tennis-and-pickleball-crossover.webp': 'Concept image of two players volleying with pickleball paddles across a portable net on sand',
+    'card-sport-pickleball.webp': 'Concept image of two players volleying with pickleball paddles across a portable net on sand',
     'card-survey-sand-trap-chip-a-thon.webp': 'Concept image of a golfer checking a phone beside a chipping target in the sand',
-    'card-survey-tennis-and-pickleball-crossover.webp': 'Concept image of a player checking a phone next to a beach tennis paddle and sand court',
+    'card-survey-pickleball.webp': 'Concept image of a player checking a phone beside a pickleball paddle and sand court',
 })
 FIGURE_ALT.update({
     'equip-sand-trap-chip-a-thon.webp': 'Concept image of golf wedges, practice balls, a target hoop, flag and rake on sand',
-    'equip-tennis-and-pickleball-crossover.webp': 'Concept image of pickleball and beach tennis paddles and balls on sand beside the portable net',
+    'equip-pickleball.webp': 'Concept image of solid pickleball paddles and perforated balls beside a low net on sand',
 })

@@ -47,7 +47,7 @@ function control(field,value){
  let el='';
  if(field.type==='checkbox')el='<input type="checkbox" name="'+esc(field.key)+'" id="'+id+'"'+(value===true?' checked':'')+'>';
  else if(field.type==='select')el='<select name="'+esc(field.key)+'" id="'+id+'"'+(field.required?' required':'')+'><option value="">Choose one…</option>'+
-  field.options.map(op=>'<option value="'+esc(op)+'"'+(existing===op?' selected':'')+'>'+esc(op)+'</option>').join('')+'</select>';
+  (existing&&!field.options.includes(existing)?[...field.options,existing]:field.options).map(op=>'<option value="'+esc(op)+'"'+(existing===op?' selected':'')+'>'+esc(op)+'</option>').join('')+'</select>';
  else if(['lines','textarea'].includes(field.type))el='<textarea rows="'+(field.type==='lines'?5:7)+'" maxlength="11000" name="'+esc(field.key)+'" id="'+id+'"'+(field.required?' required':'')+'>'+esc(existing)+'</textarea>';
  else el='<input type="'+(field.type==='text'?'text':field.type)+'" name="'+esc(field.key)+'" id="'+id+'" value="'+esc(existing)+'"'+
   (field.required?' required':'')+(field.type==='number'?' min="0" step="any"':' maxlength="700"')+'>';

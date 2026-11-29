@@ -12,7 +12,7 @@ function authorised(identity,desk){
  if(!desk)fail(404,'Unknown Sandy clubhouse workflow.','suite_unknown');
  requireRole(identity,desk.roles);
 }
-function cleanFields(desk,input){
+function cleanFields(desk,input,previous={}){
  if(!input||typeof input!=='object'||Array.isArray(input))fail(400,'Enter the working form fields.','invalid_fields');
  const fields={};
  for(const key of Object.keys(input)){
@@ -41,7 +41,7 @@ function cleanFields(desk,input){
   }
   if(f.type==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(trimmed))fail(400,'Use a 24-hour Brisbane time.','invalid_time');
   if(f.type==='url'&&trimmed)https(trimmed);
-  if(f.type==='select'&&!f.options.includes(trimmed))fail(400,'Choose a valid option for '+f.label+'.','invalid_option');
+  if(f.type==='select'&&!f.options.includes(trimmed)&&trimmed!==previous[f.key])fail(400,'Choose a valid option for '+f.label+'.','invalid_option');
   if(f.type==='lines'&&trimmed.split(/\r?\n/).length>100)fail(400,'Please keep checklists to 100 lines.','too_many_lines');
   fields[f.key]=trimmed;
  }
@@ -90,7 +90,7 @@ async function changed(db,desk,identity,recordId,request){
  const expected=version(request.version);
  if(expected!==current.version)fail(409,'Another officer edited this record. Reload the latest version.','conflict');
  if(current.status==='approved')fail(409,'A formally approved record cannot be changed as a working draft.','locked');
- const fields=cleanFields(desk,request.fields),title=field(request.title,180),status=checkStatus(request);
+ const fields=cleanFields(desk,request.fields,before.fields),title=field(request.title,180),status=checkStatus(request);
  if(!title)fail(400,'Enter a working title.','title_required');
  lockedByWorkflow(desk,before,fields);
  const at=now(),nextVersion=expected+1,body={...before,fields};

@@ -23,6 +23,7 @@ export const LAYER_ICONS=Object.freeze({
   "beach5s": "🏉",
   "airBadminton": "🏸",
   "beachTennis": "🎾",
+  "pickleball": "🏓",
   "ultimate": "🥏",
   "beachHandball": "🤾",
   "netball": "🏐",
@@ -214,7 +215,8 @@ export function renderCalendarDialog({day,view,postId,posts,plan,esc,getEdit,rev
       '<section class="annual-dialog-section"><h4>Creative brief</h4><p>'+esc(postBrief(post,edit))+'</p></section>'+ (post.timeOfDaySignal?'<p class="annual-small">🕒 Suggested time: '+esc(post.timeOfDaySignal.reason)+' (Brisbane time; editable).</p>':'')+timing+performance+
       (edit?.notes?'<section class="annual-dialog-section"><h4>Your notes</h4><p>'+esc(edit.notes)+'</p></section>':'')+
       '<section class="annual-dialog-section"><h4>Audience and invitation</h4><p>'+esc(Object.values(post.audience||{}).map(a=>a.join(', ')).join(' · '))+
-      '</p><p><strong>Call to action:</strong> '+esc(post.cta)+'</p></section>'+
+      '</p><p><strong>Call to action:</strong> '+esc(post.cta)+'</p>'+
+      (post.sourcePage?'<p><a href="'+esc(post.sourcePage)+'">Open the proposal page</a></p>':'')+'</section>'+
       (post.storyboard?.length?'<section class="annual-dialog-section"><h4>Video storyboard</h4><ol>'+
         post.storyboard.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></section>':'')+
       '<details class="annual-dialog-spec"><summary>📐 Media formats ('+variants.length+')</summary><ul>'+placement+'</ul>'+

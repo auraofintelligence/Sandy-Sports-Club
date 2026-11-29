@@ -11,6 +11,7 @@ const url=(key,label,step='Evidence')=>({key,label,type:'url',step});
 const check=(key,label,step='Review')=>({key,label,type:'checkbox',step});
 const list=(key,label,step='Plan')=>({key,label,type:'lines',step});
 const choice=(key,label,options,step='Plan')=>({key,label,type:'select',options,step});
+export const EVENT_ACTIVITIES=['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Sand-trap golf','Beach tennis','Pickleball','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
 const F=[
  {key:'notices',title:'Committee notices',kind:'notice',group:'Communications',purpose:'Draft internal committee notices, set review needs, and record who saw each item.',fields:[
  txt('subject','Notice subject','Prepare',true),choice('audience','Audience',['All proposed officers','President and secretary','Office holders','Project leads'],'Prepare'),
@@ -60,7 +61,7 @@ const F=[
  list('conditions','Permissions and safety prerequisites','Review'),check('consentChecked','Consent and data-sharing boundaries identified','Review'),
  notes('writtenAcceptance','Written agreement reference and status (if any)','Review')]},
  {key:'events',title:'Sport, film and community events',kind:'event',group:'Operations',purpose:'Plan programme, venue, volunteers, equipment, safety and debrief for a proposed Sandy activity.',fields:[
- choice('activity','Type of activation',['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'],'Programme'),
+ choice('activity','Type of activation',EVENT_ACTIVITIES,'Programme'),
  day('eventDate','Proposed date','Programme'),time('startTime','Start time (Brisbane)','Programme'),time('endTime','Finish time (Brisbane)','Programme'),
  choice('town','Island area',['Dunwich / Goompi','Amity Point / Pulan','Point Lookout / Mulumba','Multi-town / TBD'],'Programme'),
  txt('site','Site / venue and booking reference','Venue'),notes('programme','Session or event running order','Programme'),
@@ -141,7 +142,7 @@ const F=[
  day('sendAfter','Proposed delivery date','Review'),check('consentVerified','Recipient consent checked','Review'),
  notes('deliveryLog','Manual delivery status or handover','Review')]},
  {key:'sport-programme',title:'Sports and coaching calendar',kind:'calendar',group:'Sport and film',purpose:'Set planned sessions, skills pathways, coaching roles, registrations and equipment.',fields:[
- choice('sport','Sport / activity',['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Handball','Wellbeing movement','Multi-sport'],'Session'),
+ choice('sport','Sport / activity',['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Pickleball','Handball','Wellbeing movement','Multi-sport'],'Session'),
  day('date','Session date','Session'),time('startTime','Start time (Brisbane)','Session'),
  txt('location','Town / proposed court or venue','Session'),txt('coach','Coach / facilitator','People'),
  num('capacity','Proposed capacity','People'),notes('needs','Equipment, skill and access needs','People'),

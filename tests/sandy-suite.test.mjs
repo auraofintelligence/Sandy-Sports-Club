@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SUITE_DESKS,SUITE_BY_KEY} from '../studio/sandy-suite-spec.js';
+import {SUITE_DESKS,SUITE_BY_KEY,EVENT_ACTIVITIES} from '../studio/sandy-suite-spec.js';
 import {suiteEndpoint} from '../worker/suite.mjs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 test('the full Sandy suite has distinct valid fields for the PLFC committee topics',()=>{
@@ -65,4 +65,11 @@ test('the high-value PLFC operations have real purpose-specific editor assistanc
  assert.ok(read('../club-suite-ui.js').includes('setupWorkflowAssist'));
  assert.deepEqual(SUITE_BY_KEY['stock'].roles,['webmaster','treasurer']);
  assert.ok(!SUITE_BY_KEY['meetings'].roles.includes('committee'));
+});
+
+test('event planning and coaching expose beach tennis and pickleball as separate activities',()=>{
+ const racquet=opts=>opts.filter(option=>/tennis|pickleball/i.test(option));
+ assert.deepEqual(racquet(EVENT_ACTIVITIES),['Beach tennis','Pickleball']);
+ assert.deepEqual(racquet(SUITE_BY_KEY.events.fields.find(f=>f.key==='activity').options),['Beach tennis','Pickleball']);
+ assert.deepEqual(racquet(SUITE_BY_KEY['sport-programme'].fields.find(f=>f.key==='sport').options),['Beach tennis','Pickleball']);
 });

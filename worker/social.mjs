@@ -1,4 +1,4 @@
-import {CAMPAIGN_LAYERS,defaultCampaignSettings} from '../studio/social-campaign-engine.js';
+import {CAMPAIGN_LAYERS,defaultCampaignSettings,addPickleballLayer} from '../studio/social-campaign-engine.js';
 import {fail,json,now,dbFor,payload,field,version,requireRole,STAFF,revision,audit,changeSummary} from './shared.mjs';
 const LAYER_IDS=CAMPAIGN_LAYERS.map(x=>x.id),LAYER_SET=new Set(LAYER_IDS);
 const roles=['all','interested','supporters','founders','future-members','families','volunteers','clubs','member','adult','youth'];
@@ -121,7 +121,7 @@ export async function socialEndpoint(req,env,path,identity){
   }
   const result=present?JSON.parse(present.data):null;
   return json({version:present?.version||0,
-   ...(isEdits?{edits:result||{}}:isMetrics?{metrics:result||[]}:{settings:result}),
+   ...(isEdits?{edits:result||{}}:isMetrics?{metrics:result||[]}:{settings:addPickleballLayer(result)}),
    updatedAt:present?.updatedAt||null,updatedBy:present?.updatedBy||null,
    updatedByName:present?(present.updatedByName||present.updatedUsername||present.updatedBy):null,updatedOffice:present?.updatedOffice||null});
  }
@@ -146,7 +146,7 @@ export async function socialEndpoint(req,env,path,identity){
   }
   next=b.edits;
  }else{
-  next=validateSettings(b.settings);
+  next=validateSettings(addPickleballLayer(b.settings,previous));
   cleanSignatures(next,previous,identity,now());
  }
  const at=now(),encoded=JSON.stringify(next),newVersion=expected+1;

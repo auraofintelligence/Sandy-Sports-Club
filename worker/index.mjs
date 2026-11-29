@@ -55,6 +55,11 @@ async function handle(req,env){
  const path=safePath(req);
  if(path==='/api')throw new ApiError(404,'No club service exists at this address.','not_found');
  if(!path.startsWith('/api/')){
+  if (/^\/sport-tennis-and-pickleball-crossover(?:\.html|\/)?$/.test(path) && ['GET','HEAD'].includes(req.method)) {
+   const target=new URL(req.url);
+   target.pathname='/sport-pickleball.html';
+   return Response.redirect(target,301);
+  }
   const asset=publicPath(path);
   if(!asset||!['GET','HEAD'].includes(req.method))throw new ApiError(404,'No public file exists at this address.','not_found');
   if(!env.ASSETS?.fetch)return new Response('Static assets not configured.',{status:503,headers:defaults});

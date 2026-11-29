@@ -17,7 +17,8 @@ def cards(items,columns=''):
         photo=f'<img src="/assets/{img}" alt="{alt}" loading="lazy">' if img else ''
         # Whole-card link: the title anchor is stretched over the card (one link, title as its name).
         if href:
-            out+=f'<article class="card card-link">{photo}<div class="inner"><span class="tag">{tag}</span><h3><a href="{href}">{title}</a></h3><p>{copy}</p><span class="card-cue" aria-hidden="true">{'&nearr;' if href.startswith('http') else '&rarr;'}</span></div></article>'
+            arrow = '&nearr;' if href.startswith('http') else '&rarr;'
+            out+=f'<article class="card card-link">{photo}<div class="inner"><span class="tag">{tag}</span><h3><a href="{href}">{title}</a></h3><p>{copy}</p><span class="card-cue" aria-hidden="true">{arrow}</span></div></article>'
         else:
             out+=f'<article class="card">{photo}<div class="inner"><span class="tag">{tag}</span><h3>{title}</h3><p>{copy}</p></div></article>'
     return out+'</div>'
@@ -31,11 +32,11 @@ def put(slug,title,description,content,script=''):
 
 
 from sport_rules import SPORT_RULES, EQUIP_ALT, TBC, JUNIOR
-SURVEY_SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis and net games','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Island-made formats']
+SURVEY_SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Your sport on sand']
 def survey_card(title_for):
     return cards([('SPORTS SURVEY','Sports interest survey',f'Tell the organisers which sports you want first{title_for}, and whether you want casual play, regular training or regional competition. No names or emails.','','/sports.html#survey')])
 def survey_form():
-    rows=''.join(f'<tr><th scope="row">{t}</th><td><select name="goal-{i}" aria-label="{t}: what you want"><option value="">Not for me</option><option value="casual">Casual play</option><option value="training">Regular training</option><option value="compete">Compete in regional competitions</option></select></td><td><select name="rank-{i}" aria-label="{t}: priority"><option value="">Any order</option>'+''.join(f'<option value="{n}">{n}</option>' for n in range(1,15))+'</select></td></tr>' for i,t in enumerate(SURVEY_SPORTS))
+    rows=''.join(f'<tr><th scope="row">{t}</th><td><select name="goal-{i}" aria-label="{t}: what you want"><option value="">Not for me</option><option value="casual">Casual play</option><option value="training">Regular training</option><option value="compete">Compete in regional competitions</option></select></td><td><select name="rank-{i}" aria-label="{t}: priority"><option value="">Any order</option>'+''.join(f'<option value="{n}">{n}</option>' for n in range(1,len(SURVEY_SPORTS)+1))+'</select></td></tr>' for i,t in enumerate(SURVEY_SPORTS))
     opt=lambda items:'<option value="">Prefer not to say</option>'+''.join(f'<option>{x}</option>' for x in items)
     return ('<div class="survey-state" id="survey-state" role="status"><strong>Survey opening soon.</strong> The organisers are getting the survey ready. You can look at the questions now; answers can be sent once it opens.</div>'
      '<form class="interest-form survey-form" id="survey-form"><fieldset id="survey-fields" disabled><legend>Which sports do you want, and how?</legend>'
@@ -92,6 +93,12 @@ put('index.html','One island, many arenas','An ambitious mixed sand sports and c
     section('HAVE YOUR SAY','Which sports should come first?','A short, anonymous survey will help the organisers decide which sports to start with and how people want to play.',survey_card(''))+
     section('JOIN THE BUILD','Nominate, organise, back the assets','Summer is a chance to assemble the founding team, partner clubs and first programme. Put your hand up for membership, a committee role, a film crew, a sport desk or a founding contribution.','<div class="link-row"><a class="button coral" href="/join.html">Nominate to join</a><a class="button outline" href="/donate.html">Explore the screen campaign</a></div>'))
 
+import re
+def sport_slug(title):
+    if title == 'Beach tennis':
+        return 'beach-tennis-and-net-games'
+    return re.sub(r'[^a-z0-9]+','-',title.lower()).strip('-')
+
 sports=[
  ('🏐','Mixed beach volleyball','The club anchor: mixed social nights, juniors, coach development, tournaments and elite practice.'),
  ('🏈','Flag football','Non-contact 5v5, school clinics, mixed social teams and visiting Gold Coast pathways.'),
@@ -100,15 +107,16 @@ sports=[
  ('🏉','Beach rugby league','An invitation to rugby league clubs for skills and showcase days alongside established home grounds.'),
  ('🏉','Beach 5s rugby','Fast tournament rounds and mixed or modified formats, designed with the clubs.'),
  ('🏸','AirBadminton','An outdoor shuttle game for mixed generations, schools and a different pace.'),
- ('🎾','Beach tennis and net games','Beach tennis and pickleball-style social demand, subject to surface and equipment checks.'),
+ ('🎾','Beach tennis','A high net, paddles and fast no-bounce rallies on sand, usually played in doubles.'),
  ('🥏','Ultimate and flying disc','Mixed teams and cross-town invitationals with a clear footprint for field play.'),
  ('🤾','Beach handball','Compact team sport for clinics, exhibition games and visiting clubs.'),
  ('🏐','Netball crossover','Existing netball clubs could test beach-inspired skills, social games and modified formats.'),
  ('🏉','AFL crossover','AFL clubs can explore sand conditioning, marking drills and modified beach exhibitions.'),
  ('🏃','Fitness and movement','Sand conditioning, mobility and training camps with competent supervision.'),
+ ('🏓','Pickleball',"Try pickleball paddle skills, soft volleys and social doubles drills on the sand."),
  ('✨','Island-made formats','Roundnet, modified games and new ideas on a shared programme.')]
 sports=[(f'SPORT {i:02d}',title,copy) for i,(_,title,copy) in enumerate(sports,1)]
-put('sports.html','Sports catalogue','Fourteen sand sport and training formats with mixed beach volleyball at the heart.',
+put('sports.html','Sports catalogue','Sand sport and training formats with mixed beach volleyball at the heart.',
     hero('THE SPORTING HEART','The sand is an arena, not one sport.','Mixed beach volleyball anchors a full catalogue. Each club can bring its own sport, coaches and people to a different surface, with space and schedule decisions made together.','hero-sports.webp')+
     section('GLOBAL SCALE','A worldwide sport with a visible Australian stage','FIVB reports 179 national federations represented in beach volleyball rankings. Its 2025 World Championships in Adelaide assembled 96 teams from 40 nations. At Paris 2024, beach volleyball drew nearly 450,000 spectators. These are sport and event figures, not a forecast for Straddie.',cards([
       ('179 FEDERATIONS','Beach rankings','National federations represented in FIVB beach volleyball rankings in 2026.','','https://www.fivb.com/global-growth-and-strategic-progress-take-centre-stage-on-day-one-of-40th-fivb-world-congress/'),
@@ -119,7 +127,7 @@ put('sports.html','Sports catalogue','Fourteen sand sport and training formats w
       ('CRICKET','One million reached','ICC criiio flexible-format milestone.','','https://www.icc-cricket.com/criiio/about'),
       ('BEACH SOCCER','16 nations','FIFA Beach Soccer World Cup 2025 field.','','https://www.fifa.com/en/tournaments/mens/beachsoccerworldcup/seychelles-2025'),
       ('BEACH HANDBALL','Youth Olympics','Dakar 2026 programme.','','https://www.olympics.com/ioc/dakar-2026')],'four'))+
-    section('SPORTS CATALOGUE','Fourteen ways to play','These are programme proposals, not confirmed activities. Select formats with clubs and participants, then fit fields and equipment to the site.',cards([(icon,title,copy,'', '/flag-football.html' if title=='Flag football' else '/sport-'+__import__('re').sub(r'[^a-z0-9]+','-',title.lower()).strip('-')+'.html') for icon,title,copy in sports],'four'),'alt')+
+    section('SPORTS CATALOGUE','Ways to play','These are programme proposals, not confirmed activities. Select formats with clubs and participants, then fit fields and equipment to the site.',cards([(icon,title,copy,'', '/flag-football.html' if title=='Flag football' else '/sport-'+sport_slug(title)+'.html') for icon,title,copy in sports],'four'),'alt')+
     '<section class="page-section sunny" id="survey"><p class="eyebrow">SPORTS SURVEY</p><h2>Sports interest survey</h2><p class="lead">Help decide which sports the club starts with. Choose the sports you want, rank them if you like, and say whether you want casual play, regular training or to compete in regional competitions. Age group, town and how often are optional. No names or emails.</p>'+survey_form()+'</section>'+
     section('CROSSOVER MODEL','Existing clubs gain another surface','Rugby league, cricket, football, tennis, bowls, surfing and other island clubs already have histories and members. Sandy Sports can host joint events and complementary training without absorbing them. Agreements would spell out coaching, insurance, equipment, safeguarding, schedules and recognition.','<div class="link-row"><a class="button coral" href="/space-planner.html">Try the space planner</a><a class="button outline" href="/flag-football.html">Flag football pathway</a></div>')+
     section('OLYMPIC DECADE','World-class opportunity, island character','Training camps, mixed competitions, school-to-club pathways and sand sport expos can connect local participation to the wider Brisbane 2032 horizon. The 2032 sport programme is not yet final.','','sunny'),'survey.js')
@@ -381,16 +389,14 @@ sport_skills={
  'Beach rugby league':('Catch, pass and support','Modified touch or tag formats, lateral movement and club-led skill sessions can complement league training.'),
  'Beach 5s rugby':('Fast support lines','Short-sided passing, movement and transition drills can suit a tournament day.'),
  'AirBadminton':('Serve and place','Wind-aware flight, movement and doubles coordination bring another net sport to the programme.'),
- 'Beach tennis and net games':('Rally and react','Footwork, serve, volley and inclusive social rotations can use adaptable net infrastructure.'),
+ 'Beach tennis':('Rally and react','Footwork, serve, volley and inclusive social rotations can use adaptable net infrastructure.'),
+ 'Pickleball':('Paddle control and soft volleys',"Practise paddle control, soft volleys, controlled drives and calling the ball in doubles. Local pickleball players and coaches could help refine the sand drills after the first sessions."),
  'Ultimate and flying disc':('Throw and move','Passing, catching, spacing and self-officiation support mixed team play.'),
  'Beach handball':('Pass, leap and defend','Sand movement, receiving and team shape can be taught before exhibitions.'),
  'Netball crossover':('Pass and pivot','Existing netball clubs can decide how to adapt footwork, spacing, shooting and mixed social formats to sand.'),
  'AFL crossover':('Mark and move','Club-led marking, kicking and conditioning drills can add a sand training option without relocating the home game.'),
  'Fitness and movement':('Strength and mobility','Appropriate warm-ups, running technique, recovery and inclusive conditioning make the surface useful year-round.'),
  'Island-made formats':('Invent the next game','Roundnet and new short formats can be tested with clear rules, access and equipment.')}
-import re
-def sport_slug(title):
-    return re.sub(r'[^a-z0-9]+','-',title.lower()).strip('-')
 for _,title,summary in sports:
     slug=sport_slug(title)
     skill,detail=sport_skills[title]

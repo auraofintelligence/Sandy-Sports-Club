@@ -131,3 +131,19 @@ test('before migration 0004 the officer view shows empty tallies instead of an e
  assert.equal(t1.total,0);assert.equal(t1.migrationNeeded,true);
  assert.equal((await f.request('sec','/api/committee/survey.csv')).status,200);
 });
+
+test('beach tennis and pickleball have separate choices and earlier answers keep their original meaning',async t=>{
+ const f=fixture(t,opts);mockNetwork(t);switchOn(f.env);
+ const cfg=await f.call(null,'/api/survey');
+ const racquetChoices=cfg.sports.filter(s=>/tennis|pickleball/i.test(s));
+ assert.deepEqual(racquetChoices,['Beach tennis','Pickleball']);
+ const post=(choices,n)=>f.request(null,'/api/survey','POST',answer({choices}),'https://sandy.test',ip(n));
+ assert.equal((await post([{sport:'Beach tennis',goal:'training'},{sport:'Pickleball',goal:'casual'}],1)).status,202);
+ assert.equal((await post([{sport:'Tennis and pickleball crossover',goal:'compete'}],2)).status,202);
+ const totals=await f.call('web','/api/committee/survey');
+ assert.deepEqual(Object.fromEntries(totals.bySport.filter(s=>/tennis|pickleball/i.test(s.sport)).map(s=>[s.sport,s.goals])),{
+  'Beach tennis':{casual:0,training:1,compete:0},
+  'Pickleball':{casual:1,training:0,compete:0},
+  'Tennis and pickleball crossover (earlier survey option)':{casual:0,training:0,compete:1}
+ });
+});

@@ -3,7 +3,7 @@
 // Uses the events records (/api/suite/events), the run-sheet API and announcements for publishing.
 import {isReadOnlyView} from './club-view-client.js';
 import {ACCESS_GROUPS} from './studio/sandy-access.js';
-const ACTIVITIES=['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Sand-trap golf','Tennis and pickleball','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
+import {EVENT_ACTIVITIES as ACTIVITIES} from './studio/sandy-suite-spec.js';
 const TOWNS=['Dunwich / Goompi','Amity Point / Pulan','Point Lookout / Mulumba','Multi-town / TBD'];
 const OFFICES={webmaster:'Webmaster',president:'President',vice_president:'Vice President',secretary:'Secretary',assistant_secretary:'Assistant Secretary',treasurer:'Treasurer',committee:'Committee officer'};
 const STEPS=[['plan','1 Plan'],['run','2 Run sheet'],['publish','3 Publish'],['debrief','4 Debrief']];
@@ -40,7 +40,7 @@ export function setupEventsDesk({api,esc:e,status,showDesk,getIdentity}){
  function planStep(){
   const f=current.fields;
   return '<form data-ev-plan><fieldset'+dis()+'><div class="ops-form-grid">'+
-   '<label>Event name<input name="title" value="'+e(current.title)+'" maxlength="160" required></label><label>Type'+sel('activity',ACTIVITIES,f.activity)+'</label>'+
+   '<label>Event name<input name="title" value="'+e(current.title)+'" maxlength="160" required></label><label>Type'+sel('activity',f.activity&&!ACTIVITIES.includes(f.activity)?[...ACTIVITIES,f.activity]:ACTIVITIES,f.activity)+'</label>'+
    '<label>Date<input type="date" name="eventDate" value="'+e(f.eventDate)+'"></label><label>Where on the island'+sel('town',TOWNS,f.town)+'</label>'+
    '<label>Start<input type="time" name="startTime" value="'+e(f.startTime)+'"></label><label>Finish<input type="time" name="endTime" value="'+e(f.endTime)+'"></label></div>'+
    '<label>Venue and booking reference<input name="site" value="'+e(f.site)+'" maxlength="300"></label>'+
