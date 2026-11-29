@@ -16,7 +16,7 @@ async function api(path,{method='GET',data}={}){
 function alert(message,bad=false){if(notice){notice.textContent=message;notice.style.color=bad?'#9f3020':'#176b5c'}}
 const labels={draft:'Draft',proposed:'Proposed handoff',prepared:'Prepared',revision:'Changes requested',evidence:'Evidence referenced (unverified)',closed:'Closed',
  assigned:'Assigned (authorised)',delivered:'Delivered',approved:'Approved (server)',rejected:'Rejected (server)',published:'Published link recorded',
- 'ready-set':'Ready SET Co-op (proposed)','in-house':'In-house / volunteer',other:'Other proposed provider'};
+ 'ready-set':'Ready SETCO (proposed co-op)','in-house':'In-house / volunteer',other:'Other proposed provider'};
 function blank(){form.reset();form.elements.id.value='';opened=null;alert('New unsaved production brief.')}
 function formBody(){
  const b=Object.fromEntries(new FormData(form));return {
@@ -83,7 +83,7 @@ list?.addEventListener('click',async ev=>{
   return;
  }
  if(button.dataset.briefPropose){
-  const provider=prompt('Proposed producer for this brief (e.g. Ready SET Co-op):',b.producer||'ready-set');
+  const provider=prompt('Proposed producer for this brief (e.g. Ready SETCO):',b.producer||'ready-set');
   if(provider===null)return;
   try{
    const result=await api('/api/studio/briefs/'+id+'/handoff',{method:'POST',

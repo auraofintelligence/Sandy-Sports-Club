@@ -53,7 +53,7 @@ const F=[
  notes('trigger','Intended trigger','Design'),choice('delivery','Proposed channel',['None - internal','Email (not connected)','Printed letter','Officer follow-up'],'Design'),
  notes('message','Draft template','Template'),txt('responsible','Officer responsible','Review'),
  check('consentRequired','Recipient-specific permission required','Review'),check('authorityRequired','Approval required before activation','Review')]},
- {key:'ready-setco',title:'Ready SETCO requests',kind:'partner',group:'Partnerships',purpose:'Propose and review work requests to Ready SET Co-op with roles, budgets and written acceptance kept separate.',fields:[
+ {key:'ready-setco',title:'Ready SETCO requests',kind:'partner',group:'Partnerships',purpose:'Ask Ready SETCO, the proposed island employment, training and compliance co-op, for help, with roles, budgets and written acceptance kept separate.',fields:[
  txt('request','Requested service','Scope',true),choice('service','Service category',['Volunteer coordination','Paid work referral','Event delivery','Training','Equipment logistics','Media and notices','Other'],'Scope'),
  txt('sandyOwner','Sandy officer responsible','Scope'),txt('partnerContact','Proposed partner contact','Scope'),
  notes('scope','Specific deliverables and boundaries','Scope'),num('estimatedCost','Indicative cash budget (AUD), separate from C-Hours','Resources'),
@@ -166,7 +166,7 @@ const F=[
  list('crew','Crew | role | time','Production'),list('equipment','Screen, projector, camera and audio requirements','Production'),
  notes('rights','Copyright/licensing, cultural permissions, appearance releases','Permissions'),check('rightsReviewed','Rights and consents reviewed','Permissions')]},
  {key:'connections',title:'External connections and approvals',kind:'governance',group:'Governance',purpose:'Record possible third-party integrations and who may approve them. No service is connected by drafting a proposal.',fields:[
- choice('service','Potential connection',['Calendar reminders','Meeting transcription','Weather and tide sources','Mozzie guided assistance','Straddie Noticeboards','Screen & Media Network','Ready SET Co-op','Other'],'Design'),
+ choice('service','Potential connection',['Calendar reminders','Meeting transcription','Weather and tide sources','Mozzie guided assistance','Straddie Noticeboards','Screen & Media Network','Ready SETCO','Other'],'Design'),
  txt('responsible','Sandy owner','Design'),notes('purpose','Use case and expected benefit','Design'),
  notes('data','Data shared and privacy conditions','Safeguards'),url('source','Provider terms / guidance link','Safeguards'),
  check('humanControl','Human review and withdrawal process identified','Safeguards'),notes('approval','Committee consideration and next steps','Review')]}

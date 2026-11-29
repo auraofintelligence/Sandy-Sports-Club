@@ -79,9 +79,9 @@ fetch('/api/session',{credentials:'same-origin',cache:'no-store'})
  .catch(()=>{});
 // Shared navigation is assembled once for every page.
 const footerSections = [
-  ['Explore',[['sports.html','Sports catalogue'],['sports.html#survey','Sports survey'],['places.html','Three towns'],['facilities.html','Facilities & sites'],['venue-hire.html','Hire the club'],['calendar.html','What’s on'],['programme.html','Events & programme'],['film-club.html','Film club'],['image-gallery.html','Image gallery']]],
-  ['Build & back',[['member-join.html','Join free'],['join.html','Get involved'],['interest.html','Express interest'],['grants.html','Grants & funding'],['assets.html','Equipment wish list'],['donate.html','Screen funding concept'],['constitution.html','Draft constitution']]],
-  ['Clubhouse & tools',[['clubhouse.html','Club proposal (illustrated)'],['member-home.html','My membership'],['club-admin.html','My Clubhouse (working dashboard)'],['club-login.html','Secure sign-in'],['social-studio.html','Social Studio']]]
+  ['Explore',[['sports.html','Sports catalogue'],['sports.html#survey','Sports survey'],['places.html','Three towns'],['facilities.html','Facilities & sites'],['venue-hire.html','Hire the club'],['space-planner.html','Space planner'],['calendar.html','What’s on'],['programme.html','Events & programme'],['film-club.html','Film club'],['image-gallery.html','Image gallery']]],
+  ['Build & back',[['member-join.html','Join free'],['join.html','Get involved'],['interest.html','Express interest'],['grants.html','Grants & funding'],['sponsors.html','Sponsors'],['assets.html','Equipment wish list'],['donate.html','Donate & screen'],['constitution.html','Draft constitution']]],
+  ['Clubhouse & tools',[['clubhouse.html','Club proposal (illustrated)'],['how-it-works.html','How the club would work'],['member-home.html','My membership'],['club-admin.html','My Clubhouse (working dashboard)'],['club-login.html','Secure sign-in'],['social-studio.html','Social Studio'],['sources.html','Sources and credits']]]
 ];
 const footerNav = footerSections.map(([title,items])=>`<nav aria-label="${title}"><strong>${title}</strong>${items.map(([url,label])=>`<a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`).join('');
 document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<footer><div class="footer-top"><div><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>CLUB PROPOSAL</small></span></a><p>A club idea for sand sport, film nights and good times right across Straddie. We're not incorporated and nothing's built yet, but we're working on it.</p></div>${footerNav}</div><div class="footer-bottom"><span>Still a proposal · Not an incorporated club yet, and no site is locked in.</span><span>Quandamooka Country · Minjerribah / North Stradbroke Island</span></div></footer><button class="guide-button" id="guide-button" aria-expanded="false" aria-controls="guide-panel"><img src="/assets/mozzie.webp" alt=""><span>Ask Mozzie</span></button><aside class="guide-panel" id="guide-panel" hidden><button class="guide-close" id="guide-close" aria-label="Close guide">×</button><img src="/assets/mozzie.webp" alt="Mozzie, Sandy Sports mascot"><h2>G'day, I'm Mozzie.</h2><p>Have a look at the sports and the three towns, or tell us what you reckon.</p><a href="/sports.html">Sports catalogue</a><a href="/places.html">Three towns</a><a href="/film-club.html">Film club</a><a href="/clubhouse.html">Clubhouse</a><a href="/join.html">Get involved</a></aside>`);
@@ -103,15 +103,15 @@ const committeeGuide=[
   route('committee-governance','Governance'),route('committee-sport','Sport operations'),
   route('committee-events','Events desk'),route('committee-film','Film governance'),
   route('committee-funding','Funding desk'),route('committee-assets','Asset desk'),
-  route('committee-members','Membership'),route('committee-publishing','Publishing'),route('social-studio','Social Studio')
+  route('committee-members','Membership'),route('verify-members','Who to verify'),route('committee-requests','Wishes from members'),route('committee-sponsors','Sponsorship desk'),route('store-admin','Store admin'),route('committee-publishing','Publishing'),route('social-studio','Social Studio')
 ];
 // Reading order follows a visitor's journey and includes each actual HTML page once.
 const pageGroups = [
-  ['Vision and sports',[pages[0],pages[2],pages[1],pages[3],...sportGuide]],
-  ['Places and facilities',[pages[4],pages[8],pages[9],route('assets','Asset wish list')]],
-  ['Events, film and backing',[route('calendar','What’s on'),pages[5],pages[6],pages[7],pages[10],pages[11],pages[12],route('interest','Express interest')]],
-  ['Member clubhouse',[pages[13],route('member-home','My membership (future)'),pages[14],...memberGuide]],
-  ['Committee and governance',[route('club-login','Secure sign-in'),route('club-admin','Shared administration'),pages[15],route('committee-governance','Governance'),route('how-it-works','How the club works'),pages[17],...committeeGuide.filter(([url])=>url!=='committee-governance.html'),pages[16],pages[18],route('image-gallery','Image gallery')]]
+  ['Vision and sports',[route('index','Vision'),route('sports','All sand sports'),route('sport-mixed-beach-volleyball','Beach volleyball'),route('flag-football','Flag football pathway'),...sportGuide]],
+  ['Places and facilities',[route('places','Three towns'),route('facilities','Facilities & assets'),route('venue-hire','Hire the club'),route('space-planner','Space planner'),route('assets','Equipment wish list')]],
+  ['Events, film and backing',[route('calendar','What’s on'),route('programme','Events'),route('film-club','Film club'),route('news','Island news and live'),route('grants','Grants & funding'),route('store','Store'),route('sponsors','Sponsors'),route('donate','Donate & screen'),route('interest','Express interest')]],
+  ['Member clubhouse',[route('join','Get involved'),route('member-join','Join free'),route('clubhouse','Club proposal'),route('member-home','My membership'),...memberGuide]],
+  ['Committee and governance',[route('club-login','Secure sign-in'),route('club-admin','My Clubhouse'),route('how-it-works','How the club works'),...committeeGuide,route('webmaster-members','Members & onboarding'),route('constitution','Constitution'),route('sources','Sources and credits'),route('image-gallery','Image gallery')]]
 ];
 const allPages = pageGroups.flatMap(([,items])=>items);
 // Read by the How the club works page, so its site map is drawn from the same menus.

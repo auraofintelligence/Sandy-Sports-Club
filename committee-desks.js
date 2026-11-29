@@ -10,7 +10,7 @@ export const DESKS=[
  {key:'agm',group:'Governance',label:'AGM jobs',kind:'governance',description:'Pick the AGM date; the jobs leading up to it go on officers’ to-do lists.'},
  {key:'documents',group:'Governance',label:'Documents',kind:'governance',description:'Where each club document lives, who looks after it, when it is reviewed.'},
  {key:'automations',group:'Governance',label:'Membership automations',kind:'governance',description:'Plan reminders such as renewals and welcome messages.'},
- {key:'ready-setco',group:'Governance',label:'Ready SETCO decisions',kind:'partner',description:'Requests to the Ready SET Co-op, from idea to written agreement.'},
+ {key:'ready-setco',group:'Governance',label:'Ready SETCO decisions',kind:'partner',description:'Ask Ready SETCO, the proposed island co-op, for help with staff, volunteers, training or compliance, from idea to written agreement.'},
  {key:'access',group:'Governance',label:'Manage club access',tab:'accounts',webmaster:true,description:'Reserve officer accounts and send their one-time invitations.'},
  {key:'island-news',group:'Sport and film',label:'Island news and live',kind:'film',description:'Check Film Club stories before they go public, and run live broadcasts.'},
  {key:'events',group:'Events and funding',label:'Events and run sheets',kind:'event',description:'Plan the event, roster helpers, publish to the calendar, debrief.'},

@@ -1,7 +1,7 @@
 // Staff, rosters, duty managers and timesheets for a licensed club with a kitchen, a bar and coaches
 // (no gaming machines).
 //
-// Pay itself runs in ATO Single Touch Payroll (STP) software. This site never stores tax file
+// Pay itself runs in ATO Single Touch Payroll (STP) software. This site doesn’t store tax file
 // numbers, bank or super account details, or card and licence numbers: for credentials it keeps
 // only the kind, the expiry date and who sighted it. Approved timesheets are kept (Fair Work
 // requires time and wage records for 7 years) and corrections keep the earlier values.
@@ -21,15 +21,16 @@ import {ensureVenue,venueAction,VENUE_ACTIONS,venueData,bookingsToday} from './v
 export const AREAS={manage:'Management',bar:'Bar',kitchen:'Kitchen',coaching:'Coaching',events:'Events and functions',front:'Front desk',grounds:'Grounds and setup'};
 export const KINDS={full_time:'Full time',part_time:'Part time',casual:'Casual',contractor:'Contractor (invoices the club)',volunteer:'Volunteer (unpaid)'};
 export const PAID=['full_time','part_time','casual'];
-// Who employs them. The club does, unless a committee decision outsources some or all of it to
-// Ready SETCO or its RTO and employment agency arm (the Try-Everything Workforce model). The
+// Who employs them. If the club gets going it could employ its own people, or a committee decision
+// could hand some or all of it to Ready SETCO (Ready Sustainable Employment and Training Cooperative,
+// https://ready-setco.auraofintelligence.workers.dev/), the proposed co-op for employment, volunteering, training and compliance. The
 // decision, and which of them it is, is recorded on the set-up list; until then nobody can be
-// marked as placed. Whoever places workers must hold a Queensland labour hire licence.
+// marked as placed. Whoever places workers needs a Queensland labour hire licence.
 export const EMPLOYERS={club:'The club employs them',provider:'Placed by Ready SETCO (they’d employ and pay them)'};
 export const VETTED={club:'We sighted it',provider:'Pre-vetted by Ready SETCO'};
 export const PROVIDER_DEFAULT='Ready SETCO';
 export const AWARDS={clubs:'Registered and Licensed Clubs Award [MA000058]',other:'Another award (checked with Fair Work)',none:'Award free (checked with Fair Work)',na:'Not an employee'};
-// Credentials: kind and expiry only. Never the card number or a copy.
+// Credentials: kind and expiry only. No card numbers or copies.
 export const CREDS={blue_card:'Blue card',rsa:'RSA (responsible service of alcohol)',rmlv:'RMLV (licensed venue managers)',approved_manager:'Approved manager (liquor)',fss:'Food safety supervisor',food_handler:'Food handler training',first_aid:'First aid',coach:'Coaching accreditation'};
 export const DUTY_OPEN={site:'Walked the site: paths, courts, lights and furniture safe',firstaid:'First aid kit stocked, first aider on',bar:'Bar: RSA staff on, approved manager here or reachable, signs up',kitchen:'Kitchen: food safety supervisor reachable, fridges checked',kids:'Kids sessions: every coach has a current blue card',cash:'Cash float counted'};
 export const DUTY_CLOSE={cashup:'Cash-up done and locked away',barlock:'Bar locked and stock secure',kitchenclean:'Kitchen clean, fridges and freezers checked',site:'Site locked, lights off, alarm set',handover:'Handover note written'};
@@ -39,7 +40,7 @@ export const SETUP=[
  ['labourhire','If we bring Ready SETCO in to place staff: check its Queensland labour hire licence on the register, and write down who does what','https://www.labourhire.qld.gov.au/licensing'],
  ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker','provider'],
  ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll','provider'],
- ['tfn','New staff fill in their TFN declaration in the payroll software, never on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','provider'],
+ ['tfn','New staff fill in their TFN declaration in the payroll software, not on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','provider'],
  ['super','Super paid every payday and in their fund within 7 business days (Payday Super)','https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/about-payday-super','provider'],
  ['workcover','WorkCover Queensland accident insurance, within 5 business days of hiring','https://www.worksafe.qld.gov.au/claims-and-insurance/workcover-insurance/types-of-insurance/accident-insurance','provider'],
  ['award','Award and pay level checked for every job','https://www.fairwork.gov.au/employment-conditions/awards/find-my-award','provider'],

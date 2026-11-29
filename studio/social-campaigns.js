@@ -577,7 +577,7 @@ export function setupAnnualCampaigns({mount,api,esc,isActive,onUse,reviewOnly=fa
     const brief=[
       'Sandy Sports Social Studio · '+monthName(selectedMonth)+' content preparation brief',
       'Prepared for Sandy Sports editorial review. This is NOT approval to publish.',
-      'An agreed content creator, including a proposed Ready SET Co-op service, may prepare draft graphics, videos, captions and posting plans.',
+      'An agreed content creator, such as Ready SETCO, the proposed island employment and training co-op, may prepare draft graphics, videos, captions and posting plans.',
       'Sandy Sports keeps the right to edit, add, remove or reject all material before deciding whether to approve it.',
       ...current.map(post=>
         post.date+' '+postTime(post,getEdit(post.id))+' AEST · '+postLabel(post,getEdit(post.id))+

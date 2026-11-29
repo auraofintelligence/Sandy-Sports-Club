@@ -102,7 +102,7 @@ test('private Sandy clubhouse pages show the real favicon and island project lin
  const home=read('../club-admin.html'),login=read('../club-login.html'),member=read('../member-home.html');
  for(const html of [home,login,member])assert.ok(html.includes('href="/favicon.png" type="image/png"'), 'favicon link missing');
  for(const url of [
-  'https://ready-setco.auraofintelligence.workers.dev/index.html',
+  'https://ready-setco.auraofintelligence.workers.dev/',
   'https://auraofintelligence.github.io/minjerribah-screen-media-network/',
   'https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/',
   'https://auraofintelligence.github.io/strange-but-true/index.html'

@@ -21,7 +21,7 @@ function kitForm(item={}){
   '<label>Type<select name="kind">'+Object.entries(o.kinds).map(([k,l])=>'<option value="'+k+'"'+(item.kind===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'+
   '<fieldset class="fc-share"><legend>Who can use it?</legend>'+Object.entries(o.share).map(([k,l])=>'<label class="ops-check"><input type="radio" name="share" value="'+k+'"'+((item.share||'private')===k?' checked':'')+(k!=='private'&&!data.film?' disabled':'')+'> '+esc(l)+'</label>').join('')+'</fieldset>'+
   '<label>Care notes (optional)<input name="care" maxlength="300" value="'+esc(item.care||'')+'" placeholder="e.g. Charge before you return it. Keep it out of the sand."></label>'+
-  '<p class="club-note">Never list where you keep it. Other members only see your first name, the item and your care notes.</p>'+
+  '<p class="club-note">Leave out where you keep it. Other members only see your first name, the item and your care notes.</p>'+
   '<button type="submit">'+(item.id?'Save':'Add to my kit')+'</button>'+(item.id?' <button type="button" class="outline" data-fc-cancel>Cancel</button>':'')+'</form>';
 }
 function kitRow(k,mine){

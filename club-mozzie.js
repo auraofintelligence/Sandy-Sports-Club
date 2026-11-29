@@ -42,7 +42,7 @@
    ]},
   {key:'projects',title:'Connected island projects',href:'/club-admin.html#overview',
    steps:[
-    ['Find the project icons','Below the Clubhouse menu are Ready SET Co-op, Straddie Noticeboards, Minjerribah Media Network and Strange But True.'],
+    ['Find the project icons','Below the Clubhouse menu are Ready SETCO (the proposed employment, training and compliance co-op), Straddie Noticeboards, Minjerribah Media Network and Strange But True.'],
     ['Open the related site','Choose its icon and name. You will open the correct live project in a separate tab.'],
     ['Keep boundaries clear','Links are not integrations or permissions to post on behalf of other organisations.']
    ]}

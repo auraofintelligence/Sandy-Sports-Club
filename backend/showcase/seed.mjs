@@ -97,7 +97,7 @@ const explicit={
   "request": "Explore volunteer and equipment logistics for three-town Sandy activities",
   "service": "Volunteer coordination",
   "sandyOwner": "Example Secretary",
-  "partnerContact": "Ready SET Co-op, proposed contact only",
+  "partnerContact": "Ready SETCO, proposed contact only",
   "scope": "Explore temporary equipment and volunteer logistics for suitable Point Lookout and camper beaches, plus separate permanent site options in all three towns. No agreement, cost or authority assumed.",
   "estimatedCost": 0,
   "conditions": "Written permission and defined volunteer roles\nQueensland safety requirements\nSeparate approval of AUD expenses and C-Hours",
