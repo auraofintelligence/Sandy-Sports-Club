@@ -16,6 +16,7 @@
 !/club-records-desks.js
 !/access-schedule.js
 !/calendar-ui.js
+!/founder-link.js
 !/island-dates.js
 !/member-calendar-tab.js
 !/member-notify.js
@@ -86,6 +87,7 @@
 !/picture.js
 !/picture.css
 !/verify-members.html
+!/founder-fundraising.html
 !/verify-members.js
 !/committee-badges.js
 !/committee-requests.html

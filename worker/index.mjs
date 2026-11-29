@@ -62,6 +62,8 @@ async function handle(req,env){
   }
   const asset=publicPath(path);
   if(!asset||!['GET','HEAD'].includes(req.method))throw new ApiError(404,'No public file exists at this address.','not_found');
+  // The founder fundraising page is a private planning page: only the signed-in Webmaster sees it.
+  if(asset==='/founder-fundraising.html'&&(await identityFor(req,env))?.role!=='webmaster')throw new ApiError(404,'No public file exists at this address.','not_found');
   if(!env.ASSETS?.fetch)return new Response('Static assets not configured.',{status:503,headers:defaults});
   // html_handling is "none" so /page.html is served without a redirect; clean paths like /page
   // and / reach the Worker, which serves the matching .html file.
