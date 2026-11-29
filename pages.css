@@ -281,3 +281,5 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .founder-steps li,.founder-list li{margin:.35rem 0}
 .founder-link-card{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:linear-gradient(90deg,#fff3d6,#e6f4ef);border:2px solid #f2a516;border-radius:16px;padding:1rem 1.2rem;margin:.8rem 0 1rem}
 .founder-link-card p{margin:.2rem 0 0}
+.founder-kit .wk-icon-lg{margin-bottom:.5rem}
+.founder-h-ico{width:1.6rem;height:1.6rem;vertical-align:-.2em;margin-right:.5rem;color:#0d7a88}

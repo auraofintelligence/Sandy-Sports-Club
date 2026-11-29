@@ -691,6 +691,40 @@ export const CAMPAIGN_LAYERS = [
     "emoji": "✨"
   },
   {
+    "id": "courtDays",
+    "label": "Founding court days",
+    "frequency": 2,
+    "priority": 9,
+    "topics": [
+      "Come down for a hit: founding court days on the sand",
+      "Pairs, fours or a social six: beginners welcome on court days",
+      "Two courts, balls, a stall and good music: what you’ll find",
+      "Chip in $10 or more and take home a thank-you bracelet",
+      "Where court day donations go: getting the word out, then the wish lists",
+      "Run a court day: volunteers wanted to help build the club"
+    ],
+    "cta": "See when the next court day is on",
+    "url": "/calendar.html",
+    "group": "Events",
+    "emoji": "🏐"
+  },
+  {
+    "id": "chipAThon",
+    "label": "Sand-trap chip-a-thon",
+    "frequency": 2,
+    "priority": 6,
+    "topics": [
+      "Sand-trap chip-a-thon: golf’s trickiest shot, made fun",
+      "First time holding a golf club? Chipping on sand for beginners",
+      "Golfers welcome on the multi-sport sand arena",
+      "Would you try a chip-a-thon fundraiser on the sand?"
+    ],
+    "cta": "Explore the Sand-trap chip-a-thon",
+    "url": "/sport-sand-trap-chip-a-thon.html",
+    "group": "Sport",
+    "emoji": "⛳"
+  },
+  {
     "id": "weather",
     "label": "Weather and outdoor conditions (Thu/Fri/Sat)",
     "frequency": 3,
@@ -822,14 +856,18 @@ export const defaultCampaignSettings = () => ({
 });
 
 // Existing annual plans and their overrides may predate the pickleball topic.
+// Fills in any campaign stream added since a plan was saved (pickleball, court days, the
+// chip-a-thon...), keeping earlier saved choices. The name is kept for existing callers.
 export function addPickleballLayer(config, previous) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) return config;
-  const layer=CAMPAIGN_LAYERS.find(item=>item.id==='pickleball');
   function fill(scope, previousScope) {
     const layers=scope?.layers;
-    if (!layers || typeof layers !== 'object' || Array.isArray(layers) || Object.hasOwn(layers,'pickleball')) return;
-    const saved=previousScope?.layers?.pickleball;
-    layers.pickleball=saved ? structuredClone(saved) : defaultLayerSettings(layer);
+    if (!layers || typeof layers !== 'object' || Array.isArray(layers)) return;
+    for (const layer of CAMPAIGN_LAYERS) {
+      if (Object.hasOwn(layers,layer.id)) continue;
+      const saved=previousScope?.layers?.[layer.id];
+      layers[layer.id]=saved ? structuredClone(saved) : defaultLayerSettings(layer);
+    }
   }
   fill(config,previous);
   for (const kind of ['monthOverrides','weekOverrides','dayOverrides']) {

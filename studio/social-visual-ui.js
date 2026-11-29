@@ -24,6 +24,8 @@ export const LAYER_ICONS=Object.freeze({
   "airBadminton": "🏸",
   "beachTennis": "🎾",
   "pickleball": "🏓",
+  "courtDays": "🏐",
+  "chipAThon": "⛳",
   "ultimate": "🥏",
   "beachHandball": "🤾",
   "netball": "🏐",

@@ -17,6 +17,7 @@
 !/access-schedule.js
 !/calendar-ui.js
 !/founder-link.js
+!/founder-court-days.js
 !/island-dates.js
 !/member-calendar-tab.js
 !/member-notify.js
@@ -454,6 +455,7 @@
 !/assets/mozzie.webp
 !/assets/film-icons.svg
 !/assets/work-icons.svg
+!/assets/court-icons.svg
 !/assets/place-amity-point-reserve-council-map-640w.webp
 !/assets/place-amity-point-reserve-council-map.webp
 !/assets/place-amity-point-reserve-master-plan-640w.webp

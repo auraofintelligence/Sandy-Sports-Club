@@ -11,7 +11,7 @@ const url=(key,label,step='Evidence')=>({key,label,type:'url',step});
 const check=(key,label,step='Review')=>({key,label,type:'checkbox',step});
 const list=(key,label,step='Plan')=>({key,label,type:'lines',step});
 const choice=(key,label,options,step='Plan')=>({key,label,type:'select',options,step});
-export const EVENT_ACTIVITIES=['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Sand-trap golf','Beach tennis','Pickleball','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
+export const EVENT_ACTIVITIES=['Founding court day','Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Sand-trap golf','Beach tennis','Pickleball','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
 const F=[
  {key:'notices',title:'Committee notices',kind:'notice',group:'Communications',purpose:'Draft internal committee notices, set review needs, and record who saw each item.',fields:[
  txt('subject','Notice subject','Prepare',true),choice('audience','Audience',['All proposed officers','President and secretary','Office holders','Project leads'],'Prepare'),
