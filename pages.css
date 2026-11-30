@@ -384,3 +384,10 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .builder-out{display:flex;flex-direction:column;gap:.5rem;position:sticky;top:1rem}
 .builder-out textarea,.builder-out input{font:inherit;font-size:.95rem;padding:.6rem .7rem;border:1px solid #c8dfd9;border-radius:12px;background:#fff;resize:vertical;line-height:1.45}
 .builder-out p{margin:0;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.desk-tiles{max-width:1200px;margin-top:1.2rem}
+.desk-tiles .wk-tile{position:relative;min-height:7.5rem}
+.desk-tiles .cond-art{width:56px;height:56px}
+.ss-tile{width:56px;height:56px}
+.tile-count{position:absolute;top:.6rem;right:.7rem;font-style:normal;font-weight:800;font-size:.85rem;background:#0d7a88;color:#fff;border-radius:999px;padding:.05rem .55rem}
+.tile-count:empty{display:none}
+.desk-frame{min-height:50vh}

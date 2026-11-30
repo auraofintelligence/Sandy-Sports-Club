@@ -14,6 +14,20 @@ const api=async(path,body)=>{
 const say=t=>{$('session-msg').textContent=t};
 let data=null,outlook=null,offerInUse='';
 
+// ---------- Desk: tiles switch frames; the frame is kept in the address (#post, #outreach…) ----------
+const FRAMES=[...document.querySelectorAll('[data-frame]')].map(x=>x.dataset.frame);
+function frame(name,focus){
+ if(!FRAMES.includes(name))name='conditions';
+ for(const el of document.querySelectorAll('[data-frame]'))el.hidden=el.dataset.frame!==name;
+ for(const b of document.querySelectorAll('[data-frame-tab]'))b.setAttribute('aria-selected',String(b.dataset.frameTab===name));
+ if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
+ if(focus)document.querySelector('.desk-tiles').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelector('.desk-tiles').addEventListener('click',ev=>{const b=ev.target.closest('[data-frame-tab]');if(b)frame(b.dataset.frameTab)});
+addEventListener('hashchange',()=>frame(location.hash.slice(1)));
+frame(location.hash.slice(1));
+const counts=()=>{const set=(k,n)=>{const el=document.querySelector('[data-count="'+k+'"]');if(el)el.textContent=n?String(n):''};set('posted',data?.sessions.length);set('offers',data?.offers.length)};
+
 // ---------- Sprites and small visuals (from the PLFC Clubhouse fishing board, tweaked for the beach) ----------
 const weatherCell=code=>!Number.isFinite(code)?2:code>=95?4:code>=51?3:code>=3?2:code>=1?1:0;
 const weatherArt=code=>'<span class="cond-art weather-art ws-'+weatherCell(code)+'" aria-hidden="true"></span>';
@@ -50,7 +64,7 @@ $('outlook-place').addEventListener('change',loadOutlook);
 $('outlook-days').addEventListener('click',ev=>{
  const b=ev.target.closest('[data-plan]');if(!b)return;const [date,shift]=b.dataset.plan.split('|'),f=$('session-form').elements;
  f.eventDate.value=date;for(const x of f.shift)x.checked=x.value===shift;say('Ready to post a '+data.shifts[shift].label.toLowerCase()+' session for '+dayLabel(date)+'. Pick the beach and hit Post.');
- $('session-planner').scrollIntoView({behavior:'smooth'});
+ frame('post',true);
 });
 
 // ---------- Public switch ----------
@@ -143,12 +157,12 @@ function renderOffers(){
 $('session-offers').addEventListener('click',async ev=>{
  const use=ev.target.closest('[data-use-offer]'),no=ev.target.closest('[data-decline-offer]');
  if(use){const o=data.offers.find(x=>x.id===use.dataset.useOffer),f=form.elements;f.eventDate.value=o.date;for(const x of f.shift)x.checked=x.value===o.shift;f.eventTime.value=o.time;setBeach(o.location);
-  offerInUse=o.id;say('Using '+o.name+'’s offer. Check the details, then Post.');$('session-planner').scrollIntoView({behavior:'smooth'})}
+  offerInUse=o.id;say('Using '+o.name+'’s offer. Check the details, then Post.');frame('post',true)}
  if(no){no.disabled=true;try{await api('/api/committee/sessions',{action:'decline',offerId:no.dataset.declineOffer});await load()}catch(e){say(e.message);no.disabled=false}}
 });
 
 async function load(){
- try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook()}
+ try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();counts()}
  catch(e){say(e.message)}
 }
 load().then(loadOutlook);
