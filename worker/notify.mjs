@@ -113,7 +113,7 @@ export async function processNotifications(env,ms=Date.now(),{limit=80}={}){
  const {results=[]}=await db.prepare(`SELECT q.account_id,GROUP_CONCAT(q.id) AS ids,SUM(q.kind<>'notice') AS urgent_n,COUNT(*) AS n,p.email,COALESCE(n.frequency,'weekly') AS frequency,COALESCE(n.urgent,1) AS urgent_ok,n.last_emailed_utc
   FROM club_notify_queue q JOIN club_people p ON p.account_id=q.account_id LEFT JOIN club_notify_prefs n ON n.account_id=q.account_id
   WHERE q.state='waiting' GROUP BY q.account_id LIMIT ?`).bind(limit).all();
- const origin=env.SANDY_SITE_URL||'https://sandy-sports-club.auraofintelligence.workers.dev';let sent=0;
+ const origin=env.SANDY_SITE_URL||'https://sandysportsclub.com';let sent=0;
  for(const r of results){
   const urgent=r.urgent_n>0&&r.urgent_ok===1;
   if(!r.email||!due(r.frequency,r.last_emailed_utc,ms,urgent))continue;

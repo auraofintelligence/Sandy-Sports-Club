@@ -12,7 +12,7 @@ The digital clubhouse adapts the architecture and useful workflows of the Point 
 
 ## Current deployment and public entry points
 
-[Open Sandy Sports Club](https://sandy-sports-club.auraofintelligence.workers.dev/)
+[Open Sandy Sports Club](https://sandysportsclub.com/)
 
 The earlier static-assets-only deployment description is superseded. The current `wrangler.jsonc` configures the Sandy Worker, static assets and its own D1 database, `sandy-sports-clubhouse`. The [backend operations notes](backend/README.md) record the first real Webmaster setup and successful login on 24 November, based on the owner's screenshots. Cloudflare Git builds target the main branch.
 
@@ -20,19 +20,19 @@ This establishes the intended shared backend and a reported successful initial l
 
 | Area | Purpose |
 | --- | --- |
-| [Home](https://sandy-sports-club.auraofintelligence.workers.dev/) | Club vision and community invitation |
-| [Sports](https://sandy-sports-club.auraofintelligence.workers.dev/sports.html) | Fourteen proposed sport and activity pages, led by mixed beach volleyball |
-| [Programme](https://sandy-sports-club.auraofintelligence.workers.dev/programme.html) | Proposed activities and programme development |
-| [Places](https://sandy-sports-club.auraofintelligence.workers.dev/places.html) | Three-town and location context |
-| [Facilities](https://sandy-sports-club.auraofintelligence.workers.dev/facilities.html) and [space planner](https://sandy-sports-club.auraofintelligence.workers.dev/space-planner.html) | Proposed shared facilities, sports spaces and modular outdoor cinema |
-| [Film club](https://sandy-sports-club.auraofintelligence.workers.dev/film-club.html) | Local filmmaking, screenings and production ideas |
-| [Grants](https://sandy-sports-club.auraofintelligence.workers.dev/grants.html), [assets](https://sandy-sports-club.auraofintelligence.workers.dev/assets.html) and [support](https://sandy-sports-club.auraofintelligence.workers.dev/donate.html) | Funding and equipment preparation, not active fundraising or payment collection |
-| [Constitution](https://sandy-sports-club.auraofintelligence.workers.dev/constitution.html) | Founding constitution builder and PLFC reference comparison |
-| [Take part](https://sandy-sports-club.auraofintelligence.workers.dev/interest.html) | Consent-gated expressions of interest, dependent on Turnstile configuration |
-| [Sign in](https://sandy-sports-club.auraofintelligence.workers.dev/club-login.html) | Authentication for the shared club system |
-| [My Clubhouse](https://sandy-sports-club.auraofintelligence.workers.dev/club-admin.html) | Authenticated staff workspaces and Webmaster administration |
-| [My Membership](https://sandy-sports-club.auraofintelligence.workers.dev/member-home.html) | Prospective member self-service and a separately labelled synthetic layout preview |
-| [Social Studio](https://sandy-sports-club.auraofintelligence.workers.dev/social-studio.html) | Authenticated annual communications planning |
+| [Home](https://sandysportsclub.com/) | Club vision and community invitation |
+| [Sports](https://sandysportsclub.com/sports.html) | Sixteen sport and activity pages, led by mixed beach volleyball, each starting with an easy have-a-go version |
+| [Programme](https://sandysportsclub.com/programme.html) | Proposed activities and programme development |
+| [Places](https://sandysportsclub.com/places.html) | Three-town and location context |
+| [Facilities](https://sandysportsclub.com/facilities.html) and [space planner](https://sandysportsclub.com/space-planner.html) | Proposed shared facilities, sports spaces and modular outdoor cinema |
+| [Film club](https://sandysportsclub.com/film-club.html) | Local filmmaking, screenings and production ideas |
+| [Grants](https://sandysportsclub.com/grants.html), [assets](https://sandysportsclub.com/assets.html) and [support](https://sandysportsclub.com/donate.html) | Funding and equipment preparation, not active fundraising or payment collection |
+| [Constitution](https://sandysportsclub.com/constitution.html) | Founding constitution builder and PLFC reference comparison |
+| [Take part](https://sandysportsclub.com/interest.html) | Consent-gated expressions of interest, dependent on Turnstile configuration |
+| [Sign in](https://sandysportsclub.com/club-login.html) | Authentication for the shared club system |
+| [My Clubhouse](https://sandysportsclub.com/club-admin.html) | Authenticated staff workspaces and Webmaster administration |
+| [My Membership](https://sandysportsclub.com/member-home.html) | Prospective member self-service and a separately labelled synthetic layout preview |
+| [Social Studio](https://sandysportsclub.com/social-studio.html) | Authenticated annual communications planning |
 
 Public pages are informational and do not grant access to private records. Server-side API authorisation, not hidden navigation controls, must enforce access.
 

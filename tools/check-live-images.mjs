@@ -2,7 +2,7 @@
 // image, and confirm every referenced image URL returns 200. Usage:
 // node tools/check-live-images.mjs [base-url]
 import {PUBLIC_FILES} from '../worker/public-assets.mjs';
-const base=(process.argv[2]||'https://sandy-sports-club.auraofintelligence.workers.dev').replace(/\/$/,'');
+const base=(process.argv[2]||'https://sandysportsclub.com').replace(/\/$/,'');
 const KEY=new Set(['index','facilities','film-club','flag-football','programme','join','places','clubhouse','committee','members']);
 const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html'));
 const images=new Map();let bad=0;

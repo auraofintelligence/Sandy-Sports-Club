@@ -15,7 +15,7 @@ export const LIMITS={perSourcePerHour:5,genuinePerHour:60,quarantinePerHour:200,
 const OFFICERS=withDeputies(['webmaster','secretary']);
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const THANKS="Thanks, we've got it. This is an expression of interest in a proposed club, not membership or an appointment.";
-const DEFAULT_ORIGIN='https://sandy-sports-club.auraofintelligence.workers.dev';
+const DEFAULT_ORIGIN='https://sandysportsclub.com';
 export const siteOrigin=env=>(env.SANDY_PUBLIC_ORIGIN||DEFAULT_ORIGIN).replace(/\/$/,'');
 export const adminLink=(env,kind,itemId)=>siteOrigin(env)+'/club-admin.html#nominations'+(itemId?'/'+kind+'/'+itemId:'');
 export const nominationsOpen=env=>Boolean(env.SANDY_NOMINATIONS_ENABLED==='enabled'&&env.DB?.prepare&&env.SANDY_TURNSTILE_SECRET&&env.SANDY_TURNSTILE_SITE_KEY);
