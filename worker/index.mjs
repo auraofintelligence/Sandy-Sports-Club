@@ -37,6 +37,7 @@ import {publicVenueEndpoint} from './venue.mjs';
 
 const defaults={
  'Cache-Control':'no-store, private',
+ 'Strict-Transport-Security':'max-age=31536000',
  'X-Content-Type-Options':'nosniff',
  'Referrer-Policy':'no-referrer',
  'Cross-Origin-Resource-Policy':'same-origin',
@@ -154,6 +155,9 @@ export default {
   if(ctx?.waitUntil)ctx.waitUntil(run);else await run;
  },
  async fetch(req,env,ctx){
+  // Sign-in cookies are Secure (__Host-), so a page served over plain http can never stay signed in.
+  const here=new URL(req.url);
+  if(here.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(here.hostname)){here.protocol='https:';return Response.redirect(here.toString(),req.method==='GET'||req.method==='HEAD'?301:308)}
   try{
    const response=await handle(req,env);
    if(!new URL(req.url).pathname.startsWith('/api/'))return response;
