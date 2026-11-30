@@ -318,3 +318,6 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .planner-form .planner-check{flex-direction:row;align-items:center;gap:.5rem;font-weight:600}
 #session-mine h3{margin:1rem 0 .3rem}
 #session-live[hidden],#session-examples[hidden],#session-planner[hidden],#avail-live[hidden],#avail-example[hidden]{display:none}
+.session-none[hidden]{display:none}.session-none{max-width:900px;background:#fff;border-radius:14px;padding:.9rem 1.1rem;margin:.6rem 0}
+.builder-ideas summary{cursor:pointer;font-size:1.1rem;padding:.4rem 0}
+.builder-ideas .page-section{padding-left:0;padding-right:0}

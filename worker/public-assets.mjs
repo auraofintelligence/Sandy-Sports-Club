@@ -538,6 +538,8 @@ export const PUBLIC_FILES=Object.freeze([
  "places.html",
  "programme.html",
  "robots.txt",
+ "session-builder.html",
+ "session-builder.js",
  "site.js",
  "sitemap.xml",
  "social-planner.html",

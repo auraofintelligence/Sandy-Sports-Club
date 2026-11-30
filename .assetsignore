@@ -18,6 +18,8 @@
 !/calendar-ui.js
 !/founder-link.js
 !/founder-sessions.js
+!/session-builder.html
+!/session-builder.js
 !/island-dates.js
 !/member-calendar-tab.js
 !/member-notify.js

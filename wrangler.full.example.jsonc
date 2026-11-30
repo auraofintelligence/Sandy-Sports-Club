@@ -24,7 +24,8 @@
       "/member-home*",
       "/social-studio*",
       "/constitution*",
-      "/founder-fundraising*"
+      "/founder-fundraising*",
+      "/session-builder*"
     ]
   },
   "d1_databases": [
