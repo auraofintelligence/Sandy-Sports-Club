@@ -374,3 +374,8 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .free-chip.on{background:#0d7a88;color:#fff;border-color:#0d7a88}
 .builder-page .page-section,.vol-page .page-section{padding-top:2.2rem;padding-bottom:2.2rem}
 .builder-page [hidden],.vol-page [hidden],.founder-page [hidden]{display:none!important}
+
+/* Session sprites (16 illustrations, 4x4 sheet) */
+.ss-icon{display:inline-block;flex:0 0 auto;background:url('/assets/conditions/session-icons.webp') no-repeat;background-size:400% 400%;vertical-align:middle}
+.ss-lg{width:96px;height:96px;margin-bottom:.4rem}.ss-h{width:1.15em;height:1.15em;margin-right:.35em;vertical-align:-.2em}
+.ss-0{background-position:0% 0%}.ss-1{background-position:33.33% 0%}.ss-2{background-position:66.67% 0%}.ss-3{background-position:100% 0%}.ss-4{background-position:0% 33.33%}.ss-5{background-position:33.33% 33.33%}.ss-6{background-position:66.67% 33.33%}.ss-7{background-position:100% 33.33%}.ss-8{background-position:0% 66.67%}.ss-9{background-position:33.33% 66.67%}.ss-10{background-position:66.67% 66.67%}.ss-11{background-position:100% 66.67%}.ss-12{background-position:0% 100%}.ss-13{background-position:33.33% 100%}.ss-14{background-position:66.67% 100%}.ss-15{background-position:100% 100%}

@@ -26,7 +26,7 @@ def cards(items,columns=''):
 def section(kicker,title,body,extra='',tone=''):
     return f'<section class="page-section {tone}"><p class="eyebrow">{kicker}</p><h2>{title}</h2><p class="lead">{body}</p>{extra}</section>'
 
-HOME_SESSIONS='''<section class="page-section home-sessions" id="sessions"><p class="eyebrow">POP-UP SESSIONS</p><h2>Sandy Sports Sessions</h2><p class="lead">Morning, midday and afternoon pop-ups when the weather, tides and sand line up. Free to play, balls supplied, beginners welcome.</p><div id="home-sessions" class="cal-list"><p class="session-none">Pop-up sessions will be shown here.</p></div><div class="link-row"><a class="button outline" id="home-sessions-more" href="/sessions.html" hidden>All about the sessions</a><a class="button outline" href="/calendar.html">What’s on</a><a class="button outline" href="/session-volunteer.html">Volunteer</a></div></section>'''
+HOME_SESSIONS='''<section class="page-section home-sessions" id="sessions"><p class="eyebrow">POP-UP SESSIONS</p><h2><span class="ss-icon ss-h ss-0" aria-hidden="true"></span>Sandy Sports Sessions</h2><p class="lead">Morning, midday and afternoon pop-ups when the weather, tides and sand line up. Free to play, balls supplied, beginners welcome.</p><div id="home-sessions" class="cal-list"><p class="session-none">Pop-up sessions will be shown here.</p></div><div class="link-row"><a class="button outline" id="home-sessions-more" href="/sessions.html" hidden>All about the sessions</a><a class="button outline" href="/calendar.html">What’s on</a><a class="button outline" href="/session-volunteer.html">Volunteer</a></div></section>'''
 
 def put(slug,title,description,content,script=''):
     js=f'<script src="/{script}" defer></script>' if script else ''

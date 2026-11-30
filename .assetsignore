@@ -460,7 +460,6 @@
 !/assets/mozzie.webp
 !/assets/film-icons.svg
 !/assets/work-icons.svg
-!/assets/court-icons.svg
 !/assets/place-amity-point-reserve-council-map-640w.webp
 !/assets/place-amity-point-reserve-council-map.webp
 !/assets/place-amity-point-reserve-master-plan-640w.webp
@@ -545,6 +544,7 @@ node_modules/
 !/assets/conditions/
 /assets/conditions/*
 !/assets/conditions/beach-conditions.webp
+!/assets/conditions/session-icons.webp
 !/assets/conditions/weather-states.webp
 !/assets/avatars/
 /assets/avatars/*
