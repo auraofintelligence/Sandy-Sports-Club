@@ -1,4 +1,4 @@
-// Session builder (Webmaster): conditions and who's free for the next 7 days, presets, posting by shift,
+// Session builder (Webmaster): conditions and who's free for the next 3 days, presets, posting by shift,
 // players vs volunteers on each session, change or call off (people affected are told), ready-to-paste posts,
 // volunteers' offers, and the switch that makes the visitor Sessions page public.
 (()=>{

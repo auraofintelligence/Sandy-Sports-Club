@@ -1,5 +1,5 @@
 // Beach conditions for planning pop-up sessions, adapted from the PLFC Clubhouse fishing board (same author).
-// One Open-Meteo weather call and one marine call per forecast location cover the next 7 days, cached for 15 minutes,
+// One Open-Meteo weather call and one marine call per forecast location cover the next 3 days (past that a forecast isn't worth planning on), cached for 15 minutes,
 // summarised per session shift. Tides are the official MSQ/BOM Brisbane Bar reference predictions (tides.mjs).
 // Forecasts are models, not observations: BOM warnings and what the beach looks like on the day come first.
 import {json} from './shared.mjs';
@@ -50,7 +50,7 @@ function hoursOf(data,fields){
  return out;
 }
 export async function getOutlook(key='point-lookout',options={}){
- const place=BEACH_LOCATIONS[key]||BEACH_LOCATIONS['point-lookout'],days=Math.min(7,Math.max(1,options.days||7));
+ const place=BEACH_LOCATIONS[key]||BEACH_LOCATIONS['point-lookout'],days=Math.min(3,Math.max(1,options.days||3));
  const ctx={fetchImpl:options.fetchImpl??globalThis.fetch,cache:options.cache===undefined?globalThis.caches?.default:options.cache,now:options.now??Date.now(),timeoutMs:options.timeoutMs??6000};
  const [w,m]=await Promise.allSettled([fetchJSON(url('weather',place,days),ctx),fetchJSON(url('marine',place,days),ctx)]);
  const wd=w.status==='fulfilled'?w.value.data:null,md=m.status==='fulfilled'?m.value.data:null;
