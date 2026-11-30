@@ -36,6 +36,7 @@ import {committeeStaffEndpoint,memberWorkEndpoint} from './staff.mjs';
 import {publicVenueEndpoint} from './venue.mjs';
 import {sessionsEndpoint,sessionsPublic} from './sessions.mjs';
 import {conditionsEndpoint} from './beach-conditions.mjs';
+import {outreachEndpoint} from './outreach.mjs';
 import {dbFor} from './shared.mjs';
 
 const defaults={
@@ -109,6 +110,7 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/requests'||path==='/api/committee/requests')return requestsEndpoint(req,env,path,identity);
  if(path==='/api/member/announcements'||path==='/api/committee/announcements')return announcementsEndpoint(req,env,path,identity);
  if(path==='/api/conditions')return conditionsEndpoint(req,env);
+ if(path==='/api/committee/outreach')return outreachEndpoint(req,env,identity);
  if(path==='/api/sessions'||path==='/api/member/sessions'||path==='/api/committee/sessions')return sessionsEndpoint(req,env,path,identity);
  if(path==='/api/member/notifications')return notifyPrefsEndpoint(req,env,identity);
  if(path==='/api/member/film')return filmEndpoint(req,env,identity);

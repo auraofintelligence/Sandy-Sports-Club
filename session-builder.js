@@ -108,35 +108,26 @@ form.addEventListener('submit',async ev=>{
  btn.disabled=true;say('Posting…');
  try{
   const r=await api('/api/committee/sessions',{action:'post',date:f.eventDate.value,shifts,time:shifts.length===1?f.eventTime.value.trim():'',location:place(),name:f.extra.value.trim(),body:f.body.value.trim(),offerId:offerInUse});
-  offerInUse='';f.extra.value='';say('Posted. It’s on the home page and the calendar'+(r.reach?', and '+r.reach+' members got a heads-up':'')+'. Copy a post for socials below.');await load();
+  offerInUse='';f.extra.value='';say('Posted. It’s on the home page and the calendar'+(r.reach?', and '+r.reach+' members got a heads-up':'')+'. Make the posts from Posted.');await load();
  }catch(e){say(e.message)}finally{btn.disabled=false}
 });
 
 // ---------- Posted sessions: players, volunteers, change, call off, social posts ----------
-function postsFor(s){
- const when=dayLabel(s.date,true)+', '+s.time,what=s.summary||'Two courts, balls and music. Free to play, beginners welcome.';
- const name=s.name?s.name+' · ':'';
- return [['Facebook',name+'Sandy Sports Session at '+s.location+'\n'+when+'\n\n'+what+'\n\nFree, all welcome. Look for the stall and the courts. Keen to help instead? Volunteers sign up at sandysportsclub.com'],
-  ['Instagram','🏐 '+name+s.shiftLabel+' session · '+s.location+'\n📅 '+when+'\n\n'+what+'\n\nFree to play. Beginners welcome. Bring a mate.\n#Straddie #Minjerribah #BeachVolleyball #SandySports'],
-  ['Noticeboard','SANDY SPORTS SESSION\n'+when.toUpperCase()+' · '+s.location.toUpperCase()+'\n'+what+'\nFree. Everyone welcome. sandysportsclub.com']];
-}
 function renderMine(){
  const box=$('session-mine');
  if(!data.sessions.length){box.innerHTML='<p class="planner-meta">Nothing posted. When the conditions look good, post one above.</p>';return}
  box.innerHTML=data.sessions.map(s=>'<article class="posted-card" data-id="'+esc(s.id)+'"><header><h3>'+esc(dayLabel(s.date)+' · '+s.shiftLabel+(s.name?': '+s.name:''))+'</h3><p class="cal-when">'+esc(s.time+' · '+s.location)+'</p></header>'+
   '<div class="who-split"><div><h4>Coming to play</h4><p><b>'+s.players.going+'</b> coming · '+s.players.maybe+' maybe'+(s.players.kids?' · '+s.players.kids+' kids':'')+'</p><p class="planner-meta">Members reply in My Clubhouse. Anyone can just turn up.</p></div>'+
   '<div><h4>Volunteers helping</h4>'+(s.helpers.length?'<ul class="helper-list">'+s.helpers.map(h=>'<li><strong>'+esc(h.name)+'</strong> · '+esc(h.roles.join(', '))+(h.note?' · <em>'+esc(h.note)+'</em>':'')+'</li>').join('')+'</ul>':'<p class="planner-meta">No volunteers yet.</p>')+'</div></div>'+
-  '<p class="posted-actions"><button type="button" class="button small outline" data-change>Change it</button> <button type="button" class="button small outline" data-calloff>Call it off</button> <button type="button" class="button small outline" data-posts>Posts for socials</button></p>'+
+  '<p class="posted-actions"><button type="button" class="button small outline" data-change>Change it</button> <button type="button" class="button small outline" data-calloff>Call it off</button> <button type="button" class="button small coral" data-make-posts>Make posts</button></p>'+
   '<form class="change-form planner-form" hidden><label>Date<input type="date" name="date" value="'+esc(s.date)+'" min="'+today()+'"></label><label>Shift<select name="shift">'+Object.values(data.shifts).map(x=>'<option value="'+x.key+'"'+(x.key===s.shift?' selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></label>'+
   '<label>Time<input name="time" maxlength="40" value="'+esc(s.time)+'"></label><label>Where<input name="location" maxlength="140" value="'+esc(s.location)+'"></label>'+
-  '<p class="planner-wide"><button type="submit" class="button small coral">Save and tell people</button> <span class="planner-meta">Players who said they’re coming and the volunteers get a “Change” email.</span></p></form>'+
-  '<div class="social-posts" hidden>'+postsFor(s).map(([k,t])=>'<div class="social-post"><strong>'+k+'</strong><textarea rows="5" readonly>'+esc(t)+'</textarea><button type="button" class="button small outline" data-copy>Copy</button></div>').join('')+'</div></article>').join('');
+  '<p class="planner-wide"><button type="submit" class="button small coral">Save and tell people</button> <span class="planner-meta">Players who said they’re coming and the volunteers get a “Change” email.</span></p></form></article>').join('');
 }
 $('session-mine').addEventListener('click',async ev=>{
  const card=ev.target.closest('.posted-card');if(!card)return;const id=card.dataset.id;
  if(ev.target.closest('[data-change]'))card.querySelector('.change-form').hidden^=1;
- if(ev.target.closest('[data-posts]'))card.querySelector('.social-posts').hidden^=1;
- const copy=ev.target.closest('[data-copy]');if(copy){const t=copy.previousElementSibling;t.select();try{await navigator.clipboard.writeText(t.value);copy.textContent='Copied'}catch{document.execCommand('copy');copy.textContent='Copied'}}
+ if(ev.target.closest('[data-make-posts]')){frame('posts',true);dispatchEvent(new CustomEvent('sandy:post-for',{detail:id}))}
  const off=ev.target.closest('[data-calloff]');
  if(off){if(!off.dataset.sure){off.dataset.sure='1';off.textContent='Sure? Call it off';return}
   off.disabled=true;try{const r=await api('/api/committee/sessions',{action:'calloff',id});say('Called off.'+(r.told?' '+r.told+(r.told===1?' person has':' people have')+' been told.':''));await load()}catch(e){say(e.message);off.disabled=false}}
@@ -162,7 +153,7 @@ $('session-offers').addEventListener('click',async ev=>{
 });
 
 async function load(){
- try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();counts()}
+ try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();counts();dispatchEvent(new Event('sandy:sessions-changed'))}
  catch(e){say(e.message)}
 }
 load().then(loadOutlook);
