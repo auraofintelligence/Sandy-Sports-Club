@@ -308,3 +308,13 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .avail-ticks{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;padding:0;margin:.5rem 0}
 .avail-ticks li{background:#fff;border:1px solid #c8dfd9;border-radius:999px;padding:.25rem .7rem;font-size:.9rem}
 .avail-ticks li::before{content:"☐ ";color:#0d7a88}
+.session-planner{max-width:900px;background:#fff;border:2px solid #0d7a88;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0}
+.session-planner h3{margin:0 0 .3rem}
+.planner-meta{color:#5b6b78;font-size:.9rem}
+.planner-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.7rem;margin:.8rem 0}
+.planner-form label{display:flex;flex-direction:column;gap:.25rem;font-weight:700;font-size:.9rem}
+.planner-form input,.planner-form select,.planner-form textarea{font:inherit;font-weight:400;padding:.5rem .6rem;border:1px solid #c8dfd9;border-radius:10px}
+.planner-form .planner-wide{grid-column:1/-1;margin:0}
+.planner-form .planner-check{flex-direction:row;align-items:center;gap:.5rem;font-weight:600}
+#session-mine h3{margin:1rem 0 .3rem}
+#session-live[hidden],#session-examples[hidden],#session-planner[hidden],#avail-live[hidden],#avail-example[hidden]{display:none}

@@ -23,7 +23,8 @@
       "/club-login*",
       "/member-home*",
       "/social-studio*",
-      "/constitution*"
+      "/constitution*",
+      "/founder-fundraising*"
     ]
   },
   "d1_databases": [
