@@ -31,7 +31,7 @@ This establishes the intended shared backend and a reported successful initial l
 | [Facilities](https://sandysportsclub.com/facilities.html) and [space planner](https://sandysportsclub.com/space-planner.html) | Proposed shared facilities, sports spaces and modular outdoor cinema |
 | [Film club](https://sandysportsclub.com/film-club.html) | Local filmmaking, screenings and production ideas |
 | [Grants](https://sandysportsclub.com/grants.html), [assets](https://sandysportsclub.com/assets.html), [sponsors](https://sandysportsclub.com/sponsors.html) and [support](https://sandysportsclub.com/donate.html) | Funding and equipment preparation, not active fundraising or payment collection |
-| Founding court days (`/founder-fundraising`) | The beach court day fundraising page with example calendar entries, posts and outreach. Only the signed-in Webmaster can open it (everyone else gets “not found”) until it’s opened up |
+| Sandy Sports Sessions (`/founder-fundraising`) | The beach session fundraising page with example calendar entries, posts and outreach. Only the signed-in Webmaster can open it (everyone else gets “not found”) until it’s opened up |
 | [Constitution](https://sandysportsclub.com/constitution.html) | Founding constitution builder and PLFC reference comparison |
 | [Take part](https://sandysportsclub.com/interest.html) | Consent-gated expressions of interest, dependent on Turnstile configuration |
 | [Sign in](https://sandysportsclub.com/club-login.html) | Authentication for the shared club system |
