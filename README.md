@@ -1,12 +1,12 @@
 # Sandy Sports Club | Proposed community club and digital clubhouse
 
-Sandy Sports is a proposed mixed-sport, three-town community club for Minjerribah / North Stradbroke Island. The vision centres on mixed beach volleyball, supported by flag football, beach cricket, football, beach rugby, AirBadminton, tennis and net sports, ultimate, handball, fitness, wellbeing, inclusive recreation, modular outdoor LED cinema and local cultural programming.
+Sandy Sports is a proposed mixed-sport, three-town community club for Minjerribah / North Stradbroke Island. The vision centres on mixed beach volleyball, supported by flag football, beach cricket, football, beach rugby, AirBadminton, beach tennis, pickleball, a sand-trap golf chipping game, ultimate, handball, netball and AFL crossovers, fitness, wellbeing, inclusive recreation, modular outdoor LED cinema and local cultural programming. Every sport is pitched at beginners first, played on a shared multi-sport sand arena, with the official game available for anyone keen.
 
 The digital clubhouse adapts the architecture and useful workflows of the Point Lookout Fishing Club (PLFC) platform to Sandy's own sporting, film, facility, event and community needs. It is not intended to copy fishing-specific content, actual PLFC members, credentials or data.
 
 **Status: active development and founding review.** No incorporated club, elected committee, approved membership, adopted constitution, approved event, established venue or land tenure is asserted.
 
-**README reviewed: 25 November 2026. Source snapshot: 24 November 2026.**
+**README reviewed: 30 November 2026. Source snapshot: 30 November 2026.**
 
 **Development acceptance:** [Master PLFC functional parity matrix](studio/PLFC-PARITY.md). Consult this before implementing or claiming any workflow complete; update its evidence as work proceeds.
 
@@ -14,19 +14,24 @@ The digital clubhouse adapts the architecture and useful workflows of the Point 
 
 [Open Sandy Sports Club](https://sandysportsclub.com/)
 
-The earlier static-assets-only deployment description is superseded. The current `wrangler.jsonc` configures the Sandy Worker, static assets and its own D1 database, `sandy-sports-clubhouse`. The [backend operations notes](backend/README.md) record the first real Webmaster setup and successful login on 24 November, based on the owner's screenshots. Cloudflare Git builds target the main branch.
+The site runs at **[sandysportsclub.com](https://sandysportsclub.com/)** (previously `sandy-sports-club.auraofintelligence.workers.dev`). The current `wrangler.jsonc` configures the Sandy Worker, static assets and its own D1 database, `sandy-sports-clubhouse`. The [backend operations notes](backend/README.md) record the first real Webmaster setup and successful login on 24 November, based on the owner's screenshots. Cloudflare Git builds target the main branch.
 
 This establishes the intended shared backend and a reported successful initial login, not proof that every subsequent feature is deployed or works end-to-end. The live environment has not been independently acceptance-tested during this documentation review.
 
 | Area | Purpose |
 | --- | --- |
 | [Home](https://sandysportsclub.com/) | Club vision and community invitation |
-| [Sports](https://sandysportsclub.com/sports.html) | Sixteen sport and activity pages, led by mixed beach volleyball, each starting with an easy have-a-go version |
+| [Sports](https://sandysportsclub.com/sports.html) | Sixteen sport and activity pages, led by mixed beach volleyball. Each starts with an easy have-a-go version (flexible team sizes, simple scoring, gear supplied), with the official rules folded underneath. Includes the sports interest survey |
+| [What’s on](https://sandysportsclub.com/calendar.html) | Month calendar with club events plus QLD and NSW school holidays (every day kids are off), public holidays including the Redlands Coast show day, full and new moons, solstices, equinoxes and NSW clock changes. Subscribe or download as .ics |
+| [Hire the club](https://sandysportsclub.com/venue-hire.html) | Proposed rooms, functions and conference bookings; the enquiry form is switched off until the club exists |
+| [Island news and live](https://sandysportsclub.com/news.html) | Local stories and live broadcasts |
+| [How the club would work](https://sandysportsclub.com/how-it-works.html) | Every workflow step by step with who acts, plus the site map, drawn from `studio/sandy-processes.js` |
 | [Programme](https://sandysportsclub.com/programme.html) | Proposed activities and programme development |
-| [Places](https://sandysportsclub.com/places.html) | Three-town and location context |
+| [Places](https://sandysportsclub.com/places.html) | Three-town and location context, including the Point Lookout tennis club and the proposed pickleball club |
 | [Facilities](https://sandysportsclub.com/facilities.html) and [space planner](https://sandysportsclub.com/space-planner.html) | Proposed shared facilities, sports spaces and modular outdoor cinema |
 | [Film club](https://sandysportsclub.com/film-club.html) | Local filmmaking, screenings and production ideas |
-| [Grants](https://sandysportsclub.com/grants.html), [assets](https://sandysportsclub.com/assets.html) and [support](https://sandysportsclub.com/donate.html) | Funding and equipment preparation, not active fundraising or payment collection |
+| [Grants](https://sandysportsclub.com/grants.html), [assets](https://sandysportsclub.com/assets.html), [sponsors](https://sandysportsclub.com/sponsors.html) and [support](https://sandysportsclub.com/donate.html) | Funding and equipment preparation, not active fundraising or payment collection |
+| Founding court days (`/founder-fundraising`) | The beach court day fundraising page with example calendar entries, posts and outreach. Only the signed-in Webmaster can open it (everyone else gets “not found”) until it’s opened up |
 | [Constitution](https://sandysportsclub.com/constitution.html) | Founding constitution builder and PLFC reference comparison |
 | [Take part](https://sandysportsclub.com/interest.html) | Consent-gated expressions of interest, dependent on Turnstile configuration |
 | [Sign in](https://sandysportsclub.com/club-login.html) | Authentication for the shared club system |
@@ -46,9 +51,9 @@ One fictional member is provided as a **preview-only profile**, not an active lo
 
 Webmaster role preview changes the visible layout, not the authenticated identity. It must not be used as proof of effective permission isolation for actual officer accounts. Test each real role in a separate session before inviting other people.
 
-## My Clubhouse: 29 structured workflow desks
+## My Clubhouse: 33 desks
 
-The source now includes 29 domain-specific desks in `studio/sandy-suite-spec.js`. They use structured fields, working stages, server validation, shared D1 records, optimistic version checks and audit history. These are a substantial improvement over a browser-local committee mock-up, but the existence of a desk is not evidence of complete operational parity with PLFC.
+The Clubhouse lists 33 desks (`committee-desks.js`), including domain-specific desks in `studio/sandy-suite-spec.js`. They use structured fields, working stages, server validation, shared D1 records, optimistic version checks and audit history. These are a substantial improvement over a browser-local committee mock-up, but the existence of a desk is not evidence of complete operational parity with PLFC.
 
 | Area | Structured desks |
 | --- | --- |
@@ -57,6 +62,7 @@ The source now includes 29 domain-specific desks in `studio/sandy-suite-spec.js`
 | Finance and safeguards | Shop/stock/prices, member ages and safeguards |
 | Membership operations | Membership and volunteer applications, return and renewal planning, member packs, types and numbers, member notices and delivery, birthday offers, email awaiting delivery |
 | Sports and production | Sports and coaching calendar, venue/court/screen bookings, volunteers and event roles, film/media programme, external connections and approvals |
+| Staff and venue | Staff and rosters: hiring, pay rates, credentials, rosters, duty manager logs, timesheets, venue spaces and bookings, payroll export and employer set-up (club or Ready SETCO) |
 
 The committee interface provides direct tool links, role-specific desk navigation, editing and review history, assisted minutes and newsletter drafts, checklists and CSV/Markdown/ICS exports where implemented.
 
@@ -85,11 +91,21 @@ Real member self-service remains gated by the club-establishment setting and an 
 
 Do not assume that the member page, a reserved account or an application record establishes a working membership lifecycle. Future work must include an appropriately authorised admission and activation workflow, fee/payment verification where agreed, member communications and lifecycle handling, privacy and youth safeguards, and role-specific acceptance testing.
 
+## Staff, rosters and venue hire
+
+The staff module (`worker/staff.mjs`, `work-ui.js`) assumes a future licensed club with a kitchen, bar, coaches, a conference room and event bookings, and no pokies. Staff work from a **My work** tab in their membership; managers (club manager, events and entertainment manager) also get bookings, spaces, rosters, hours to approve and the payroll export; committee officers use the Staff and rosters desk.
+
+- Rosters check for a duty manager, RSA on the bar, blue cards, food safety and first aid; function shifts link to bookings.
+- Duty manager open-up/close-up logs and handover notes.
+- Timesheets are approved by a manager, corrections keep their history, and approved hours export as CSV for STP payroll software (club employees and Ready SETCO placements in separate files). Records are kept 7 years.
+- Tax file numbers, bank, super and card numbers are not stored on the site; credentials record kind, expiry and who sighted them.
+- Venue spaces and bookings run enquiry → held → confirmed → completed, with clash checks including set-up and pack-down. The public enquiry form is gated by `SANDY_VENUE_ENQUIRIES` (disabled).
+
 ## Social Studio: Sandy-specific annual communications
 
 Sandy uses the core PLFC Day/Week/Month planning architecture with a sport, film, wellbeing and community taxonomy, rather than fishing-specific posts.
 
-- 32 topic layers, configurable post minimums and maximums for day types, and a target video mix of roughly 67%.
+- 33 topic layers, configurable post minimums and maximums for day types, and a target video mix of roughly 67%.
 - Year/month calendar, reusable weekly day archetypes, individual daily edits and minute-level Brisbane-time scheduling.
 - Visible per-post icons and distinct Past/Today/Future date treatments, current-day navigation and QLD/NSW school holiday signals.
 - Public holidays, planned event lead-ins, recaps, annual event imports and spontaneous additions; tentative dates must remain clearly identified.
@@ -135,6 +151,9 @@ Do not enable real membership, sensitive records, invitations to prospective off
 | Social Studio | `studio/`, `worker/social.mjs`, `worker/briefs.mjs` |
 | Member services | `worker/member-workspace.mjs`, `worker/member.mjs`, `member-home.js` |
 | Webmaster support | `worker/help.mjs`, `club-help.js` |
+| Staff and venue | `worker/staff.mjs`, `worker/venue.mjs`, `work-ui.js`, `member-work.js` |
+| Calendar and dates | `worker/calendar.mjs`, `calendar-ui.js`, `island-dates.js` (school and public holidays checked each year; moons and seasons calculated) |
+| Workflows and site map | `studio/sandy-processes.js`, `studio/sandy-access.js`, `how-it-works.js`; mirrored on two Claude whiteboards |
 | Public intake | `worker/people.mjs`, `interest.js`, Turnstile and contact consent |
 | Validation | GitHub Actions, Node.js 22 syntax and unit tests, clean SQLite schema checks and SQLite-backed Worker integration tests |
 
@@ -157,9 +176,10 @@ Run the source checks with Node.js 22 and Python 3:
 
 ```sh
 python3 tests/schema-check.py
-node --test tests/*.test.mjs
-node --experimental-sqlite --test tests/*.integration.mjs
+node --test tests/*.test.mjs tests/*.integration.mjs
 ```
+
+As of 30 November all 182 tests pass. Pushes to `main` deploy through Cloudflare Workers Builds.
 
 The [24 November validation run](https://github.com/auraofintelligence/Sandy-Sports-Club/actions/runs/45385614820) for commit `e28a764` completed successfully. That is evidence of the configured automated checks, not a comprehensive security audit or proof of Cloudflare deployment success. Test definitions include meeting revisions, grant validation, stock movements, member isolation and internal help workflows. Wider cross-route and live authenticated acceptance coverage is still required.
 
