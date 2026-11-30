@@ -17,9 +17,12 @@
 !/access-schedule.js
 !/calendar-ui.js
 !/founder-link.js
-!/founder-sessions.js
+!/sessions-page.js
 !/session-builder.html
 !/session-builder.js
+!/session-volunteer.html
+!/member-sessions.js
+!/home-sessions.js
 !/island-dates.js
 !/member-calendar-tab.js
 !/member-notify.js
@@ -90,7 +93,7 @@
 !/picture.js
 !/picture.css
 !/verify-members.html
-!/founder-fundraising.html
+!/sessions.html
 !/verify-members.js
 !/committee-badges.js
 !/committee-requests.html
@@ -539,6 +542,10 @@ node_modules/
 .wrangler/
 .dev.vars*
 .env*
+!/assets/conditions/
+/assets/conditions/*
+!/assets/conditions/beach-conditions.webp
+!/assets/conditions/weather-states.webp
 !/assets/avatars/
 /assets/avatars/*
 !/assets/avatars/angler-01.webp

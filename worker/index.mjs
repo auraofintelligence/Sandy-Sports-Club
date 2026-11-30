@@ -34,6 +34,9 @@ import {sponsorsEndpoint} from './sponsors.mjs';
 import {publicPath,privateShell} from './public-assets.mjs';
 import {committeeStaffEndpoint,memberWorkEndpoint} from './staff.mjs';
 import {publicVenueEndpoint} from './venue.mjs';
+import {sessionsEndpoint,sessionsPublic} from './sessions.mjs';
+import {conditionsEndpoint} from './beach-conditions.mjs';
+import {dbFor} from './shared.mjs';
 
 const defaults={
  'Cache-Control':'no-store, private',
@@ -63,8 +66,8 @@ async function handle(req,env){
   }
   const asset=publicPath(path);
   if(!asset||!['GET','HEAD'].includes(req.method))throw new ApiError(404,'No public file exists at this address.','not_found');
-  // The founder fundraising page is a private planning page: only the signed-in Webmaster sees it.
-  if(['/founder-fundraising.html','/session-builder.html'].includes(asset)&&(await identityFor(req,env))?.role!=='webmaster')throw new ApiError(404,'No public file exists at this address.','not_found');
+    // The Session builder is Webmaster-only; the visitor Sessions page opens once the builder's switch (or SANDY_SESSIONS_PUBLIC) makes it public.
+  if((asset==='/session-builder.html'||(asset==='/sessions.html'&&!await sessionsPublic(env,dbFor(env))))&&(await identityFor(req,env))?.role!=='webmaster')throw new ApiError(404,'No public file exists at this address.','not_found');
   if(!env.ASSETS?.fetch)return new Response('Static assets not configured.',{status:503,headers:defaults});
   // html_handling is "none" so /page.html is served without a redirect; clean paths like /page
   // and / reach the Worker, which serves the matching .html file.
@@ -105,6 +108,8 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/store'||path.startsWith('/api/store/')||path.startsWith('/api/committee/store/'))return storeEndpoint(req,env,path,identity);
  if(path==='/api/requests'||path==='/api/committee/requests')return requestsEndpoint(req,env,path,identity);
  if(path==='/api/member/announcements'||path==='/api/committee/announcements')return announcementsEndpoint(req,env,path,identity);
+ if(path==='/api/conditions')return conditionsEndpoint(req,env);
+ if(path==='/api/sessions'||path==='/api/member/sessions'||path==='/api/committee/sessions')return sessionsEndpoint(req,env,path,identity);
  if(path==='/api/member/notifications')return notifyPrefsEndpoint(req,env,identity);
  if(path==='/api/member/film')return filmEndpoint(req,env,identity);
  if(path==='/api/member/meetings')return memberMeetingsEndpoint(req,env,identity);

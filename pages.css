@@ -321,3 +321,56 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .session-none[hidden]{display:none}.session-none{max-width:900px;background:#fff;border-radius:14px;padding:.9rem 1.1rem;margin:.6rem 0}
 .builder-ideas summary{cursor:pointer;font-size:1.1rem;padding:.4rem 0}
 .builder-ideas .page-section{padding-left:0;padding-right:0}
+.helper-head{margin:.6rem 0 .2rem;font-size:.95rem}
+.helper-list{margin:.2rem 0 .6rem;padding-left:1.1rem}.helper-list li{margin:.15rem 0}
+.offer-card{background:#fff;border-radius:14px;padding:.9rem 1.1rem;box-shadow:0 8px 24px #102d4010;margin:.6rem 0;max-width:900px}
+.offer-card h3{margin:0 0 .2rem}.offer-card p{margin:.3rem 0}
+.member-sessions{margin-bottom:1.6rem}
+.session-help{background:#fff;border:1px solid #c8dfd9;border-radius:14px;padding:.9rem 1.1rem;margin:.7rem 0}
+.session-help h3{margin:0 0 .2rem}.session-help label{display:block;margin:.4rem 0}
+.session-roles{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0;border:0;padding:0}
+.session-roles legend{font-weight:700;margin-bottom:.3rem}
+.session-role{display:inline-flex!important;align-items:center;gap:.35rem;background:#f3faf8;border:1px solid #c8dfd9;border-radius:999px;padding:.25rem .7rem;margin:0!important;font-size:.92rem}
+.session-hint{color:#5b6b78;font-size:.92rem}
+.session-offer{margin:.3rem 0}
+.link-button{background:none;border:0;color:#0d7a88;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.home-sessions .cal-list{max-width:900px}
+.link-row [hidden]{display:none}
+/* Sandy Sports Sessions: builder outlook, sprites (from the PLFC Clubhouse), volunteer page */
+.cond-art{display:inline-block;flex-shrink:0;width:52px;height:52px;background-repeat:no-repeat;vertical-align:middle}
+.weather-art{background-image:url('/assets/conditions/weather-states.webp');background-size:300% 200%}
+.ws-0{background-position:0 0}.ws-1{background-position:50% 0}.ws-2{background-position:100% 0}.ws-3{background-position:0 100%}.ws-4{background-position:50% 100%}.ws-5{background-position:100% 100%}
+.beach-art{background-image:url('/assets/conditions/beach-conditions.webp');background-size:200% 200%;width:34px;height:34px}
+.bc-0{background-position:0 0}.bc-1{background-position:100% 0}.bc-2{background-position:0 100%}.bc-3{background-position:100% 100%}
+.public-switch{max-width:900px;background:#fff;border-left:4px solid #0d7a88;border-radius:12px;padding:.7rem 1rem;margin-top:1rem}.public-switch p{margin:.2rem 0}
+.outlook-head{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;max-width:1200px}
+.outlook-head label{display:flex;flex-direction:column;font-weight:700;font-size:.9rem;gap:.25rem}.outlook-head select{font:inherit;padding:.45rem .6rem;border-radius:10px;border:1px solid #c8dfd9}
+.outlook-days{display:grid;gap:.9rem;max-width:1200px;margin-top:1rem}
+.outlook-day{background:#fff;border-radius:16px;padding:.8rem 1rem;box-shadow:0 8px 24px #102d4010}
+.outlook-day header{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}.outlook-day h3{margin:0;font-size:1.1rem;min-width:6.5rem}
+.sun-chip,.moon-chip{display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;color:#33505e}.moon{width:20px;height:20px}
+.tide-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.4rem 0}
+.tide-chip{font-size:.8rem;border-radius:999px;padding:.15rem .55rem;background:#eef4f2;border:1px solid #c8dfd9}.tide-chip.high{background:#e3f3f4;border-color:#9ccfd2}
+.shift-rows{display:grid;gap:.35rem}
+.shift-row{display:grid;grid-template-columns:5.5rem 52px minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.35rem .5rem;border-radius:12px;background:#f7faf9}
+.shift-row.posted{background:#e6f5ef;outline:1px solid #9fd3bd}.shift-name{font-size:.95rem}
+.shift-wx{font-size:.92rem;line-height:1.35}.shift-wx small,.shift-free small{color:#5b6b78}.shift-free{display:flex;flex-direction:column;font-size:.9rem}
+.posted-chip{font-size:.8rem;font-weight:800;color:#0b6b4f;white-space:nowrap}
+@media(max-width:760px){.shift-row{grid-template-columns:4.6rem 44px minmax(0,1fr);}.shift-row .cond-art{width:44px;height:44px}.shift-free,.shift-row>button,.posted-chip{grid-column:1/-1}}
+.preset-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0 .2rem}.preset{display:inline-flex;align-items:center;gap:.15rem}
+.shift-ticks{display:flex;flex-wrap:wrap;gap:.5rem;border:0;padding:0;margin:0}.shift-ticks legend{font-weight:700;font-size:.9rem;margin-bottom:.25rem}
+.shift-ticks label{flex-direction:row!important;align-items:center;gap:.35rem!important;background:#f3faf8;border:1px solid #c8dfd9;border-radius:999px;padding:.3rem .7rem;font-weight:600!important}
+.posted-card{background:#fff;border-radius:16px;padding:.9rem 1.1rem;box-shadow:0 8px 24px #102d4010;margin:.7rem 0;max-width:1000px}
+.posted-card h3{margin:0}.who-split{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.6rem 0}.who-split h4{margin:0 0 .2rem}.who-split p{margin:.2rem 0}
+@media(max-width:640px){.who-split{grid-template-columns:1fr}}
+.posted-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.social-posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem;margin-top:.6rem}
+.social-post{display:flex;flex-direction:column;gap:.3rem}.social-post textarea{font:inherit;font-size:.88rem;padding:.5rem;border:1px solid #c8dfd9;border-radius:10px;resize:vertical}
+.vol-note{max-width:900px;background:#fff7e6;border-left:4px solid #f2b33d;border-radius:10px;padding:.6rem .9rem}
+.free-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.5rem;max-width:1200px}
+.free-day{display:flex;align-items:center;gap:.35rem;background:#fff;border-radius:12px;padding:.45rem .6rem;flex-wrap:wrap}.free-day strong{min-width:6.2rem;font-size:.92rem}
+.free-day.weekend{outline:2px solid #f2d79a}
+.free-chip{font:inherit;font-size:.82rem;border:1px solid #c8dfd9;background:#f3faf8;border-radius:999px;padding:.25rem .6rem;cursor:pointer}
+.free-chip.on{background:#0d7a88;color:#fff;border-color:#0d7a88}
+.builder-page .page-section,.vol-page .page-section{padding-top:2.2rem;padding-bottom:2.2rem}
+.builder-page [hidden],.vol-page [hidden],.founder-page [hidden]{display:none!important}

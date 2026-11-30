@@ -1,73 +1,155 @@
-// Session builder (Webmaster only): post a Sandy Sports Session, call one off, and see who's free to help.
-// Sessions are club announcements titled "Sandy Sports Session…", shown on the public calendar and the Sessions page.
+// Session builder (Webmaster): conditions and who's free for the next 7 days, presets, posting by shift,
+// players vs volunteers on each session, change or call off (people affected are told), ready-to-paste posts,
+// volunteers' offers, and the switch that makes the visitor Sessions page public.
 (()=>{
 const $=id=>document.getElementById(id);
-const PREFIX='Sandy Sports Session';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const brisbaneToday=()=>new Date(Date.now()+36e6).toISOString().slice(0,10);
+const today=()=>new Date(Date.now()+36e6).toISOString().slice(0,10);
+const dayLabel=(d,long)=>new Date(d+'T00:00:00Z').toLocaleDateString('en-AU',{weekday:long?'long':'short',day:'numeric',month:long?'long':'short',timeZone:'UTC'});
+const clock=iso=>iso?new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Brisbane',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(iso)).replace(' ',''):'';
 const api=async(path,body)=>{
  const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'That didn’t work ('+r.status+').');return d;
 };
-const isSession=e=>String(e.title||'').startsWith(PREFIX);
-const day=iso=>{const d=new Date(iso+'T00:00:00');return {dow:d.toLocaleDateString('en-AU',{weekday:'short'}).toUpperCase(),n:d.getDate(),mon:d.toLocaleDateString('en-AU',{month:'short'}).toUpperCase(),long:d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}};
-const card=(e,extra='')=>{const d=day(e.date||e.eventDate);
- return '<article class="cal-event"><div class="cal-date" aria-hidden="true"><span>'+d.dow+'</span><strong>'+d.n+'</strong><span>'+d.mon+'</span></div><div class="cal-body"><h4>'+esc(e.title)+'</h4>'+
-  '<p class="cal-when">'+esc([d.long,e.time||e.eventTime,e.location].filter(Boolean).join(' · '))+'</p>'+(e.summary||e.body?'<p class="cal-sum">'+esc(e.summary||e.body)+'</p>':'')+
-  '<p class="cal-tags"><span class="cal-tag cal-public">Open to everyone</span></p>'+extra+'</div></article>'};
+const say=t=>{$('session-msg').textContent=t};
+let data=null,outlook=null,offerInUse='';
 
-// ---------- Planner (Webmaster / member-records committee) ----------
-let mine=[];
-async function loadMine(){
- const {announcements=[]}=await api('/api/committee/announcements');const today=brisbaneToday();
- mine=announcements.filter(a=>a.title.startsWith(PREFIX)&&a.eventDate&&a.eventDate>=today).sort((a,b)=>a.eventDate.localeCompare(b.eventDate));
+// ---------- Sprites and small visuals (from the PLFC Clubhouse fishing board, tweaked for the beach) ----------
+const weatherCell=code=>!Number.isFinite(code)?2:code>=95?4:code>=51?3:code>=3?2:code>=1?1:0;
+const weatherArt=code=>'<span class="cond-art weather-art ws-'+weatherCell(code)+'" aria-hidden="true"></span>';
+const beachArt=n=>'<span class="cond-art beach-art bc-'+n+'" aria-hidden="true"></span>';
+const compass=d=>Number.isFinite(d)?['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8]:'';
+const weatherLabel=c=>!Number.isFinite(c)?'':c===0?'Clear':c<3?'Sun and cloud':c<45?'Cloudy':c<50?'Fog':c<70?'Rain':c<80?'Wintry':c<95?'Showers':'Storms';
+// Moon phase from the mean synodic month (good enough for planning a sunset session).
+function moon(date){const days=(Date.parse(date+'T12:00:00+10:00')-Date.UTC(2000,0,6,18,14))/864e5,age=((days%29.530588)+29.530588)%29.530588,angle=age/29.530588*360;
+ const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];return {angle,name:names[Math.floor((angle+22.5)/45)%8]}}
+function moonSvg(angle){const a=((angle%360)+360)%360,c=Math.cos(a*Math.PI/180),s=a<180?1:0,back=a<180?(c>=0?0:1):(c>=0?1:0);
+ return '<svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#2c7070"/><path d="M50 3 A47 47 0 0 '+s+' 50 97 A'+Math.max(.01,Math.abs(c)*47)+' 47 0 0 '+back+' 50 3Z" fill="#f1dc9c"/></svg>'}
+
+// ---------- Outlook: conditions per shift, tides, sun, moon, who's free, what's posted ----------
+function renderOutlook(){
+ const box=$('outlook-days');
+ if(!outlook||!data){return}
+ const shifts=Object.values(data.shifts);
+ box.innerHTML=outlook.days.map(d=>{const m=moon(d.date),posted=data.sessions.filter(s=>s.date===d.date),free=data.free[d.date]||{};
+  const tides=d.tides.map(t=>'<span class="tide-chip '+t.type+'">'+(t.type==='high'?'High':'Low')+' '+esc(clock(t.time))+' · '+t.height.toFixed(1)+'m</span>').join('');
+  return '<article class="outlook-day"><header><h3>'+esc(dayLabel(d.date))+'</h3><span class="sun-chip">'+beachArt(0)+'↑'+esc(clock(d.sunrise))+' ↓'+esc(clock(d.sunset))+'</span><span class="moon-chip" title="'+esc(m.name)+'">'+moonSvg(m.angle)+esc(m.name)+'</span></header>'+
+   '<div class="tide-row">'+beachArt(2)+(tides||'<span class="planner-meta">No tide reference</span>')+'</div>'+
+   '<div class="shift-rows">'+shifts.map(s=>{const c=d.shifts[s.key],on=posted.find(p=>p.shift===s.key),who=free[s.key]||[];
+    return '<div class="shift-row'+(on?' posted':'')+'"><strong class="shift-name">'+esc(s.label)+'</strong>'+
+     (c?weatherArt(c.code)+'<span class="shift-wx"><b>'+Math.round(c.temp)+'°</b> '+esc(weatherLabel(c.code))+'<br><small>Wind '+Math.round(c.wind)+' km/h '+compass(c.dir)+', gusts '+Math.round(c.gust)+' · Rain '+Math.round(c.rain)+'%'+(c.uv!==null?' · UV '+Math.round(c.uv):'')+(c.wave!==null?' · Waves '+c.wave.toFixed(1)+'m':'')+'</small></span>':'<span class="shift-wx planner-meta">No forecast</span>')+
+     '<span class="shift-free">'+(who.length?'<b>'+who.length+' free</b><small>'+esc(who.join(', '))+'</small>':'<small>Nobody free yet</small>')+'</span>'+
+     (on?'<span class="posted-chip">Posted · '+esc(on.location)+'</span>':'<button type="button" class="button small outline" data-plan="'+d.date+'|'+s.key+'">Post this</button>')+'</div>'}).join('')+'</div></article>'}).join('');
+ $('outlook-notes').innerHTML=(outlook.notes||[]).map(n=>'<p>'+esc(n)+'</p>').join('')+'<p><a href="'+esc(outlook.warningsUrl)+'" target="_blank" rel="noopener">BOM warnings</a> · <a href="'+esc(outlook.radarUrl)+'" target="_blank" rel="noopener">Rain radar</a> · Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), <a href="https://www.msq.qld.gov.au/tides/open-data" target="_blank" rel="noopener">Maritime Safety Queensland</a> (CC BY 4.0).</p>';
+}
+async function loadOutlook(){
+ try{outlook=await api('/api/conditions?place='+encodeURIComponent($('outlook-place').value));renderOutlook()}
+ catch(e){$('outlook-days').innerHTML='<p class="planner-meta">The forecast didn’t load: '+esc(e.message)+'</p>'}
+}
+$('outlook-place').addEventListener('change',loadOutlook);
+$('outlook-days').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-plan]');if(!b)return;const [date,shift]=b.dataset.plan.split('|'),f=$('session-form').elements;
+ f.eventDate.value=date;for(const x of f.shift)x.checked=x.value===shift;say('Ready to post a '+data.shifts[shift].label.toLowerCase()+' session for '+dayLabel(date)+'. Pick the beach and hit Post.');
+ $('session-planner').scrollIntoView({behavior:'smooth'});
+});
+
+// ---------- Public switch ----------
+function renderSwitch(){
+ const on=data.public;
+ $('public-switch').innerHTML='<p><strong>Public Sessions page:</strong> '+(on?'on. Anyone can open it.':'off. Only you can open it. The home page still shows posted sessions.')+'</p>'+
+  (data.publicLocked?'<p class="planner-meta">Switched on in Cloudflare settings, so it can’t be turned off here.</p>':'<button type="button" class="button small '+(on?'outline':'coral')+'" data-public="'+(!on)+'">'+(on?'Make it private again':'Make it public')+'</button>');
+}
+$('public-switch').addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-public]');if(!b)return;
+ if(b.dataset.public==='true'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure? Anyone will be able to see it';return}
+ b.disabled=true;try{const r=await api('/api/committee/sessions',{action:'public',on:b.dataset.public==='true'});data.public=r.public;renderSwitch()}catch(e){b.disabled=false;b.textContent=e.message}
+});
+
+// ---------- Presets ----------
+function renderPresets(){
+ $('presets').innerHTML=data.presets.length?'<span class="planner-meta">Presets:</span> '+data.presets.map(p=>'<span class="preset"><button type="button" class="button small outline" data-preset="'+esc(p.id)+'">'+esc(p.label)+'</button><button type="button" class="link-button" data-unpreset="'+esc(p.id)+'" aria-label="Remove '+esc(p.label)+'">×</button></span>').join(''):'<span class="planner-meta">Save the setups you use most as presets, then it’s one tap and Post.</span>';
+}
+$('presets').addEventListener('click',async ev=>{
+ const use=ev.target.closest('[data-preset]'),del=ev.target.closest('[data-unpreset]');
+ if(use){const p=data.presets.find(x=>x.id===use.dataset.preset),f=$('session-form').elements;
+  if(!f.eventDate.value||f.eventDate.value<today())f.eventDate.value=today();
+  for(const x of f.shift)x.checked=x.value===p.shift;setBeach(p.location);f.eventTime.value=p.time;if(p.body)f.body.value=p.body;say(p.label+' loaded. Check the date, then Post.')}
+ if(del){if(!del.dataset.sure){del.dataset.sure='1';del.textContent='Remove?';return}await api('/api/committee/sessions',{action:'unpreset',presetId:del.dataset.unpreset});await load()}
+});
+$('save-preset').addEventListener('click',async()=>{
+ const f=$('session-form').elements,shift=[...f.shift].find(x=>x.checked)?.value||'afternoon',where=place();
+ const label=(where.split(' ')[0]+' · '+data.shifts[shift].label);
+ try{await api('/api/committee/sessions',{action:'preset',label,shift,time:f.eventTime.value,location:where,body:f.body.value});say('Saved "'+label+'" as a preset.');await load()}catch(e){say(e.message)}
+});
+
+// ---------- Post ----------
+const form=$('session-form');
+function setBeach(name){const f=form.elements,known=[...f.beach.options].some(o=>o.value===name);f.beach.value=known?name:'Other';f.otherPlace.hidden=known;f.otherPlace.value=known?'':name}
+const place=()=>form.elements.beach.value==='Other'?form.elements.otherPlace.value.trim():form.elements.beach.value;
+form.elements.eventDate.value=today();form.elements.eventDate.min=today();
+form.elements.beach.addEventListener('change',()=>setBeach(form.elements.beach.value==='Other'?'':form.elements.beach.value));
+form.addEventListener('submit',async ev=>{
+ ev.preventDefault();const f=form.elements,btn=form.querySelector('button[type=submit]'),shifts=[...f.shift].filter(x=>x.checked).map(x=>x.value);
+ if(!shifts.length){say('Tick at least one shift.');return}
+ btn.disabled=true;say('Posting…');
+ try{
+  const r=await api('/api/committee/sessions',{action:'post',date:f.eventDate.value,shifts,time:shifts.length===1?f.eventTime.value.trim():'',location:place(),name:f.extra.value.trim(),body:f.body.value.trim(),offerId:offerInUse});
+  offerInUse='';f.extra.value='';say('Posted. It’s on the home page and the calendar'+(r.reach?', and '+r.reach+' members got a heads-up':'')+'. Copy a post for socials below.');await load();
+ }catch(e){say(e.message)}finally{btn.disabled=false}
+});
+
+// ---------- Posted sessions: players, volunteers, change, call off, social posts ----------
+function postsFor(s){
+ const when=dayLabel(s.date,true)+', '+s.time,what=s.summary||'Two courts, balls and music. Free to play, beginners welcome.';
+ const name=s.name?s.name+' · ':'';
+ return [['Facebook',name+'Sandy Sports Session at '+s.location+'\n'+when+'\n\n'+what+'\n\nFree, all welcome. Look for the stall and the courts. Keen to help instead? Volunteers sign up at sandysportsclub.com'],
+  ['Instagram','🏐 '+name+s.shiftLabel+' session · '+s.location+'\n📅 '+when+'\n\n'+what+'\n\nFree to play. Beginners welcome. Bring a mate.\n#Straddie #Minjerribah #BeachVolleyball #SandySports'],
+  ['Noticeboard','SANDY SPORTS SESSION\n'+when.toUpperCase()+' · '+s.location.toUpperCase()+'\n'+what+'\nFree. Everyone welcome. sandysportsclub.com']];
+}
+function renderMine(){
  const box=$('session-mine');
- box.innerHTML=mine.length?'<h3>Posted sessions</h3>'+mine.map(a=>{const c=a.counts||{going:0,maybe:0};
-  return card(a,'<p class="planner-meta">'+(a.rsvp?c.going+' coming · '+c.maybe+' maybe':'No RSVPs')+(a.reach?' · '+a.reach+' members told':'')+'</p><p><button type="button" class="button small outline" data-calloff="'+esc(a.id)+'">Call it off</button></p>')}).join('')
-  :'<p class="planner-meta">No sessions posted yet. When the conditions look good, post one above.</p>';
+ if(!data.sessions.length){box.innerHTML='<p class="planner-meta">Nothing posted. When the conditions look good, post one above.</p>';return}
+ box.innerHTML=data.sessions.map(s=>'<article class="posted-card" data-id="'+esc(s.id)+'"><header><h3>'+esc(dayLabel(s.date)+' · '+s.shiftLabel+(s.name?': '+s.name:''))+'</h3><p class="cal-when">'+esc(s.time+' · '+s.location)+'</p></header>'+
+  '<div class="who-split"><div><h4>Coming to play</h4><p><b>'+s.players.going+'</b> coming · '+s.players.maybe+' maybe'+(s.players.kids?' · '+s.players.kids+' kids':'')+'</p><p class="planner-meta">Members reply in My Clubhouse. Anyone can just turn up.</p></div>'+
+  '<div><h4>Volunteers helping</h4>'+(s.helpers.length?'<ul class="helper-list">'+s.helpers.map(h=>'<li><strong>'+esc(h.name)+'</strong> · '+esc(h.roles.join(', '))+(h.note?' · <em>'+esc(h.note)+'</em>':'')+'</li>').join('')+'</ul>':'<p class="planner-meta">No volunteers yet.</p>')+'</div></div>'+
+  '<p class="posted-actions"><button type="button" class="button small outline" data-change>Change it</button> <button type="button" class="button small outline" data-calloff>Call it off</button> <button type="button" class="button small outline" data-posts>Posts for socials</button></p>'+
+  '<form class="change-form planner-form" hidden><label>Date<input type="date" name="date" value="'+esc(s.date)+'" min="'+today()+'"></label><label>Shift<select name="shift">'+Object.values(data.shifts).map(x=>'<option value="'+x.key+'"'+(x.key===s.shift?' selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></label>'+
+  '<label>Time<input name="time" maxlength="40" value="'+esc(s.time)+'"></label><label>Where<input name="location" maxlength="140" value="'+esc(s.location)+'"></label>'+
+  '<p class="planner-wide"><button type="submit" class="button small coral">Save and tell people</button> <span class="planner-meta">Players who said they’re coming and the volunteers get a “Change” email.</span></p></form>'+
+  '<div class="social-posts" hidden>'+postsFor(s).map(([k,t])=>'<div class="social-post"><strong>'+k+'</strong><textarea rows="5" readonly>'+esc(t)+'</textarea><button type="button" class="button small outline" data-copy>Copy</button></div>').join('')+'</div></article>').join('');
 }
-function planner(){
- const form=$('session-form'),msg=$('session-msg');
- form.elements.eventDate.value=brisbaneToday();form.elements.eventDate.min=brisbaneToday();
- const beach=form.elements.beach,other=form.elements.otherPlace;
- beach.addEventListener('change',()=>{other.hidden=beach.value!=='Other';other.required=!other.hidden});
- form.addEventListener('submit',async ev=>{
-  ev.preventDefault();const f=form.elements,btn=form.querySelector('button[type=submit]');btn.disabled=true;msg.textContent='Posting…';
-  const extra=f.extra.value.trim(),place=f.beach.value==='Other'?f.otherPlace.value.trim():f.beach.value;
-  try{
-   await api('/api/committee/announcements',{action:'create',title:PREFIX+(extra?': '+extra:''),body:f.body.value.trim(),eventDate:f.eventDate.value,eventTime:f.eventTime.value.trim(),location:place,
-    audience:'all',publicCalendar:true,rsvp:f.rsvp.checked});
-   msg.textContent='Posted. It’s on the Sessions page and the club calendar, and members who want updates get a heads-up.';
-   f.extra.value='';await loadMine();
-  }catch(e){msg.textContent=e.message}finally{btn.disabled=false}
- });
- $('session-mine').addEventListener('click',async ev=>{
-  const b=ev.target.closest('[data-calloff]');if(!b)return;
-  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure? Call it off';return}
-  b.disabled=true;
-  try{const r=await api('/api/committee/announcements',{action:'archive',id:b.dataset.calloff});msg.textContent='Called off.'+(r.told?' '+r.told+' people who said they were coming have been told.':'');await loadMine()}
-  catch(e){msg.textContent=e.message;b.disabled=false}
- });
- return loadMine();
-}
+$('session-mine').addEventListener('click',async ev=>{
+ const card=ev.target.closest('.posted-card');if(!card)return;const id=card.dataset.id;
+ if(ev.target.closest('[data-change]'))card.querySelector('.change-form').hidden^=1;
+ if(ev.target.closest('[data-posts]'))card.querySelector('.social-posts').hidden^=1;
+ const copy=ev.target.closest('[data-copy]');if(copy){const t=copy.previousElementSibling;t.select();try{await navigator.clipboard.writeText(t.value);copy.textContent='Copied'}catch{document.execCommand('copy');copy.textContent='Copied'}}
+ const off=ev.target.closest('[data-calloff]');
+ if(off){if(!off.dataset.sure){off.dataset.sure='1';off.textContent='Sure? Call it off';return}
+  off.disabled=true;try{const r=await api('/api/committee/sessions',{action:'calloff',id});say('Called off.'+(r.told?' '+r.told+(r.told===1?' person has':' people have')+' been told.':''));await load()}catch(e){say(e.message);off.disabled=false}}
+});
+$('session-mine').addEventListener('submit',async ev=>{
+ const f=ev.target.closest('.change-form');if(!f)return;ev.preventDefault();const id=f.closest('.posted-card').dataset.id;
+ try{const r=await api('/api/committee/sessions',{action:'change',id,date:f.elements.date.value,shift:f.elements.shift.value,time:f.elements.time.value,location:f.elements.location.value});
+  say('Changed.'+(r.told?' '+r.told+(r.told===1?' person has':' people have')+' been told.':''));await load()}catch(e){say(e.message)}
+});
 
-// ---------- Volunteer availability from member profiles ----------
-const SLOTS=[['Weekend morning','Weekend mornings'],['Weekend afternoon','Weekend arvos'],['Weekday morning','Weekday mornings'],['Weekday afternoon','Weekday arvos'],['Weekday evening','Weekday evenings'],['School holidays','School holidays'],['Occasional events','Now and then, for events']];
-async function availability(){
- const {members=[]}=await api('/api/committee/member-profiles');
- const helpers=members.filter(m=>m.profile&&(m.profile.helping||[]).length);
- const name=m=>m.preferredName||m.name||m.username;
- const box=$('avail-live');
- const cards=SLOTS.map(([v,label])=>{const who=helpers.filter(m=>(m.profile.availability||[]).includes(v));
-  const help=[...new Set(who.flatMap(m=>m.profile.helping))];
-  return '<article class="avail-slot"><div><h3>'+label+'</h3><span>'+(who.length?esc(who.map(name).join(', ')):'Nobody yet')+'</span></div><p class="avail-count"><strong>'+who.length+'</strong> free</p>'+(help.length?'<p class="avail-help">'+esc(help.join(', '))+'</p>':'')+'</article>'}).join('');
- const unsure=helpers.filter(m=>!(m.profile.availability||[]).length);
- box.innerHTML='<p class="avail-head"><strong>From member profiles</strong><span class="planner-meta">'+helpers.length+' member'+(helpers.length===1?'':'s')+' keen to help'+(unsure.length?' · '+unsure.length+' haven’t said when':'')+'</span></p><div class="avail-board">'+cards+'</div>';
- 
+// ---------- Offers from volunteers ----------
+function renderOffers(){
+ $('session-offers').innerHTML=data.offers.length?data.offers.map(o=>'<article class="offer-card"><h3>'+esc(o.name)+'</h3><p class="cal-when">'+esc([dayLabel(o.date),data.shifts[o.shift]?.label,o.time,o.location].filter(Boolean).join(' · '))+'</p>'+
+  (o.roles.length?'<p>Could do: '+esc(o.roles.join(', '))+'</p>':'')+(o.note?'<p><em>'+esc(o.note)+'</em></p>':'')+
+  '<p><button type="button" class="button small coral" data-use-offer="'+esc(o.id)+'">Use this</button> <button type="button" class="button small outline" data-decline-offer="'+esc(o.id)+'">Not this time</button></p></article>').join('')
+  :'<p class="planner-meta">No offers yet. Volunteers can offer to run a session from the Volunteer page.</p>';
 }
+$('session-offers').addEventListener('click',async ev=>{
+ const use=ev.target.closest('[data-use-offer]'),no=ev.target.closest('[data-decline-offer]');
+ if(use){const o=data.offers.find(x=>x.id===use.dataset.useOffer),f=form.elements;f.eventDate.value=o.date;for(const x of f.shift)x.checked=x.value===o.shift;f.eventTime.value=o.time;setBeach(o.location);
+  offerInUse=o.id;say('Using '+o.name+'’s offer. Check the details, then Post.');$('session-planner').scrollIntoView({behavior:'smooth'})}
+ if(no){no.disabled=true;try{await api('/api/committee/sessions',{action:'decline',offerId:no.dataset.declineOffer});await load()}catch(e){say(e.message);no.disabled=false}}
+});
 
-(async()=>{
- try{await Promise.all([planner(),availability()])}
- catch(e){const m=$('session-msg');if(m)m.textContent=e.message}
-})();
+async function load(){
+ try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook()}
+ catch(e){say(e.message)}
+}
+load().then(loadOutlook);
 })();

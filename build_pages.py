@@ -26,6 +26,8 @@ def cards(items,columns=''):
 def section(kicker,title,body,extra='',tone=''):
     return f'<section class="page-section {tone}"><p class="eyebrow">{kicker}</p><h2>{title}</h2><p class="lead">{body}</p>{extra}</section>'
 
+HOME_SESSIONS='''<section class="page-section home-sessions" id="sessions"><p class="eyebrow">POP-UP SESSIONS</p><h2>Sandy Sports Sessions</h2><p class="lead">Morning, midday and afternoon pop-ups when the weather, tides and sand line up. Free to play, balls supplied, beginners welcome.</p><div id="home-sessions" class="cal-list"><p class="session-none">Pop-up sessions will be shown here.</p></div><div class="link-row"><a class="button outline" id="home-sessions-more" href="/sessions.html" hidden>All about the sessions</a><a class="button outline" href="/calendar.html">What’s on</a><a class="button outline" href="/session-volunteer.html">Volunteer</a></div></section>'''
+
 def put(slug,title,description,content,script=''):
     js=f'<script src="/{script}" defer></script>' if script else ''
     pages[slug]=f'''<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102d40"><meta name="description" content="{escape(description,quote=True)}"><title>{title} | Sandy Sports Club proposal</title><link rel="icon" href="/favicon.png" type="image/png"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/pages.css"><script src="/site.js" defer></script>{js}</head><body><div data-site-header></div><main id="main">{content}</main><div data-site-footer></div></body></html>'''
@@ -77,6 +79,7 @@ def sport_info(title,slug):
 
 put('index.html','One island, many arenas','An ambitious mixed sand sports and cultural club proposal across Dunwich (Goompi), Amity Point (Pulan) and Point Lookout (Mulumba).',
     hero('MINJERRIBAH · NORTH STRADBROKE ISLAND','One island.<br>Three towns.<br>World-class possibilities.','A proposed network of adaptable sand sport facilities, clubhouses and cultural spaces. Mixed beach volleyball leads, with flag football, cricket, rugby and more sharing the surface. Island clubs keep their identities and gain another arena.','hero-home.webp')+
+    HOME_SESSIONS+
     section('THE CLUB WE COULD BUILD','A sporting island with room to grow','Think local weekly play, major invitationals, youth pathways, mixed leagues and international cultural exchange. Imagine a connected Dunwich (Goompi), Amity Point (Pulan) and Point Lookout (Mulumba) programme, with facilities chosen for fit and resilience.',cards([
       ('THE ANCHOR','Mixed beach volleyball','Social, club and high-performance pathways with flexible doubles and mixed formats.','hero-sports.webp','/sport-mixed-beach-volleyball.html'),
       ('A BIG OPPORTUNITY','Flag football','A non-contact sport with significant US and Australian development behind it, and a Brisbane 2032 ambition.','flag-football-concept.webp','/flag-football.html'),
