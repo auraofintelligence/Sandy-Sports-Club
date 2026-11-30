@@ -296,3 +296,15 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .founder-post{position:relative}
 .founder-post-head{padding-right:4.8rem}
 .founder-post-head .founder-example{position:absolute;top:.85rem;right:.85rem;margin:0}
+
+.avail-head{display:flex;align-items:center;gap:.3rem;margin:1rem 0 .5rem}
+.avail-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;max-width:1200px}
+.avail-slot{background:#fff;border-radius:14px;padding:.85rem 1rem;box-shadow:0 8px 24px #102d4010;display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;align-items:start}
+.avail-slot h3{margin:0;font-size:1.05rem}.avail-slot span{font-size:.85rem;color:#5b6b78}
+.avail-count{margin:0;text-align:right;color:#0d7a88}.avail-count strong{display:block;font-size:1.6rem;line-height:1}
+.avail-help{grid-column:1/-1;margin:.3rem 0 0;font-size:.92rem;line-height:1.45}
+.avail-ask{max-width:1200px;margin-top:1.2rem;background:#f3faf8;border:1px solid #c8dfd9;border-radius:16px;padding:1rem 1.2rem}
+.avail-ask h3{margin:0 0 .3rem}.avail-ask p{margin:.3rem 0}
+.avail-ticks{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;padding:0;margin:.5rem 0}
+.avail-ticks li{background:#fff;border:1px solid #c8dfd9;border-radius:999px;padding:.25rem .7rem;font-size:.9rem}
+.avail-ticks li::before{content:"☐ ";color:#0d7a88}
