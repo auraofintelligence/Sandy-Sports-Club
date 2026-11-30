@@ -14,6 +14,10 @@ test('a month with no club events still has holidays, moons and seasons to plan 
  assert.ok(dec.some(x=>x.date==='2026-12-12'&&x.kind==='school'&&x.where==='qld'));
  assert.ok(!dec.some(x=>x.date==='2026-12-17'&&x.kind==='school'&&x.where==='nsw'));
  assert.ok(dec.some(x=>x.date==='2026-12-18'&&x.kind==='school'&&x.where==='nsw'));
+ // NSW kids finish Thu 2 April 2026 and go back Wed 22 April, so the whole stretch is off.
+ assert.ok(islandDates('2026-04-03','2026-04-03').some(x=>x.kind==='school'&&x.where==='nsw'));
+ assert.ok(islandDates('2026-04-21','2026-04-21').some(x=>x.kind==='school'&&x.where==='nsw'));
+ assert.ok(!islandDates('2026-04-22','2026-04-22').some(x=>x.kind==='school'&&x.where==='nsw'));
  const aug=islandDates('2026-08-01','2026-08-31');
  assert.ok(aug.some(x=>x.date==='2026-08-10'&&x.where==='local'),'Redlands Coast show holiday');
  const oct=islandDates('2026-10-01','2026-10-31');

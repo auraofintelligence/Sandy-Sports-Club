@@ -11,14 +11,17 @@ export const SOURCES=[
  ['NSW public holidays','https://www.nsw.gov.au/living-in-nsw/public-holidays']
 ];
 
-// School holidays, first and last day.
+// School holidays as the days kids are off: from the day after the last day of term to the day
+// before the first day of the next, weekends and student-free (development) days included.
+// QLD lists its holidays this way already. NSW lists weekdays only, so these are worked out
+// from the NSW term dates (Eastern division).
 const QLD_SCHOOL=[
  ['2025-12-13','2026-01-26'],['2026-04-03','2026-04-19'],['2026-06-27','2026-07-12'],['2026-09-19','2026-10-05'],['2026-12-12','2027-01-26'],
  ['2027-03-26','2027-04-11'],['2027-06-26','2027-07-11'],['2027-09-18','2027-10-04'],['2027-12-11','2028-01-23']
 ];
 const NSW_SCHOOL=[
- ['2025-12-22','2026-01-26'],['2026-04-07','2026-04-17'],['2026-07-06','2026-07-17'],['2026-09-28','2026-10-09'],['2026-12-18','2027-01-27'],
- ['2027-04-12','2027-04-23'],['2027-07-05','2027-07-16'],['2027-09-27','2027-10-08'],['2027-12-21','2028-01-28']
+ ['2025-12-20','2026-02-01'],['2026-04-03','2026-04-21'],['2026-07-04','2026-07-20'],['2026-09-26','2026-10-12'],['2026-12-18','2027-02-02'],
+ ['2027-04-10','2027-04-28'],['2027-07-03','2027-07-19'],['2027-09-25','2027-10-10'],['2027-12-18','2028-01-28']
 ];
 // The last date each list covers, so the calendar can say when it runs out.
 export const SCHOOL_KNOWN_TO='2028-01-23';
@@ -107,7 +110,7 @@ export function islandDates(from,to){
  const out=[];
  for(const [list,where] of [[QLD_SCHOOL,'qld'],[NSW_SCHOOL,'nsw']])for(const [a,b] of list){
   if(b<from||a>to)continue;
-  for(let d=a<from?from:a;d<=b&&d<=to;d=add(d,1))out.push({date:d,kind:'school',where,title:where.toUpperCase()+' school holidays',start:a,end:b,detail:where.toUpperCase()+' state school holidays, '+a+' to '+b});
+  for(let d=a<from?from:a;d<=b&&d<=to;d=add(d,1))out.push({date:d,kind:'school',where,title:where.toUpperCase()+' school holidays',start:a,end:b,detail:where.toUpperCase()+' state school kids are off from '+a+' to '+b});
  }
  for(const [d,t,w] of PUBLIC)if(d>=from&&d<=to)out.push({date:d,kind:'holiday',where:w,title:t,detail:'Public holiday: '+WHERE[w]});
  out.push(...moons(from,to),...seasons(from,to),...clocks(from,to));
