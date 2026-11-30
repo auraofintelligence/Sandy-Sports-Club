@@ -545,6 +545,7 @@ export const PUBLIC_FILES=Object.freeze([
  "robots.txt",
  "session-builder.html",
  "session-builder.js",
+ "outreach-builder.js",
  "site.js",
  "sitemap.xml",
  "social-planner.html",
