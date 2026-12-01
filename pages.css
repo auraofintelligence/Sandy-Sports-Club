@@ -419,3 +419,10 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .site-360-tag{margin:1rem 0 .4rem}
 .site-360-tag a{display:inline-flex;align-items:center;gap:.55rem;padding:.5rem .95rem;border-radius:999px;background:#102d40;color:#fff;font-weight:800;text-decoration:none}
 .site-360-tag a:hover{background:#0d7a88}.site-360-tag span{background:#f2b33d;color:#102d40;border-radius:999px;padding:.05rem .45rem;font-size:.8rem}
+.reason-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.9rem;max-width:1200px}
+.reason{background:#fff;border-radius:18px;padding:1.1rem 1.2rem;border-top:4px solid #0d7a88;box-shadow:0 8px 24px #102d400d}
+.reason h3{margin:.35rem 0 .4rem;font-size:1.15rem}.reason p{margin:0;line-height:1.55}
+.why-beach-close{max-width:900px;margin-top:1.2rem;font-weight:700;font-size:1.05rem}
+.reason-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.reason-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.reason-grid{grid-template-columns:1fr}}
+.reason .tag{font-size:.72rem;letter-spacing:.09em;font-weight:800;color:#c2410c}
