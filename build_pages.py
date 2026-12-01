@@ -36,7 +36,7 @@ def put(slug,title,description,content,script=''):
 
 
 from sport_rules import SPORT_RULES, EQUIP_ALT, TBC, JUNIOR
-SURVEY_SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement','Your sport on sand']
+SURVEY_SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement']
 def survey_card(title_for):
     return cards([('SPORTS SURVEY','Sports interest survey',f'Tell the organisers which sports you want first{title_for}, and whether you want casual play, regular training or regional competition. No names or emails.','','/sports.html#survey')])
 def survey_form():

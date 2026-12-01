@@ -23,7 +23,6 @@ async function send(){
  const list=choices();
  const other=(new FormData(form).get('otherSports')||'').trim();
  if(!list.length&&!other){status.textContent='Choose what you want for at least one sport, or tell us another sport you would love to play.';return}
- if(list.some(c=>c.sport==='Your sport on sand')&&!other){status.textContent='Name the sport you would love to play on the sand.';form.querySelector('[name=otherSports]')?.focus();return}
  const token=window.turnstile?.getResponse(widget)||'';
  if(!token){status.textContent='Complete the verification check, then send.';return}
  const d=new FormData(form),button=document.querySelector('#survey-submit');button.disabled=true;status.textContent='Sending...';

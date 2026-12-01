@@ -9,8 +9,8 @@ import {stableId} from './meetings.mjs';
 import {verifyTurnstile} from './people.mjs';
 import {quarantine,sourceHash} from './nominations.mjs';
 
-export const SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement','Your sport on sand'];
-const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover'];
+export const SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement'];
+const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover','Your sport on sand'];
 // Sports renamed since launch: older answers count under the new name.
 const RENAMED={'Ultimate and flying disc':'Ultimate frisbee / flying disc'};
 export const OTHER_LIMIT=200;
