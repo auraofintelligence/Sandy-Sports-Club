@@ -1,3 +1,60 @@
+# Sandy-Sports-Club - search discovery and existing rights
+# Licence: https://github.com/auraofintelligence/Sandy-Sports-Club/blob/main/LICENCE.md
+# Search discovery grants no additional reuse, commercial or AI-training rights.
+# Crawler preferences are not authentication or access controls.
+
 User-agent: *
+Disallow: /api
+Disallow: /club-admin
+Disallow: /club-login
+Disallow: /webmaster
+Disallow: /member-
+Disallow: /committee
+Disallow: /session-builder
+Disallow: /social-studio
+Disallow: /store-admin
+Disallow: /backend/
+Disallow: /worker/
+Disallow: /tests/
 Allow: /
+
+User-agent: OAI-SearchBot
+Disallow: /api
+Disallow: /club-admin
+Disallow: /club-login
+Disallow: /webmaster
+Disallow: /member-
+Disallow: /committee
+Disallow: /session-builder
+Disallow: /social-studio
+Disallow: /store-admin
+Disallow: /backend/
+Disallow: /worker/
+Disallow: /tests/
+Allow: /
+
+User-agent: Claude-SearchBot
+Disallow: /api
+Disallow: /club-admin
+Disallow: /club-login
+Disallow: /webmaster
+Disallow: /member-
+Disallow: /committee
+Disallow: /session-builder
+Disallow: /social-studio
+Disallow: /store-admin
+Disallow: /backend/
+Disallow: /worker/
+Disallow: /tests/
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
 Sitemap: https://sandysportsclub.com/sitemap.xml
