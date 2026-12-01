@@ -10,7 +10,7 @@ const form=$('offer-form');let token='',widget=null,useTurnstile=false;
  $('offer-types').innerHTML=Object.entries(d.offerTypes).map(([k,v])=>'<label><input type="checkbox" name="offerTypes" value="'+k+'"> '+safe(v)+'</label>').join('');
  $('offer-participation').innerHTML=Object.entries(d.participation).map(([k,v])=>'<label><input type="checkbox" name="participation" value="'+k+'"> '+safe(v)+'</label>').join('');
  if(d.turnstileSiteKey&&window.turnstile?.render){useTurnstile=true;$('offer-send').disabled=true;
-  widget=window.turnstile.render('#offer-challenge',{sitekey:d.turnstileSiteKey,callback:t=>{token=t;$('offer-send').disabled=false},'expired-callback':()=>{token='';$('offer-send').disabled=true}})}
+  widget=window.turnstile.render('#offer-challenge',{sitekey:d.turnstileSiteKey,callback:t=>{token=t;$('offer-send').disabled=false},'expired-callback':()=>{token='';$('offer-send').disabled=true},retry:'never','error-callback':()=>{token='';$('offer-send').disabled=true;const m=$('offer-status')||$('offer-message');if(m)m.textContent='The anti-spam check couldn’t load. Please refresh the page, or try again a bit later.';return true}})}
 })();
 form.addEventListener('submit',async e=>{
  e.preventDefault();const d=new FormData(form);$('offer-status').textContent='Sending…';$('offer-send').disabled=true;

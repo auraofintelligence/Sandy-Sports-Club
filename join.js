@@ -14,7 +14,7 @@ const submissionId=uuid();
 async function goOnline(siteKey){
  const box=document.querySelector('#nomination-verify');
  await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=ok;s.onerror=bad;document.head.append(s)});
- box.hidden=false;widget=window.turnstile.render(box,{sitekey:siteKey});
+ box.hidden=false;widget=window.turnstile.render(box,{sitekey:siteKey,retry:'never','error-callback':()=>{status.textContent='The anti-spam check couldn’t load. Please refresh the page, or try again a bit later.';return true}});
  online=true;
  document.querySelector('#nomination-submit').textContent='Send nomination';
  const copy=document.querySelector('#copy-nomination');if(copy)copy.hidden=true;

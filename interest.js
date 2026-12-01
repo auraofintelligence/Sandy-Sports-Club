@@ -18,7 +18,8 @@ async function initialise(){
     sitekey:config.turnstileSiteKey,
     callback:token=>{challengeToken=token;button.disabled=false},
     'expired-callback':()=>{challengeToken='';button.disabled=true},
-    'error-callback':()=>{challengeToken='';button.disabled=true;message('That check got interrupted. Please try again.',true)}
+    retry:'never',
+    'error-callback':()=>{challengeToken='';button.disabled=true;message('The anti-spam check couldn’t load. Please refresh the page, or try again a bit later.',true);return true}
    });
   }else button.disabled=false;
   message('It’s free, and it doesn’t sign you up to anything.');

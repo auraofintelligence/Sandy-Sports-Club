@@ -12,7 +12,7 @@ async function initialise(){
   form.hidden=false;message('Free. Takes a minute.');
   const pub=await fetch('/api/public-config',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
   if(pub.turnstileSiteKey&&window.turnstile?.render){useTurnstile=true;button.disabled=true;
-   challengeId=window.turnstile.render('#join-challenge',{sitekey:pub.turnstileSiteKey,callback:t=>{challengeToken=t;button.disabled=false},'expired-callback':()=>{challengeToken='';button.disabled=true},'error-callback':()=>{challengeToken='';button.disabled=true}});}
+   challengeId=window.turnstile.render('#join-challenge',{sitekey:pub.turnstileSiteKey,callback:t=>{challengeToken=t;button.disabled=false},'expired-callback':()=>{challengeToken='';button.disabled=true},retry:'never','error-callback':()=>{challengeToken='';button.disabled=true;message('The anti-spam check couldn’t load. Please refresh the page, or try again a bit later.',true);return true}});}
  }catch{message('The club service could not be reached. Please try again shortly.',true)}
 }
 form.addEventListener('submit',async event=>{
