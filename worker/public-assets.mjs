@@ -39,7 +39,6 @@ export const PUBLIC_FILES=Object.freeze([
  "assets/card-asset-broadcast.webp",
  "assets/card-asset-courts.webp",
  "assets/card-asset-field-kit.webp",
- "assets/card-asset-led-screen.webp",
  "assets/card-asset-lighting-straddie.webp",
  "assets/card-asset-lighting.webp",
  "assets/card-asset-market-kit.webp",

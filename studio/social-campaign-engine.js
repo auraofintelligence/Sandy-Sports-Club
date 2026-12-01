@@ -254,7 +254,7 @@ export const CAMPAIGN_LAYERS = [
       "How to caption videos for everyone",
       "Who owns the rights to community footage?",
       "Why consent matters for filming children",
-      "Mobile versus permanent LED screens",
+      "How LED panels join into one big screen",
       "How one screen might serve several venues",
       "Could a short-film showcase support local talent?",
       "Beginner camera and editing skills",

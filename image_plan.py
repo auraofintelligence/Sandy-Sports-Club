@@ -224,7 +224,6 @@ _NEW_CARDS = [
     ('assets.html', 'Modular clubhouse', 'card-asset-modular-clubhouse', 'a modular clubhouse beside sand courts'),
     ('assets.html', 'Dressing and showers', 'card-asset-showers', 'clean dressing rooms and showers'),
     ('assets.html', 'Lighting and electrical', 'card-asset-lighting', 'court lighting and electrical work'),
-    ('assets.html', 'Permanent LED screen', 'card-asset-led-screen', 'a permanent rigid LED screen'),
     ('assets.html', 'Segmentable mobile panels', 'card-asset-mobile-panels', 'segmentable mobile LED panels'),
     ('assets.html', 'Broadcast and production', 'card-asset-broadcast', 'a broadcast production cabin at a beach sport event'),
     ('assets.html', 'Storage and vehicle', 'card-asset-storage', 'a club storage shed and van'),
