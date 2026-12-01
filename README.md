@@ -6,9 +6,15 @@ The digital clubhouse adapts the architecture and useful workflows of the Point 
 
 **Status: active development and founding review.** No incorporated club, elected committee, approved membership, adopted constitution, approved event, established venue or land tenure is asserted.
 
-**README reviewed: 30 November 2026. Source snapshot: 30 November 2026.**
+**README updated: 1 December 2026. Source snapshot: 30 November 2026.**
 
 **Development acceptance:** [Master PLFC functional parity matrix](studio/PLFC-PARITY.md). Consult this before implementing or claiming any workflow complete; update its evidence as work proceeds.
+
+## Role in Aura of Intelligence
+
+This is the community sand-sport, outdoor cinema and proposed club-operations component of **[Aura of Intelligence](https://auraofintelligence.github.io/)**, Luke Nathan Hayes's single master system for Joyful Responsible Abundance. It brings beginner beach volleyball and other sand activities together with pop-up sessions, volunteer coordination, film and news production, committee work, venue planning and a digital clubhouse for Minjerribah's three towns. Ready SET Co-op supplies the connected work and learning pathway; the club remains in formation.
+
+[Open the website](https://sandysportsclub.com/) · [Explore the master system's project map](https://auraofintelligence.github.io/project-atlas/)
 
 ## Current deployment and public entry points
 
@@ -40,6 +46,14 @@ This establishes the intended shared backend and a reported successful initial l
 | [Social Studio](https://sandysportsclub.com/social-studio.html) | Authenticated annual communications planning |
 
 Public pages are informational and do not grant access to private records. Server-side API authorisation, not hidden navigation controls, must enforce access.
+
+## Pop-up sessions and outreach
+
+Sandy Sports Sessions are posted when beach conditions and available people line up, rather than following a fixed weekly timetable. The Webmaster's [Session builder](https://sandysportsclub.com/session-builder.html) separates Conditions, Post a session, Posted, volunteer Offers, Post builder and Outreach builder. Its three-day outlook brings together forecast conditions, official tide predictions and volunteer availability. Members reply about playing in My Clubhouse; volunteering has a separate route.
+
+The Post builder prepares channel-specific social copy and flyers from session records. The Outreach builder prepares invitations and requests for local representatives, transport operators, shops, prize supporters and volunteers. Numbered steps reuse dates, places, forecast details, sunset, tide and holiday context where available; missing required details keep Copy unavailable. Authorised staff can retain outreach contacts and manually record when an approach was sent. Generating or copying a draft does not send a message or publish a post.
+
+Source: [Session builder interface](session-builder.html), [post and outreach tools](outreach-builder.js) and [protected outreach records](worker/outreach.mjs).
 
 ## Accounts, offices and role previews
 
@@ -152,6 +166,7 @@ Do not enable real membership, sensitive records, invitations to prospective off
 | Member services | `worker/member-workspace.mjs`, `worker/member.mjs`, `member-home.js` |
 | Webmaster support | `worker/help.mjs`, `club-help.js` |
 | Staff and venue | `worker/staff.mjs`, `worker/venue.mjs`, `work-ui.js`, `member-work.js` |
+| Sessions and outreach | `session-builder.html/js`, `outreach-builder.js`, `worker/sessions.mjs`, `worker/beach-conditions.mjs` and `worker/outreach.mjs` |
 | Calendar and dates | `worker/calendar.mjs`, `calendar-ui.js`, `island-dates.js` (school and public holidays checked each year; moons and seasons calculated) |
 | Workflows and site map | `studio/sandy-processes.js`, `studio/sandy-access.js`, `how-it-works.js`; mirrored on two Claude whiteboards |
 | Public intake | `worker/people.mjs`, `interest.js`, Turnstile and contact consent |
