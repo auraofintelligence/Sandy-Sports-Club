@@ -751,6 +751,10 @@
   "dhash": "071f3ca75bd7073f",
   "sha256": "c84cd5dc9896bf0570230366849466136cbd89e6b315c53b9dda2d8851240135"
  },
+ "assets/card-sport-beach-flags-and-sprints.webp": {
+  "dhash": "000000b2924d6566",
+  "sha256": "03a527a50536828fc5941a448c9c7c2c14719c569fa6da3a2511053038842ee5"
+ },
  "assets/card-sport-beach-football.webp": {
   "dhash": "a0d05242694c9c9b",
   "sha256": "16c67f9422ceeec3ea7d4a4c323472a71f5d56f3ecc7d8059e8343b449468687"
@@ -799,9 +803,21 @@
   "dhash": "8b5a0c86aa395989",
   "sha256": "0952f71cd7456bef2617161477e729789714a9ff9ef948def2b7e16eded90115"
  },
+ "assets/card-sport-roundnet.webp": {
+  "dhash": "1004310eb2b24c76",
+  "sha256": "1a1cfe775e7d980fa69765a9740398731990cb8a2662baf572f37d0c40a8d99f"
+ },
  "assets/card-sport-sand-trap-chip-a-thon.webp": {
   "dhash": "8e2e90404a4f4524",
   "sha256": "6bc0460a35c3dc5dcf21ae7b8de6b7fa803650e19c08a2bb474482e840592c5e"
+ },
+ "assets/card-sport-sumo-and-beach-wrestling.webp": {
+  "dhash": "20542a2a175563e7",
+  "sha256": "70204b95ee8cf8e7931655ba6c969789a46b90c0488ee350d458d122483ad953"
+ },
+ "assets/card-sport-tug-of-war.webp": {
+  "dhash": "004094abe8546469",
+  "sha256": "e26e9e3da279aa40ea52c7123877bc5d919f8a6588d57945694b0e1069e81507"
  },
  "assets/card-sport-ultimate-and-flying-disc.webp": {
   "dhash": "22e97999b1b7b7b1",
@@ -899,6 +915,10 @@
   "dhash": "c14ec2c3a2f3312e",
   "sha256": "067ed2d713bc660e23097f4bd70d5aed81d0b326e0e71b74d70ce3a57c22d9b1"
  },
+ "assets/card-survey-beach-flags-and-sprints.webp": {
+  "dhash": "000156a6a6096e6c",
+  "sha256": "493bb33751d738b6cbecc9253440324a3579a465124216d51574068703747731"
+ },
  "assets/card-survey-beach-football.webp": {
   "dhash": "484ad2b1f1c1ddf1",
   "sha256": "d78081487cca0dfa4aa5a09d0e398689737a3b0c26b6068d2ec0c750ef25167d"
@@ -951,9 +971,21 @@
   "dhash": "494d0dc5c2d7e42c",
   "sha256": "39596523f960a439fc4aa9228709ca3e7a8136899800a9b1772f54c24472a8ae"
  },
+ "assets/card-survey-roundnet.webp": {
+  "dhash": "0001661ee6e18e78",
+  "sha256": "b0383b0aea2eff9411d2301fcdba9326655cde3f878c541b74e05f34e4f6983b"
+ },
  "assets/card-survey-sand-trap-chip-a-thon.webp": {
   "dhash": "1c740085c5868345",
   "sha256": "a9526c0757f916339fa10cc91b0c3e1d8773ddaab8f900856ffa4d81c075a57a"
+ },
+ "assets/card-survey-sumo-and-beach-wrestling.webp": {
+  "dhash": "100916160e49714c",
+  "sha256": "dc985977d2dec5d8ec7a7241b382b3173e4156efb11eef0dc29b51e15dc581ac"
+ },
+ "assets/card-survey-tug-of-war.webp": {
+  "dhash": "04010606cecccc7d",
+  "sha256": "192401f521e15fa4d35fbfe835f1ad1bd4bcf99c4bf7d5ef24bba1bc64d9c4d5"
  },
  "assets/card-survey-ultimate-and-flying-disc.webp": {
   "dhash": "00002623235f1f59",
@@ -978,6 +1010,10 @@
  "assets/equip-beach-cricket.webp": {
   "dhash": "4d54565672f0a6b4",
   "sha256": "fff0f02a5d52be2b156cd097589dd3d05e29c8d7ec79232b513b13683689ee08"
+ },
+ "assets/equip-beach-flags-and-sprints.webp": {
+  "dhash": "00000000aa29454e",
+  "sha256": "6032221e3fcb488575861867c5204bd5ee65b4bde08144aa548b82fa7b8f06b6"
  },
  "assets/equip-beach-football.webp": {
   "dhash": "b3b4f6e6868e8cd4",
@@ -1019,9 +1055,21 @@
   "dhash": "d8f54573d19242d9",
   "sha256": "cccaaa9d01cd285b7f03fb0ab3ab7d7441ba2e496bf411454bc47ff62e4d1a4e"
  },
+ "assets/equip-roundnet.webp": {
+  "dhash": "000058967171724e",
+  "sha256": "dc27006d64960d93d9edda86f2281bccaddce76c5fca3d1069afda119ee45ada"
+ },
  "assets/equip-sand-trap-chip-a-thon.webp": {
   "dhash": "cd455352d28e8cc7",
   "sha256": "81398b866118db1d5d86cbba169a825afe5c8b19fdade69cecfcaf6ca6ec29df"
+ },
+ "assets/equip-sumo-and-beach-wrestling.webp": {
+  "dhash": "0001681797946976",
+  "sha256": "5a57e4adee1b3ff2b1902f48b35840713269839fd1dc84017b34a9fe22303c29"
+ },
+ "assets/equip-tug-of-war.webp": {
+  "dhash": "00000009e6e46c57",
+  "sha256": "e8383ca9da32e28a567afcede5e98e577c4409a92247a8dae72f7e16ccad61e3"
  },
  "assets/equip-ultimate-and-flying-disc.webp": {
   "dhash": "e799d9383a6676b8",
@@ -1315,6 +1363,10 @@
   "dhash": "1c1b52822dc91f1f",
   "sha256": "7b10b6a8cdb413a1178fd9e10f08aeb48cadd93a368da5148a570d2974af61b9"
  },
+ "assets/sport-beach-flags-and-sprints.webp": {
+  "dhash": "000000a8a855d646",
+  "sha256": "18603a9a640e027381ace4972288c68aa1110e3d479fcea83d214ddb75f3c2af"
+ },
  "assets/sport-beach-football.webp": {
   "dhash": "9b2746cb92041e17",
   "sha256": "4b4b116647d17505c589749b435be76fd776fa0f66d159520069caf66b8ef297"
@@ -1355,9 +1407,21 @@
   "dhash": "5476fdefeaefc2cb",
   "sha256": "b283e43ab89a507b70915714fa956532bd4a85a752993198e202272bf5ea12b8"
  },
+ "assets/sport-roundnet.webp": {
+  "dhash": "000060986662ed5c",
+  "sha256": "97436304ecde0c61c3a39025659e40a8b9759a0f488c4425798eacd7720c78c7"
+ },
  "assets/sport-sand-trap-chip-a-thon.webp": {
   "dhash": "89bc5c015cccc050",
   "sha256": "eb829c5621b0e79ba1dde38900da5092a79470ad95beaf2bc59c7fd333bea444"
+ },
+ "assets/sport-sumo-and-beach-wrestling.webp": {
+  "dhash": "000054225d5d6346",
+  "sha256": "88199db10593580fb8b5f20248f6e28413c6b5002b0ff774d51c630f65d11508"
+ },
+ "assets/sport-tug-of-war.webp": {
+  "dhash": "000008008c8c6c4c",
+  "sha256": "78a7179ea85c847df820c3a934b9e9ec78956505655eabda65242f16d457d8c3"
  },
  "assets/sport-ultimate-and-flying-disc.webp": {
   "dhash": "ff0d0b5674182e17",

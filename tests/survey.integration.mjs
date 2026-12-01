@@ -99,7 +99,7 @@ test('Webmaster and Secretary see tallies by sport and goal and can export CSV; 
  const vb=t1.bySport.find(s=>s.sport==='Mixed beach volleyball'),flag=t1.bySport.find(s=>s.sport==='Flag football');
  assert.deepEqual(vb.goals,{casual:0,training:0,compete:2});assert.equal(vb.firstChoice,1);assert.equal(vb.averageRank,1.5);
  assert.deepEqual(flag.goals,{casual:1,training:0,compete:1});
- assert.equal(t1.bySport.length,17);
+ assert.equal(t1.bySport.length,21);
  assert.deepEqual(t1.towns.map(x=>x.value).sort(),['Amity','Visitor']);
  const res=await f.request('web','/api/committee/survey.csv');
  assert.equal(res.status,200);assert.match(res.headers.get('content-type'),/text\/csv/);assert.match(res.headers.get('content-disposition'),/attachment/);
@@ -153,7 +153,7 @@ test('every current survey choice can be ranked in a single response',async t=>{
  const choices=SPORTS.map(sport=>({sport,goal:'casual'}));
  const res=await f.request(null,'/api/survey','POST',answer({choices,otherSports:'Roundnet'}),'https://sandy.test',ip(1));
  assert.equal(res.status,202,await res.text());
- const rows=f.sql.prepare('SELECT sport,rank FROM club_survey_choices ORDER BY rank').all();
+ const rows=f.sql.prepare('SELECT sport,rank FROM club_survey_choices ORDER BY rank,rowid').all();
  assert.deepEqual(rows.map(r=>r.sport),SPORTS);
- assert.equal(rows.at(-1).rank,SPORTS.length);
+ assert.equal(rows.at(-1).rank,Math.min(SPORTS.length,20));
 });

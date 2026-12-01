@@ -2,7 +2,7 @@ import {viewFetch,isReadOnlyView,protectView,installExitControl} from './club-vi
 import {setupPrivateLibrary} from './club-library-ui.js';
 // Sandy Sports member clubhouse: real self-service when incorporated, synthetic preview only for the webmaster.
 const $=id=>document.getElementById(id),safe=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const sports=['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Beach handball','Fitness and movement','Sand-trap golf','Pickleball','Beach bocce','Multi-sport'];
+const sports=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach soccer','Beach rugby','Beach handball','Beach cricket','Beach bocce','Sand-trap golf','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement','Multi-sport'];
 const times=['Weekday morning','Weekday afternoon','Weekday evening','Weekend morning','Weekend afternoon','School holidays','Occasional events'];
 let workspace=null,preview=false;
 const privateLibrary=setupPrivateLibrary(document.querySelector('#member-library-mount'));

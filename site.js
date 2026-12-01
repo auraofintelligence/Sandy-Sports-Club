@@ -16,14 +16,26 @@ const primaryPages = [
 ];
 // Sports menu: every sport page, with a direct link to its rules and equipment.
 const sportMenu=[
-  ['sport-mixed-beach-volleyball.html','Mixed beach volleyball'],['sport-flag-football.html','Flag football'],
-  ['sport-beach-cricket.html','Beach cricket'],['sport-beach-football.html','Beach football'],
-  ['sport-beach-rugby-league.html','Beach rugby league'],['sport-beach-5s-rugby.html','Beach 5s rugby'],
-  ['sport-airbadminton.html','AirBadminton'],['sport-beach-tennis-and-net-games.html','Beach tennis'],
-  ['sport-ultimate-and-flying-disc.html','Ultimate and flying disc'],['sport-beach-handball.html','Beach handball'],
-  ['sport-netball-crossover.html','Netball crossover'],['sport-afl-crossover.html','AFL crossover'],
+  ['sport-mixed-beach-volleyball.html','Mixed beach volleyball'],
+  ['sport-beach-tennis-and-net-games.html','Beach tennis'],
+  ['sport-pickleball.html','Pickleball'],
+  ['sport-airbadminton.html','AirBadminton'],
+  ['sport-roundnet.html','Roundnet'],
+  ['sport-flag-football.html','Flag football'],
+  ['sport-beach-football.html','Beach football'],
+  ['sport-beach-rugby-league.html','Beach rugby league'],
+  ['sport-beach-5s-rugby.html','Beach 5s rugby'],
+  ['sport-afl-crossover.html','AFL crossover'],
+  ['sport-beach-handball.html','Beach handball'],
+  ['sport-netball-crossover.html','Netball crossover'],
+  ['sport-ultimate-and-flying-disc.html','Ultimate frisbee / flying disc'],
+  ['sport-beach-cricket.html','Beach cricket'],
+  ['sport-beach-bocce.html','Beach bocce'],
+  ['sport-sand-trap-chip-a-thon.html','Sand-trap chip-a-thon'],
+  ['sport-beach-flags-and-sprints.html','Beach flags and sprints'],
+  ['sport-tug-of-war.html','Tug of war'],
+  ['sport-sumo-and-beach-wrestling.html','Sumo and beach wrestling'],
   ['sport-fitness-and-movement.html','Fitness and movement'],
-  ['sport-sand-trap-chip-a-thon.html','Sand-trap chip-a-thon'],['sport-pickleball.html','Pickleball'],['sport-beach-bocce.html','Beach bocce'],
   ['sport-island-made-formats.html','Your sport on sand']
 ];
 const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a><a href="/flag-football.html" ${here==='flag-football.html'?'aria-current="page"':''}>Flag football pathway</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
@@ -90,12 +102,25 @@ document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<
 const route=(name,label)=>[name+'.html',label];
 const sportGuide=[
   route('sport-flag-football','Flag football field guide'),
-  route('sport-beach-cricket','Beach cricket'),route('sport-beach-football','Beach football'),
-  route('sport-beach-rugby-league','Beach rugby league'),route('sport-beach-5s-rugby','Beach 5s rugby'),
-  route('sport-airbadminton','AirBadminton'),route('sport-beach-tennis-and-net-games','Beach tennis'),
-  route('sport-ultimate-and-flying-disc','Ultimate and flying disc'),route('sport-beach-handball','Beach handball'),
-  route('sport-netball-crossover','Netball crossover'),route('sport-afl-crossover','AFL crossover'),
-  route('sport-fitness-and-movement','Fitness and movement'),route('sport-sand-trap-chip-a-thon','Sand-trap chip-a-thon'),route('sport-pickleball','Pickleball'),route('sport-beach-bocce','Beach bocce'),route('sport-island-made-formats','Your sport on sand')
+  route('sport-beach-tennis-and-net-games','Beach tennis'),
+  route('sport-pickleball','Pickleball'),
+  route('sport-airbadminton','AirBadminton'),
+  route('sport-roundnet','Roundnet'),
+  route('sport-beach-football','Beach football'),
+  route('sport-beach-rugby-league','Beach rugby league'),
+  route('sport-beach-5s-rugby','Beach 5s rugby'),
+  route('sport-afl-crossover','AFL crossover'),
+  route('sport-beach-handball','Beach handball'),
+  route('sport-netball-crossover','Netball crossover'),
+  route('sport-ultimate-and-flying-disc','Ultimate frisbee / flying disc'),
+  route('sport-beach-cricket','Beach cricket'),
+  route('sport-beach-bocce','Beach bocce'),
+  route('sport-sand-trap-chip-a-thon','Sand-trap chip-a-thon'),
+  route('sport-beach-flags-and-sprints','Beach flags and sprints'),
+  route('sport-tug-of-war','Tug of war'),
+  route('sport-sumo-and-beach-wrestling','Sumo and beach wrestling'),
+  route('sport-fitness-and-movement','Fitness and movement'),
+  route('sport-island-made-formats','Your sport on sand')
 ];
 const memberGuide=[
   route('member-sports','My sports'),route('member-training','Skills training'),route('member-calendar','Calendar'),

@@ -9,8 +9,10 @@ import {stableId} from './meetings.mjs';
 import {verifyTurnstile} from './people.mjs';
 import {quarantine,sourceHash} from './nominations.mjs';
 
-export const SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Beach bocce','Your sport on sand'];
+export const SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement','Your sport on sand'];
 const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover'];
+// Sports renamed since launch: older answers count under the new name.
+const RENAMED={'Ultimate and flying disc':'Ultimate frisbee / flying disc'};
 export const OTHER_LIMIT=200;
 const cleanOther=v=>field(v,OTHER_LIMIT).replace(/\s+/g,' ').trim();
 async function ensureOtherColumn(db){
@@ -30,7 +32,7 @@ export const surveyOpen=env=>Boolean(env.SANDY_SURVEY_ENABLED==='enabled'&&env.D
 
 function minimal(b){
  if(!b||typeof b!=='object')return {choices:[]};
- const choices=Array.isArray(b.choices)?b.choices.slice(0,20).map(c=>({sport:field(c?.sport,60),goal:field(c?.goal,20)})):[];
+ const choices=Array.isArray(b.choices)?b.choices.slice(0,30).map(c=>({sport:RENAMED[field(c?.sport,60)]||field(c?.sport,60),goal:field(c?.goal,20)})):[];
  return {choices,ageGroup:field(b.ageGroup,30),town:field(b.town,30),frequency:field(b.frequency,40),otherSports:cleanOther(b.otherSports)};
 }
 function validate(d){
@@ -80,16 +82,16 @@ async function publicSubmit(req,env){
  await ensureOtherColumn(db);
  await db.batch([
   db.prepare('INSERT INTO club_survey_responses(id,created_utc,age_group,town,frequency,ip_hash,other_sports) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(responseId,at,data.ageGroup,data.town,data.frequency,ipHash,data.otherSports),
-  ...data.choices.map((c,i)=>db.prepare('INSERT INTO club_survey_choices(response_id,sport,goal,rank) VALUES(?,?,?,?) ON CONFLICT DO NOTHING').bind(responseId,c.sport,c.goal,i+1))]);
+  ...data.choices.map((c,i)=>db.prepare('INSERT INTO club_survey_choices(response_id,sport,goal,rank) VALUES(?,?,?,?) ON CONFLICT DO NOTHING').bind(responseId,c.sport,c.goal,Math.min(i+1,20)))]);
  return json({ok:true,notice:THANKS},202);
 }
 async function tallies(db){
  const total=(await db.prepare('SELECT COUNT(*) AS n FROM club_survey_responses').first())?.n||0;
- const rows=(await db.prepare('SELECT sport,goal,COUNT(*) AS n,SUM(CASE WHEN rank=1 THEN 1 ELSE 0 END) AS top,AVG(rank) AS avgRank FROM club_survey_choices GROUP BY sport,goal').all()).results||[];
+ const rows=((await db.prepare('SELECT sport,goal,COUNT(*) AS n,SUM(CASE WHEN rank=1 THEN 1 ELSE 0 END) AS top,AVG(rank) AS avgRank FROM club_survey_choices GROUP BY sport,goal').all()).results||[]).map(r=>({...r,sport:RENAMED[r.sport]||r.sport}));
  const earlier=EARLIER_SPORTS.filter(sport=>rows.some(r=>r.sport===sport));
  const bySport=[...SPORTS,...earlier].map(sport=>{
   const mine=rows.filter(r=>r.sport===sport);
-  const goals=Object.fromEntries(Object.keys(GOALS).map(g=>[g,mine.find(r=>r.goal===g)?.n||0]));
+  const goals=Object.fromEntries(Object.keys(GOALS).map(g=>[g,mine.filter(r=>r.goal===g).reduce((a,r)=>a+r.n,0)]));
   const chosen=Object.values(goals).reduce((a,b)=>a+b,0);
   const rankSum=mine.reduce((a,r)=>a+r.avgRank*r.n,0);
   return {sport:earlier.includes(sport)?sport+' (earlier survey option)':sport,chosen,firstChoice:mine.reduce((a,r)=>a+(r.top||0),0),averageRank:chosen?Math.round(rankSum/chosen*10)/10:null,goals};

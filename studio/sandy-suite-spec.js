@@ -11,7 +11,7 @@ const url=(key,label,step='Evidence')=>({key,label,type:'url',step});
 const check=(key,label,step='Review')=>({key,label,type:'checkbox',step});
 const list=(key,label,step='Plan')=>({key,label,type:'lines',step});
 const choice=(key,label,options,step='Plan')=>({key,label,type:'select',options,step});
-export const EVENT_ACTIVITIES=['Mixed beach volleyball','Sand cricket','Flag football','Beach rugby','Beach football','Sand games','Sand-trap golf','Beach tennis','Pickleball','Beach bocce','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
+export const EVENT_ACTIVITIES=['Mixed beach volleyball','Beach tennis','Pickleball','Roundnet','Flag football','Beach football','Beach rugby','Sand cricket','Beach bocce','Sand-trap golf','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Sand games','Wellbeing session','Film screening','Market and festival','Multi-sport','Other'];
 const F=[
  {key:'notices',title:'Committee notices',kind:'notice',group:'Communications',purpose:'Draft internal committee notices, set review needs, and record who saw each item.',fields:[
  txt('subject','Notice subject','Prepare',true),choice('audience','Audience',['All proposed officers','President and secretary','Office holders','Project leads'],'Prepare'),
@@ -142,7 +142,7 @@ const F=[
  day('sendAfter','Proposed delivery date','Review'),check('consentVerified','Recipient consent checked','Review'),
  notes('deliveryLog','Manual delivery status or handover','Review')]},
  {key:'sport-programme',title:'Sports and coaching calendar',kind:'calendar',group:'Sport and film',purpose:'Set planned sessions, skills pathways, coaching roles, registrations and equipment.',fields:[
- choice('sport','Sport / activity',['Mixed beach volleyball','Beach cricket','Flag football','Beach soccer','Beach rugby','AirBadminton','Beach tennis','Pickleball','Beach bocce','Handball','Wellbeing movement','Multi-sport'],'Session'),
+ choice('sport','Sport / activity',['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach soccer','Beach rugby','Handball','Beach cricket','Beach bocce','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Wellbeing movement','Multi-sport'],'Session'),
  day('date','Session date','Session'),time('startTime','Start time (Brisbane)','Session'),
  txt('location','Town / proposed court or venue','Session'),txt('coach','Coach / facilitator','People'),
  num('capacity','Proposed capacity','People'),notes('needs','Equipment, skill and access needs','People'),

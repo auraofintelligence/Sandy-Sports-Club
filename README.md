@@ -1,6 +1,6 @@
 # Sandy Sports Club | Proposed community club and digital clubhouse
 
-Sandy Sports is a proposed mixed-sport, three-town community club for Minjerribah / North Stradbroke Island. The vision centres on mixed beach volleyball, supported by flag football, beach cricket, football, beach rugby, AirBadminton, beach tennis, pickleball, beach bocce, a sand-trap golf chipping game, ultimate, handball, netball and AFL crossovers, fitness, wellbeing, inclusive recreation, modular outdoor LED cinema and local cultural programming. Every sport is pitched at beginners first, played on a shared multi-sport sand arena, with the official game available for anyone keen.
+Sandy Sports is a proposed mixed-sport, three-town community club for Minjerribah / North Stradbroke Island. The vision centres on mixed beach volleyball, supported by flag football, beach cricket, football, beach rugby, AirBadminton, beach tennis, pickleball, roundnet, ultimate frisbee, beach bocce, a sand-trap golf chipping game, handball, netball and AFL crossovers, surf lifesaving beach flags and sprints, tug of war, sumo suits and beach wrestling, fitness, wellbeing, inclusive recreation, modular outdoor LED cinema and local cultural programming. Every sport is pitched at beginners first, played on a shared multi-sport sand arena, with the official game available for anyone keen.
 
 The digital clubhouse adapts the architecture and useful workflows of the Point Lookout Fishing Club (PLFC) platform to Sandy's own sporting, film, facility, event and community needs. It is not intended to copy fishing-specific content, actual PLFC members, credentials or data.
 
@@ -27,7 +27,7 @@ This establishes the intended shared backend and a reported successful initial l
 | Area | Purpose |
 | --- | --- |
 | [Home](https://sandysportsclub.com/) | Club vision and community invitation |
-| [Sports](https://sandysportsclub.com/sports.html) | Sixteen sport and activity pages, led by mixed beach volleyball. Each starts with an easy have-a-go version (flexible team sizes, simple scoring, gear supplied), with the official rules folded underneath. Includes the sports interest survey |
+| [Sports](https://sandysportsclub.com/sports.html) | Twenty-one sport and activity pages, led by mixed beach volleyball. Each starts with an easy have-a-go version (flexible team sizes, simple scoring, gear supplied), with the official rules folded underneath. Includes the sports interest survey |
 | [What’s on](https://sandysportsclub.com/calendar.html) | Month calendar with club events plus QLD and NSW school holidays (every day kids are off), public holidays including the Redlands Coast show day, full and new moons, solstices, equinoxes and NSW clock changes. Subscribe or download as .ics |
 | [Hire the club](https://sandysportsclub.com/venue-hire.html) | Proposed rooms, functions and conference bookings; the enquiry form is switched off until the club exists |
 | [Island news and live](https://sandysportsclub.com/news.html) | Local stories and live broadcasts |

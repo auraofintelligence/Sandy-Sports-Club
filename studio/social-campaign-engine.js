@@ -596,16 +596,16 @@ export const CAMPAIGN_LAYERS = [
   },
   {
     "id": "ultimate",
-    "label": "Ultimate and flying disc",
+    "label": "Ultimate frisbee / flying disc",
     "frequency": 2,
     "priority": 6,
     "topics": [
-      "Ultimate and flying disc: how it works",
-      "Ultimate and flying disc: beginner skills and a simple challenge",
-      "Ultimate and flying disc: equipment and facilities to explore",
-      "Ultimate and flying disc: could Sandy Sports offer this?"
+      "Ultimate frisbee / flying disc: how it works",
+      "Ultimate frisbee / flying disc: beginner skills and a simple challenge",
+      "Ultimate frisbee / flying disc: equipment and facilities to explore",
+      "Ultimate frisbee / flying disc: could Sandy Sports offer this?"
     ],
-    "cta": "Explore the Ultimate and flying disc proposal",
+    "cta": "Explore the Ultimate frisbee / flying disc proposal",
     "url": "/sport-ultimate-and-flying-disc.html",
     "group": "Sport",
     "emoji": "🥏"

@@ -119,7 +119,7 @@ body:after{content:"";display:block;height:155px;background:#102d40}.back-to-top
 /* Sports interest survey */
 .survey-state{background:#fff3d6;border:1px solid #f0c56a;border-radius:14px;padding:1rem 1.2rem;margin:0 0 1.2rem;max-width:950px}
 .survey-form fieldset{border:0;padding:0;margin:0}.survey-form legend{font:800 1.3rem Outfit,sans-serif;margin-bottom:.6rem}.survey-form fieldset:disabled select,.survey-form fieldset:disabled .button{opacity:.65;cursor:not-allowed}
-.survey-table{width:100%;border-collapse:collapse;margin:0 0 1.3rem}.survey-table th,.survey-table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #d9e7e2}.survey-table select{width:100%;min-height:44px;padding:.5rem;border:1px solid #98b7b2;border-radius:9px;font:inherit}.table-wrap{overflow-x:auto}
+.survey-table{width:100%;border-collapse:collapse;margin:0 0 1.3rem}.survey-table th,.survey-table td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #d9e7e2}.survey-table select{width:100%;min-height:44px;padding:.5rem;border:1px solid #98b7b2;border-radius:9px;font:inherit}.table-wrap{overflow-x:auto}.survey-table .survey-group th{padding:1.1rem .5rem .35rem;font-size:.78rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#d45336;border-bottom:2px solid #d45336}.sport-group{margin:2rem 0 .8rem}.sport-group:first-of-type{margin-top:1rem}
 /* Sports menu in the main navigation (27 Nov 2026) */
 .site-header .nav-group{position:relative;display:flex;align-items:center;gap:.15rem}
 .site-header .nav-sub-toggle{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid #4d7486;border-radius:10px;background:transparent;color:#fff;cursor:pointer}

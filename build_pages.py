@@ -36,7 +36,7 @@ def put(slug,title,description,content,script=''):
 
 
 from sport_rules import SPORT_RULES, EQUIP_ALT, TBC, JUNIOR
-SURVEY_SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Beach bocce','Your sport on sand']
+SURVEY_SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement','Your sport on sand']
 def survey_card(title_for):
     return cards([('SPORTS SURVEY','Sports interest survey',f'Tell the organisers which sports you want first{title_for}, and whether you want casual play, regular training or regional competition. No names or emails.','','/sports.html#survey')])
 def survey_form():
@@ -106,21 +106,25 @@ def sport_slug(title):
 
 sports=[
  ('🏐','Mixed beach volleyball','The club anchor: mixed social nights, juniors, coach development, tournaments and elite practice.'),
+ ('🎾','Beach tennis','A high net, paddles and fast no-bounce rallies on sand, usually played in doubles.'),
+ ('🏓','Pickleball',"Try pickleball paddle skills, soft volleys and social doubles drills on the sand."),
+ ('🏸','AirBadminton','An outdoor shuttle game for mixed generations, schools and a different pace.'),
+ ('🟡','Roundnet','A small round net on the ground, two a side, and rallies all the way around it. Packs into a backpack.'),
  ('🏈','Flag football','Non-contact 5v5, school clinics, mixed social teams and visiting Gold Coast pathways.'),
- ('🏏','Beach cricket','Family days, club crossovers and festivals. A larger outfield needs its own boundary and safety design.'),
  ('⚽','Beach football','Sand football for local teams, skills, youth and international visitors.'),
  ('🏉','Beach rugby league','An invitation to rugby league clubs for skills and showcase days alongside established home grounds.'),
  ('🏉','Beach 5s rugby','Fast tournament rounds and mixed or modified formats, designed with the clubs.'),
- ('🏸','AirBadminton','An outdoor shuttle game for mixed generations, schools and a different pace.'),
- ('🎾','Beach tennis','A high net, paddles and fast no-bounce rallies on sand, usually played in doubles.'),
- ('🥏','Ultimate and flying disc','Mixed teams and cross-town invitationals with a clear footprint for field play.'),
+ ('🏉','AFL crossover','AFL clubs can explore sand conditioning, marking drills and modified beach exhibitions.'),
  ('🤾','Beach handball','Compact team sport for clinics, exhibition games and visiting clubs.'),
  ('🏐','Netball crossover','Existing netball clubs could test beach-inspired skills, social games and modified formats.'),
- ('🏉','AFL crossover','AFL clubs can explore sand conditioning, marking drills and modified beach exhibitions.'),
- ('🏃','Fitness and movement','Sand conditioning, mobility and training camps with competent supervision.'),
- ('🏓','Pickleball',"Try pickleball paddle skills, soft volleys and social doubles drills on the sand."),
+ ('🥏','Ultimate frisbee / flying disc','Mixed teams and cross-town invitationals with a clear footprint for field play.'),
+ ('🏏','Beach cricket','Family days, club crossovers and festivals. A larger outfield needs its own boundary and safety design.'),
  ('⚪','Beach bocce',"Bowls for the sand. Roll your ball closest to the little white one. Kids to grandparents can play together."),
- ('✨','Island-made formats','Roundnet, modified games and new ideas on a shared programme.')]
+ ('🚩','Beach flags and sprints','Beach flags, sprints and relays from surf lifesaving. Lie down, jump up, and race for a flag.'),
+ ('🪢','Tug of war','One rope, two teams and a line in the sand. Great for team challenges between clubs, pubs and schools.'),
+ ('🤼','Sumo and beach wrestling','Inflatable sumo suits for a laugh, with beach wrestling as the real sport underneath. All in a sand circle.'),
+ ('🏃','Fitness and movement','Sand conditioning, mobility and training camps with competent supervision.'),
+ ('✨','Island-made formats','Your sport on sand: new ideas and modified games on a shared programme.')]
 sports=[(f'SPORT {i:02d}',title,copy) for i,(_,title,copy) in enumerate(sports,1)]
 put('sports.html','Sports catalogue','Sand sport and training formats with mixed beach volleyball at the heart.',
     hero('THE SPORTING HEART','The sand is an arena, not one sport.','Mixed beach volleyball anchors a full catalogue. Each club can bring its own sport, coaches and people to a different surface, with space and schedule decisions made together.','hero-sports.webp')+
@@ -394,12 +398,16 @@ sport_skills={
  'Beach tennis':('Rally and react','Footwork, serve, volley and inclusive social rotations can use adaptable net infrastructure.'),
  'Pickleball':('Paddle control and soft volleys',"Practise paddle control, soft volleys, controlled drives and calling the ball in doubles. Local pickleball players and coaches could help refine the sand drills after the first sessions."),
  'Beach bocce':('Roll, lob and knock',"Practise rolling to the pallino, lobbing over a blocking ball and knocking an opponent’s ball away. Lawn bowlers and keen family players could help set up the first sand drills."),
- 'Ultimate and flying disc':('Throw and move','Passing, catching, spacing and self-officiation support mixed team play.'),
+ 'Ultimate frisbee / flying disc':('Throw and move','Passing, catching, spacing and self-officiation support mixed team play.'),
  'Beach handball':('Pass, leap and defend','Sand movement, receiving and team shape can be taught before exhibitions.'),
  'Netball crossover':('Pass and pivot','Existing netball clubs can decide how to adapt footwork, spacing, shooting and mixed social formats to sand.'),
  'AFL crossover':('Mark and move','Club-led marking, kicking and conditioning drills can add a sand training option without relocating the home game.'),
  'Fitness and movement':('Strength and mobility','Appropriate warm-ups, running technique, recovery and inclusive conditioning make the surface useful year-round.'),
- 'Island-made formats':('Invent the next game','Roundnet and new short formats can be tested with clear rules, access and equipment.')}
+ 'Roundnet':('Spike, set and dig','Practise the serve, the set and the put-away, plus diving digs on soft sand. Local players who already have a set could help run the first sessions.'),
+ 'Beach flags and sprints':('Get up, turn and go','Practise the flags start, the turn and the dive, plus sprint starts on soft sand. Surf lifesavers and Nippers coaches could help run the first sessions.'),
+ 'Tug of war':('Dig in and pull together','Practise body position, digging your heels in on sand and pulling in time with your team. A caller keeps everyone pulling together.'),
+ 'Sumo and beach wrestling':('Push, balance and stay in','Practise a low stance, keeping your balance and pushing from the legs. Wrestling coaches could later run proper beach wrestling sessions.'),
+ 'Island-made formats':('Invent the next game','New short formats can be tested with clear rules, access and equipment.')}
 for _,title,summary in sports:
     slug=sport_slug(title)
     skill,detail=sport_skills[title]

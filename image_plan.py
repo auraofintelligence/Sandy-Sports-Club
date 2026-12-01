@@ -191,7 +191,7 @@ _NEW_CARDS = [
     ('sports.html', 'Beach 5s rugby', 'card-sport-beach-5s-rugby', 'a fast beach 5s rugby game'),
     ('sports.html', 'AirBadminton', 'card-sport-airbadminton', 'an outdoor AirBadminton rally on sand'),
     ('sports.html', 'Beach tennis', 'card-sport-beach-tennis-and-net-games', 'a beach tennis doubles point'),
-    ('sports.html', 'Ultimate and flying disc', 'card-sport-ultimate-and-flying-disc', 'a beach ultimate catch in the end zone'),
+    ('sports.html', 'Ultimate frisbee / flying disc', 'card-sport-ultimate-and-flying-disc', 'a beach ultimate catch in the end zone'),
     ('sports.html', 'Beach handball', 'card-sport-beach-handball', 'a beach handball shot at goal'),
     ('sports.html', 'Netball crossover', 'card-sport-netball-crossover', 'netball players passing on a sand court'),
     ('sports.html', 'AFL crossover', 'card-sport-afl-crossover', 'Australian football players marking on sand'),
@@ -586,7 +586,11 @@ def apply(page, html):
 for _slug, _title in (
         ('sand-trap-chip-a-thon', 'Sand-trap chip-a-thon'),
         ('pickleball', 'Pickleball'),
-        ('beach-bocce', 'Beach bocce')):
+        ('beach-bocce', 'Beach bocce'),
+        ('roundnet', 'Roundnet'),
+        ('beach-flags-and-sprints', 'Beach flags and sprints'),
+        ('tug-of-war', 'Tug of war'),
+        ('sumo-and-beach-wrestling', 'Sumo and beach wrestling')):
     _page = f'sport-{_slug}.html'
     HERO[_page] = f'sport-{_slug}.webp'
     CARD[('sports.html', _title)] = f'card-sport-{_slug}.webp'
@@ -604,9 +608,25 @@ ALT.update({
     'sport-beach-bocce.webp': 'Concept image of players rolling bocce balls towards a small white pallino on flat sand',
     'card-sport-beach-bocce.webp': 'Concept image of a family rolling bocce balls towards a white pallino on the beach',
     'card-survey-beach-bocce.webp': 'Concept image of a player checking a phone beside a bocce ball and pallino on sand',
+    'sport-roundnet.webp': 'Concept image of four players diving around a small round roundnet net on the sand',
+    'card-sport-roundnet.webp': 'Concept image of two pairs playing roundnet around a small round net on the beach',
+    'card-survey-roundnet.webp': 'Concept image of a player checking a phone beside a roundnet set on sand',
+    'sport-beach-flags-and-sprints.webp': 'Concept image of competitors jumping up from the sand and racing towards a row of beach flags',
+    'card-sport-beach-flags-and-sprints.webp': 'Concept image of young runners diving for short batons in the sand during beach flags',
+    'card-survey-beach-flags-and-sprints.webp': 'Concept image of a runner checking a phone beside a row of beach flag batons',
+    'sport-tug-of-war.webp': 'Concept image of two teams leaning back on a thick rope across a line in the sand',
+    'card-sport-tug-of-war.webp': 'Concept image of a mixed team pulling a rope together on the beach',
+    'card-survey-tug-of-war.webp': 'Concept image of a player checking a phone beside a coiled tug of war rope on sand',
+    'sport-sumo-and-beach-wrestling.webp': 'Concept image of two people in inflatable sumo suits pushing each other inside a sand circle, laughing',
+    'card-sport-sumo-and-beach-wrestling.webp': 'Concept image of two players in inflatable sumo suits bumping inside a rope circle on the beach',
+    'card-survey-sumo-and-beach-wrestling.webp': 'Concept image of a player checking a phone beside an inflatable sumo suit on sand',
 })
 FIGURE_ALT.update({
     'equip-sand-trap-chip-a-thon.webp': 'Concept image of golf wedges, practice balls, a target hoop, flag and rake on sand',
     'equip-pickleball.webp': 'Concept image of solid pickleball paddles and perforated balls beside a low net on sand',
     'equip-beach-bocce.webp': 'Concept image of two colours of bocce balls, a white pallino and a measuring tape on sand',
+    'equip-roundnet.webp': 'Concept image of a roundnet set with its round frame, legs, net and small yellow balls on sand',
+    'equip-beach-flags-and-sprints.webp': 'Concept image of short hose batons, a starting line rope, relay batons and cones on sand',
+    'equip-tug-of-war.webp': 'Concept image of a thick tug of war rope with centre markings, marker flags and gloves on sand',
+    'equip-sumo-and-beach-wrestling.webp': 'Concept image of inflatable sumo suits with padded helmets, a rope circle and an air pump on sand',
 })
