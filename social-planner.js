@@ -185,7 +185,7 @@ function copyBrief(id){const original=plan.find(x=>x.id===id);if(!original)retur
 
 
 $("sp-cat").innerHTML+=categories.map(c=>'<option value="'+c.id+'">'+$esc(c.emoji+" "+c.name)+'</option>').join("");
-$("sp-topic-choices").innerHTML=categories.map(c=>'<label><span>'+$esc(c.emoji+" "+c.name)+'</span><select id="sp-weight-'+c.id+'" aria-label="'+$esc(c.name)+' topic priority">'+["off","less","normal","more"].map(x=>'<option value="'+x+'">'+({off:"Off",less:"Less",normal:"Normal",more:"More"}[x])+'</option>').join("")+'</select></label>').join("");
+$("sp-topic-choices")&&($("sp-topic-choices").innerHTML=categories.map(c=>'<label><span>'+$esc(c.emoji+" "+c.name)+'</span><select id="sp-weight-'+c.id+'" aria-label="'+$esc(c.name)+' topic priority">'+["off","less","normal","more"].map(x=>'<option value="'+x+'">'+({off:"Off",less:"Less",normal:"Normal",more:"More"}[x])+'</option>').join("")+'</select></label>').join(""));
 const areaLabels={all:"Local, regional and tourist audiences",local:"Local residents",regional:"Regional visitors",tourist:"Holidaymakers and tourists"};
 const classLabels={all:"Everyone",supporters:"Interested supporters",founders:"Potential founding members","future-members":"Prospective members",families:"Families",volunteers:"Prospective volunteers",clubs:"Partner clubs and organisations"};
 const genderLabels={all:"Everyone / unspecified",women:"Women (opt-in)",men:"Men (opt-in)","self-described":"Self-described (opt-in)"};

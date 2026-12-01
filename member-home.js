@@ -23,6 +23,8 @@ function selectTab(name){
  document.querySelectorAll('[data-member-section]').forEach(section=>section.hidden=section.dataset.memberSection!==name);
  location.hash=name;
 }
+// Back/Forward and in-page #links move between tabs too.
+addEventListener('hashchange',()=>{const w=location.hash.slice(1);if(document.querySelector('[data-member-section="'+CSS.escape(w)+'"]')&&document.querySelector('[data-member-section]:not([hidden])')?.dataset.memberSection!==w)selectTab(w)});
 function cardList(data,empty){
  return data?.length?data.map(row=>'<article class="member-item"><strong>'+safe(row.title)+'</strong>'+
   '<span>'+safe(row.date||row.updatedAt||'')+'</span></article>').join(''):'<p>'+safe(empty)+'</p>';
