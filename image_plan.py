@@ -16,7 +16,7 @@ REAL_CAPTION = 'Actual Ballow Road site photo; other sites are not depicted.'
 
 SPORTS = ['mixed-beach-volleyball', 'beach-cricket', 'beach-football', 'beach-rugby-league', 'beach-5s-rugby',
           'beach-handball', 'beach-tennis-and-net-games', 'airbadminton', 'afl-crossover', 'netball-crossover',
-          'ultimate-and-flying-disc', 'fitness-and-movement', 'island-made-formats']
+          'ultimate-and-flying-disc', 'fitness-and-movement', 'touch-football', 'island-made-formats']
 
 ALT = {
     'venue-home-hero.webp': 'Concept image of a world-class sunken beach volleyball show court with tiered stands beside the bay at dusk',
@@ -196,6 +196,7 @@ _NEW_CARDS = [
     ('sports.html', 'Netball crossover', 'card-sport-netball-crossover', 'netball players passing on a sand court'),
     ('sports.html', 'AFL crossover', 'card-sport-afl-crossover', 'Australian football players marking on sand'),
     ('sports.html', 'Fitness and movement', 'card-sport-fitness-and-movement', 'a sand fitness and movement session'),
+    ('sports.html', 'Touch football', 'card-sport-touch-football', 'a touch football game on sand'),
     ('sports.html', 'Island-made formats', 'card-sport-island-made-formats', 'a new island-made game on the sand'),
     ('grants.html', 'Community, sport and events', 'card-grant-council-community', 'a council-supported community sport and events day'),
     ('grants.html', 'Signature event potential', 'card-grant-signature-event', 'a signature beach sport event at golden hour'),
@@ -288,6 +289,7 @@ SURVEY_ALT = {
     'netball-crossover': 'a mother and daughter netballer answering on a phone',
     'afl-crossover': 'Australian football players looking at a phone on the foreshore',
     'fitness-and-movement': 'a sunrise fitness group choosing an option on a phone',
+    'touch-football': 'a touch footy player checking a phone beside the cones',
     'island-made-formats': 'island locals sketching a new sand game',
 }
 for _slug, _alt in SURVEY_ALT.items():
@@ -491,7 +493,8 @@ OWNER_FIXES = [
 # card-com-grants moves here from the retired committee.html redirect page, which nobody sees;
 # that card takes another unused gallery image so it still has one.
 _swap('committee.html', 'Grants and investment', 'card-cfund-investment.webp', 'partners reviewing a club investment pack')
-OWNER_RETIRED = {'balanced-15-seniors-pickleball.webp', 'real-gorge-walk-point-lookout.webp'}
+# Fitness and movement came off the sports list (1 Dec 2026), so its two balanced images rest in the gallery.
+OWNER_RETIRED = {'balanced-15-seniors-pickleball.webp', 'real-gorge-walk-point-lookout.webp', 'balanced-19-seniors-sunrise-mobility.webp', 'balanced-20-teen-speed-conditioning.webp'}
 for _p, _t, _img, _alt in OWNER_FIXES:
     _swap(_p, _t, _img, _alt)
 # Island news and live (29 Nov 2026): the original film night with a camera crew, unused until now.

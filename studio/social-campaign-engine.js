@@ -659,20 +659,20 @@ export const CAMPAIGN_LAYERS = [
     "emoji": "🏉"
   },
   {
-    "id": "fitness",
-    "label": "Fitness and movement",
+    "id": "touch",
+    "label": "Touch football",
     "frequency": 2,
     "priority": 6,
     "topics": [
-      "Fitness and movement: how it works",
-      "Fitness and movement: beginner skills and a simple challenge",
-      "Fitness and movement: equipment and facilities to explore",
-      "Fitness and movement: could Sandy Sports offer this?"
+      "Touch football: how it works",
+      "Touch football: beginner skills and a simple challenge",
+      "Touch football: equipment and facilities to explore",
+      "Touch football: could Sandy Sports offer this?"
     ],
-    "cta": "Explore the Fitness and movement proposal",
-    "url": "/sport-fitness-and-movement.html",
+    "cta": "Explore the Touch football proposal",
+    "url": "/sport-touch-football.html",
     "group": "Sport",
-    "emoji": "🏃"
+    "emoji": "🏉"
   },
   {
     "id": "islandGames",

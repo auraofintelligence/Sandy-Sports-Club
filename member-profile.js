@@ -13,7 +13,7 @@ async function api(path,method='GET',data){
 }
 let groups={};
 function presetsFor(o){return {
- sports:[{label:'Not sure yet',values:[]},{label:'All of them',values:o.sports},{label:'Beach volleyball',values:['Mixed beach volleyball']},{label:'Fitness and movement',values:['Fitness and movement']}],
+ sports:[{label:'Not sure yet',values:[]},{label:'All of them',values:o.sports},{label:'Beach volleyball',values:['Mixed beach volleyball']},{label:'Touch football',values:['Touch football']}],
  availability:[{label:'Not sure yet',values:[]},{label:'Anytime',values:o.availability},{label:'Weekday evenings',values:['Weekday evening']},{label:'Weekends',values:['Weekend morning','Weekend afternoon']},{label:'Weekday daytime',values:['Weekday morning','Weekday afternoon']},{label:'School holidays',values:['School holidays']},{label:'Occasional events',values:['Occasional events']}],
  crewSkills:[{label:'Not for me',values:[]},{label:'Happy to learn anything',values:o.crew},{label:'Camera and photos',values:['Camera','Photography']},{label:'Sound and music',values:['Sound','Music']},{label:'Acting',values:['Acting']}],
  helping:[{label:'Not right now',values:[]},{label:'Anything that is needed',values:o.helping},{label:'Setting up and packing down',values:['Setting up courts']},{label:'Coaching and running sessions',values:['Running a session','Coaching']},{label:'Events and markets',values:['Events and markets']}]}}

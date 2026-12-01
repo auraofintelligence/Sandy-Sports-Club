@@ -22,6 +22,7 @@ const sportMenu=[
   ['sport-airbadminton.html','AirBadminton'],
   ['sport-roundnet.html','Roundnet'],
   ['sport-flag-football.html','Flag football'],
+  ['sport-touch-football.html','Touch football'],
   ['sport-beach-football.html','Beach football'],
   ['sport-beach-rugby-league.html','Beach rugby league'],
   ['sport-beach-5s-rugby.html','Beach 5s rugby'],
@@ -35,7 +36,6 @@ const sportMenu=[
   ['sport-beach-flags-and-sprints.html','Beach flags and sprints'],
   ['sport-tug-of-war.html','Tug of war'],
   ['sport-sumo-and-beach-wrestling.html','Sumo and beach wrestling'],
-  ['sport-fitness-and-movement.html','Fitness and movement'],
   ['sport-island-made-formats.html','Your sport on sand']
 ];
 const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a><a href="/flag-football.html" ${here==='flag-football.html'?'aria-current="page"':''}>Flag football pathway</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
@@ -102,6 +102,7 @@ document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<
 const route=(name,label)=>[name+'.html',label];
 const sportGuide=[
   route('sport-flag-football','Flag football field guide'),
+  route('sport-touch-football','Touch football'),
   route('sport-beach-tennis-and-net-games','Beach tennis'),
   route('sport-pickleball','Pickleball'),
   route('sport-airbadminton','AirBadminton'),
@@ -119,7 +120,6 @@ const sportGuide=[
   route('sport-beach-flags-and-sprints','Beach flags and sprints'),
   route('sport-tug-of-war','Tug of war'),
   route('sport-sumo-and-beach-wrestling','Sumo and beach wrestling'),
-  route('sport-fitness-and-movement','Fitness and movement'),
   route('sport-island-made-formats','Your sport on sand')
 ];
 const memberGuide=[

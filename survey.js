@@ -21,13 +21,13 @@ async function open(siteKey){
 }
 async function send(){
  const list=choices();
- const other=(new FormData(form).get('otherSports')||'').trim();
- if(!list.length&&!other){status.textContent='Choose what you want for at least one sport, or tell us another sport you would love to play.';return}
+ const other=(new FormData(form).get('otherSports')||'').trim(),fitness=(new FormData(form).get('otherFitness')||'').trim();
+ if(!list.length&&!other&&!fitness){status.textContent='Choose what you want for at least one sport, or tell us another sport or activity you would love.';return}
  const token=window.turnstile?.getResponse(widget)||'';
  if(!token){status.textContent='Complete the verification check, then send.';return}
  const d=new FormData(form),button=document.querySelector('#survey-submit');button.disabled=true;status.textContent='Sending...';
  try{
-  const r=await fetch('/api/survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionId,choices:list,ageGroup:d.get('ageGroup')||'',town:d.get('town')||'',frequency:d.get('frequency')||'',otherSports:other,website:d.get('website')||'',turnstileToken:token})});
+  const r=await fetch('/api/survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionId,choices:list,ageGroup:d.get('ageGroup')||'',town:d.get('town')||'',frequency:d.get('frequency')||'',otherSports:other,otherFitness:fitness,website:d.get('website')||'',turnstileToken:token})});
   const body=await r.json().catch(()=>({}));
   if(r.ok){form.outerHTML='<div class="nomination-done" role="status" tabindex="-1" id="survey-done"><h3>Thanks, your answers are in.</h3><p>They help the organisers plan which sports to start with. They are not a booking or a membership.</p></div>';document.querySelector('#survey-done')?.focus();return}
   status.textContent=body.error||'Your answers could not be sent. Please try again.';

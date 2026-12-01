@@ -142,7 +142,7 @@ const F=[
  day('sendAfter','Proposed delivery date','Review'),check('consentVerified','Recipient consent checked','Review'),
  notes('deliveryLog','Manual delivery status or handover','Review')]},
  {key:'sport-programme',title:'Sports and coaching calendar',kind:'calendar',group:'Sport and film',purpose:'Set planned sessions, skills pathways, coaching roles, registrations and equipment.',fields:[
- choice('sport','Sport / activity',['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach soccer','Beach rugby','Handball','Beach cricket','Beach bocce','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Wellbeing movement','Multi-sport'],'Session'),
+ choice('sport','Sport / activity',['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Touch football','Beach soccer','Beach rugby','Handball','Beach cricket','Beach bocce','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Wellbeing movement','Multi-sport'],'Session'),
  day('date','Session date','Session'),time('startTime','Start time (Brisbane)','Session'),
  txt('location','Town / proposed court or venue','Session'),txt('coach','Coach / facilitator','People'),
  num('capacity','Proposed capacity','People'),notes('needs','Equipment, skill and access needs','People'),

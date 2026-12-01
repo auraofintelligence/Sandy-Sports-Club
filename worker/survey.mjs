@@ -9,8 +9,8 @@ import {stableId} from './meetings.mjs';
 import {verifyTurnstile} from './people.mjs';
 import {quarantine,sourceHash} from './nominations.mjs';
 
-export const SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement'];
-const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover','Your sport on sand'];
+export const SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Touch football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling'];
+const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover','Your sport on sand','Fitness and movement'];
 // Sports renamed since launch: older answers count under the new name.
 const RENAMED={'Ultimate and flying disc':'Ultimate frisbee / flying disc'};
 export const OTHER_LIMIT=200;
@@ -18,6 +18,7 @@ const cleanOther=v=>field(v,OTHER_LIMIT).replace(/\s+/g,' ').trim();
 async function ensureOtherColumn(db){
  const cols=new Set(((await db.prepare('PRAGMA table_info(club_survey_responses)').all()).results||[]).map(c=>c.name));
  if(!cols.has('other_sports'))await db.prepare("ALTER TABLE club_survey_responses ADD COLUMN other_sports TEXT NOT NULL DEFAULT ''").run();
+ if(!cols.has('other_fitness'))await db.prepare("ALTER TABLE club_survey_responses ADD COLUMN other_fitness TEXT NOT NULL DEFAULT ''").run();
 }
 export const GOALS={casual:'Casual play',training:'Regular training',compete:'Compete in regional competitions'};
 export const AGE_GROUPS=['Under 12','12 to 17','18 to 29','30 to 49','50 to 64','65 and over'];
@@ -33,11 +34,11 @@ export const surveyOpen=env=>Boolean(env.SANDY_SURVEY_ENABLED==='enabled'&&env.D
 function minimal(b){
  if(!b||typeof b!=='object')return {choices:[]};
  const choices=Array.isArray(b.choices)?b.choices.slice(0,30).map(c=>({sport:RENAMED[field(c?.sport,60)]||field(c?.sport,60),goal:field(c?.goal,20)})):[];
- return {choices,ageGroup:field(b.ageGroup,30),town:field(b.town,30),frequency:field(b.frequency,40),otherSports:cleanOther(b.otherSports)};
+ return {choices,ageGroup:field(b.ageGroup,30),town:field(b.town,30),frequency:field(b.frequency,40),otherSports:cleanOther(b.otherSports),otherFitness:cleanOther(b.otherFitness)};
 }
 function validate(d){
- if(!d.choices.length&&!d.otherSports)return 'Choose at least one sport, or tell us another sport you would love to play.';
- if(/https?:|www\.|[<>@]/i.test(d.otherSports))return 'Just the sport names, please: no links or contact details.';
+ if(!d.choices.length&&!d.otherSports&&!d.otherFitness)return 'Choose at least one sport, or tell us another sport you would love to play.';
+ if(/https?:|www\.|[<>@]/i.test(d.otherSports+' '+d.otherFitness))return 'Just the sport and activity names, please: no links or contact details.';
  if(d.choices.some(c=>c.sport==='Your sport on sand')&&!d.otherSports)return 'Name the sport you would love to play on the sand.';
  if(d.choices.length>SPORTS.length)return 'Choose each sport once.';
  const seen=new Set();
@@ -81,7 +82,7 @@ async function publicSubmit(req,env){
  const at=iso(Date.now());
  await ensureOtherColumn(db);
  await db.batch([
-  db.prepare('INSERT INTO club_survey_responses(id,created_utc,age_group,town,frequency,ip_hash,other_sports) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(responseId,at,data.ageGroup,data.town,data.frequency,ipHash,data.otherSports),
+  db.prepare('INSERT INTO club_survey_responses(id,created_utc,age_group,town,frequency,ip_hash,other_sports,other_fitness) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(responseId,at,data.ageGroup,data.town,data.frequency,ipHash,data.otherSports,data.otherFitness),
   ...data.choices.map((c,i)=>db.prepare('INSERT INTO club_survey_choices(response_id,sport,goal,rank) VALUES(?,?,?,?) ON CONFLICT DO NOTHING').bind(responseId,c.sport,c.goal,Math.min(i+1,20)))]);
  return json({ok:true,notice:THANKS},202);
 }
@@ -98,15 +99,16 @@ async function tallies(db){
  }).sort((a,b)=>b.chosen-a.chosen||b.firstChoice-a.firstChoice||a.sport.localeCompare(b.sport));
  const count=async col=>((await db.prepare('SELECT '+col+' AS k,COUNT(*) AS n FROM club_survey_responses GROUP BY '+col).all()).results||[]).map(r=>({value:r.k||'Not given',count:r.n}));
  await ensureOtherColumn(db);
- const other=((await db.prepare("SELECT lower(other_sports) AS k,MIN(other_sports) AS v,COUNT(*) AS n FROM club_survey_responses WHERE other_sports<>'' GROUP BY lower(other_sports) ORDER BY n DESC,k LIMIT 200").all()).results||[]).map(r=>({value:r.v,count:r.n}));
- return {total,bySport,ageGroups:await count('age_group'),towns:await count('town'),frequencies:await count('frequency'),otherSports:other};
+ const grouped=async col=>((await db.prepare(`SELECT lower(${col}) AS k,MIN(${col}) AS v,COUNT(*) AS n FROM club_survey_responses WHERE ${col}<>'' GROUP BY lower(${col}) ORDER BY n DESC,k LIMIT 200`).all()).results||[]).map(r=>({value:r.v,count:r.n}));
+ const other=await grouped('other_sports'),fitness=await grouped('other_fitness');
+ return {total,bySport,ageGroups:await count('age_group'),towns:await count('town'),frequencies:await count('frequency'),otherSports:other,otherFitness:fitness};
 }
 const csvCell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 async function csv(db){
  await ensureOtherColumn(db);
- const rows=(await db.prepare('SELECT r.id,r.created_utc,r.age_group,r.town,r.frequency,r.other_sports,c.rank,c.sport,c.goal FROM club_survey_responses r LEFT JOIN club_survey_choices c ON c.response_id=r.id ORDER BY r.created_utc,r.id,c.rank').all()).results||[];
- const lines=[['response_id','received_utc','age_group','town','how_often','rank','sport','goal','other_sports'].join(',')];
- for(const r of rows)lines.push([r.id,r.created_utc,r.age_group,r.town,r.frequency,r.rank??'',r.sport??'',r.goal?(GOALS[r.goal]||r.goal):'',r.other_sports||''].map(csvCell).join(','));
+ const rows=(await db.prepare('SELECT r.id,r.created_utc,r.age_group,r.town,r.frequency,r.other_sports,r.other_fitness,c.rank,c.sport,c.goal FROM club_survey_responses r LEFT JOIN club_survey_choices c ON c.response_id=r.id ORDER BY r.created_utc,r.id,c.rank').all()).results||[];
+ const lines=[['response_id','received_utc','age_group','town','how_often','rank','sport','goal','other_sports','other_fitness'].join(',')];
+ for(const r of rows)lines.push([r.id,r.created_utc,r.age_group,r.town,r.frequency,r.rank??'',r.sport??'',r.goal?(GOALS[r.goal]||r.goal):'',r.other_sports||'',r.other_fitness||''].map(csvCell).join(','));
  return new Response(lines.join('\r\n')+'\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="sandy-sports-survey.csv"','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
 }
 export async function surveyEndpoint(req,env,path,actor){
@@ -120,8 +122,8 @@ export async function surveyEndpoint(req,env,path,actor){
  }catch(e){
   // Before migration 0004 is applied the officer view shows empty tallies, not an error.
   if(/no such table/i.test(String(e?.message))&&req.method==='GET'){
-   if(path.endsWith('.csv'))return new Response('response_id,received_utc,age_group,town,how_often,rank,sport,goal,other_sports\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="sandy-sports-survey.csv"','Cache-Control':'no-store, private'}});
-   return json({open:surveyOpen(env),goals:GOALS,total:0,bySport:SPORTS.map(sport=>({sport,chosen:0,firstChoice:0,averageRank:null,goals:{casual:0,training:0,compete:0}})),ageGroups:[],towns:[],frequencies:[],otherSports:[],migrationNeeded:true});
+   if(path.endsWith('.csv'))return new Response('response_id,received_utc,age_group,town,how_often,rank,sport,goal,other_sports,other_fitness\r\n',{status:200,headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="sandy-sports-survey.csv"','Cache-Control':'no-store, private'}});
+   return json({open:surveyOpen(env),goals:GOALS,total:0,bySport:SPORTS.map(sport=>({sport,chosen:0,firstChoice:0,averageRank:null,goals:{casual:0,training:0,compete:0}})),ageGroups:[],towns:[],frequencies:[],otherSports:[],otherFitness:[],migrationNeeded:true});
   }
   throw e;
  }

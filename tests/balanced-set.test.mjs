@@ -12,7 +12,8 @@ const read=p=>readFileSync(join(root,p),'utf8');
 const set=JSON.parse(read('tools/balanced-set.json'));
 // Owner image review, 28 Nov 2026: pickleball on a hard court came off the beach tennis card,
 // which went back to its beach tennis image. It stays in the set and the gallery.
-const RETIRED=new Set(['balanced-15-seniors-pickleball.webp']),BACK=new Set(['card-sport-beach-tennis-and-net-games.webp','card-ch-teams.webp']);
+// Fitness and movement came off the sports list, 1 Dec 2026: its banner and card images rest in the gallery.
+const RETIRED=new Set(['balanced-15-seniors-pickleball.webp','balanced-19-seniors-sunrise-mobility.webp','balanced-20-teen-speed-conditioning.webp']),BACK=new Set(['card-sport-beach-tennis-and-net-games.webp','card-ch-teams.webp']);
 // Sports page reframe, 29 Nov 2026: two replaced originals were re-homed to new slots on the
 // sports page (hero and the "Your sport on sand" card). Each is live exactly once.
 const REHOMED=new Set(['card-msports-mixed.webp','sport-island-made-formats.webp']);

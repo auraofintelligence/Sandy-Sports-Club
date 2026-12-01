@@ -191,17 +191,13 @@ SPORT_RULES = {
   provides=['Footballs','Portable goal posts and cones','Bibs','First aid kit and shade'],
   bring=['Sports clothing','Mouthguard for any contact drills','Water bottle, hat and sunscreen'],
   source=('AFL: Laws of Australian Football','https://www.afl.com.au/laws')),
- 'Fitness and movement': dict(
-  about='Sand is a great training surface: it is gentle on joints and hard work for the legs. Fitness and movement sessions would cover warm ups, conditioning, mobility and recovery for every level.',
-  format=TBC,
-  rules=[('Group size','Small groups with a qualified coach or instructor, to be confirmed.'),
-         ('Format','Circuits, running technique, mobility and recovery sessions.'),
-         ('Session length','Usually 45 to 60 minutes.'),
-         ('Space','A marked sand area clear of courts in use.'),
-         ('Key rules','There is no single rulebook. Sessions would follow safe sport guidance, start with a health check, and be adapted for heat and ability.')],
-  provides=['Cones, agility ladders and resistance bands','Mats and kettlebells for group sessions','First aid kit, shade and drinking water'],
-  bring=['Comfortable sports clothing','Towel and water bottle','Hat and sunscreen'],
-  source=('Play by the Rules: safe and inclusive sport','https://www.playbytherules.net.au/')),
+ 'Touch football': dict(
+  about='Touch is one of Australia’s favourite social sports, and it grew out of rugby league. Instead of tackling, defenders just touch the player with the ball, and the attacking team gets six touches to score before the ball changes hands. It’s fast, low contact and works brilliantly for mixed teams. On sand it’s smaller-sided, shorter and a great workout.',
+  format='Official format: Touch Football Australia playing rules',
+  rules=[('Team size', 'Six players on the field per team, with interchange players coming on and off through the substitution box.'), ('Scoring', 'A touchdown, worth one point, is scored by placing the ball on or over the scoreline before being touched.'), ('Possession', 'The attacking team gets six touches. Play restarts with a rollball after each touch, and the ball changes hands after the sixth.'), ('Field', 'A field 70 metres long and 50 metres wide, with a touchdown zone at each end.'), ('Key rules', 'Touches use minimum force, passes can’t go forward, and defenders must retreat to the onside line at each rollball. Beach touch has its own modified format.')],
+  provides=['Touch footballs in junior and senior sizes', 'Cones and line markers for the field', 'Bibs in two colours', 'First aid kit and shade'],
+  bring=['Comfy sports clothes, barefoot is fine on sand', 'Water bottle, hat and sunscreen'],
+  source=('Touch Football Australia: Playing Rules, 8th edition', 'https://touchfootball.com.au/media/4424/tfa-8th-edition-rulebook-a5-v6.pdf')),
  'Island-made formats': dict(
   about='Island-made formats are the new games: roundnet, modified net games and ideas members invent together. Each one is tried first as a small trial with clear, simple rules.',
   format=TBC,
@@ -234,7 +230,7 @@ EQUIP_ALT = {
  'Beach handball': 'beach handball equipment laid out on sand: balls and bibs',
  'Netball crossover': 'netball equipment laid out on sand: ball and position bibs',
  'AFL crossover': 'Australian football equipment laid out on sand: footballs and cones',
- 'Fitness and movement': 'fitness equipment laid out on sand: bands, ladder and kettlebells',
+ 'Touch football': 'touch footballs, cones and coloured bibs on sand',
  'Island-made formats': 'equipment for new sand games laid out on sand: roundnet set and balls',
 }
 
@@ -260,6 +256,6 @@ JUNIOR = {
  'Beach handball': None,
  'Netball crossover': ('Woolworths NetSetGo is Netball Australia\'s programme for children aged 5 to 10, in three age based phases.', ('Netball Australia: Woolworths NetSetGo', 'https://netball.com.au/netsetgo')),
  'AFL crossover': ('NAB AFL Auskick (ages 4 to 7) and AFL Superkick (ages 7 to 12) are the AFL\'s junior programmes, with junior and youth club football after that.', ('AFL: Auskick and junior football', 'https://play.afl/play/auskick')),
- 'Fitness and movement': None,
+ 'Touch football': None,
  'Island-made formats': None,
 }

@@ -4,7 +4,7 @@ import {fail,json,now,id,dbFor,payload,field,version,revision,audit,requireRole,
 import {memberOwns,memberPublicationAllowed,visibleRecords} from './record-policy.mjs';
 import {memberSafeguardFlags,requireParticipation,participationGuard,participationArgs} from './member-safeguards.mjs';
 import {ownLibraryMetadata} from './library.mjs';
-const sports=['Mixed beach volleyball','Beach tennis','AirBadminton','Roundnet','Flag football','Beach soccer','Beach rugby','Beach handball','Beach cricket','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement','Multi-sport'];
+const sports=['Mixed beach volleyball','Beach tennis','AirBadminton','Roundnet','Flag football','Touch football','Beach soccer','Beach rugby','Beach handball','Beach cricket','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Multi-sport'];
 const availability=['Weekday morning','Weekday afternoon','Weekday evening','Weekend morning','Weekend afternoon','School holidays','Occasional events'];
 const options=['sport','film','volunteer','community'];
 const allowedStatuses=['interested','going','not_going'];

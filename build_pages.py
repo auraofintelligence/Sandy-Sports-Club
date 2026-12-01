@@ -36,7 +36,7 @@ def put(slug,title,description,content,script=''):
 
 
 from sport_rules import SPORT_RULES, EQUIP_ALT, TBC, JUNIOR
-SURVEY_SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Fitness and movement']
+SURVEY_SPORTS=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Touch football','Beach football','Beach rugby league','Beach 5s rugby','AFL crossover','Beach handball','Netball crossover','Ultimate frisbee / flying disc','Beach cricket','Beach bocce','Sand-trap chip-a-thon','Beach flags and sprints','Tug of war','Sumo and beach wrestling']
 def survey_card(title_for):
     return cards([('SPORTS SURVEY','Sports interest survey',f'Tell the organisers which sports you want first{title_for}, and whether you want casual play, regular training or regional competition. No names or emails.','','/sports.html#survey')])
 def survey_form():
@@ -123,7 +123,6 @@ sports=[
  ('🚩','Beach flags and sprints','Beach flags, sprints and relays from surf lifesaving. Lie down, jump up, and race for a flag.'),
  ('🪢','Tug of war','One rope, two teams and a line in the sand. Great for team challenges between clubs, pubs and schools.'),
  ('🤼','Sumo and beach wrestling','Inflatable sumo suits for a laugh, with beach wrestling as the real sport underneath. All in a sand circle.'),
- ('🏃','Fitness and movement','Sand conditioning, mobility and training camps with competent supervision.'),
  ('✨','Island-made formats','Your sport on sand: new ideas and modified games on a shared programme.')]
 sports=[(f'SPORT {i:02d}',title,copy) for i,(_,title,copy) in enumerate(sports,1)]
 put('sports.html','Sports catalogue','Sand sport and training formats with mixed beach volleyball at the heart.',
@@ -402,7 +401,7 @@ sport_skills={
  'Beach handball':('Pass, leap and defend','Sand movement, receiving and team shape can be taught before exhibitions.'),
  'Netball crossover':('Pass and pivot','Existing netball clubs can decide how to adapt footwork, spacing, shooting and mixed social formats to sand.'),
  'AFL crossover':('Mark and move','Club-led marking, kicking and conditioning drills can add a sand training option without relocating the home game.'),
- 'Fitness and movement':('Strength and mobility','Appropriate warm-ups, running technique, recovery and inclusive conditioning make the surface useful year-round.'),
+ 'Touch football':('Pass, touch and roll','Practise passing on the run, the rollball and quick touches without grabbing. Local footy and touch players could help run the first sessions.'),
  'Roundnet':('Spike, set and dig','Practise the serve, the set and the put-away, plus diving digs on soft sand. Local players who already have a set could help run the first sessions.'),
  'Beach flags and sprints':('Get up, turn and go','Practise the flags start, the turn and the dive, plus sprint starts on soft sand. Surf lifesavers and Nippers coaches could help run the first sessions.'),
  'Tug of war':('Dig in and pull together','Practise body position, digging your heels in on sand and pulling in time with your team. A caller keeps everyone pulling together.'),
