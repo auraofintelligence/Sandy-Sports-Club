@@ -268,6 +268,20 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .rules-official summary{cursor:pointer;font:800 1.08rem Outfit,sans-serif;padding:.8rem 0;color:#0d5f6a}
 .rules-official[open]{padding-bottom:1rem}
 .rules-official .rules-format{margin-top:.4rem}
+/* Illustrated moments inside each sport's rules explainer. */
+.rules-visuals{margin:2rem 0;max-width:1200px}
+.rules-visuals>h3{margin:0 0 .5rem;font-size:clamp(1.35rem,2.4vw,1.8rem)}
+.rules-visuals-intro{max-width:850px;line-height:1.6}
+.rules-visual-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;list-style:none;padding:0;margin:1.2rem 0 0}
+.rules-visual-steps>li{min-width:0;display:flex}
+.rules-step{width:100%;margin:0;background:#fff;border:1px solid #c8dfd9;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #102d400b}
+.rules-step>img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.rules-step figcaption{display:block;position:static;background:transparent;color:#102d40;padding:1rem;line-height:1.55;font-size:1rem}
+.rules-step-number{display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;margin:0 .5rem .5rem 0;border-radius:50%;background:#0d5f6a;color:#fff;font-weight:800}
+.rules-step strong{font-size:1.08rem}
+.rules-step figcaption p{margin:.15rem 0 0}
+@media(max-width:900px){.rules-visual-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.rules-visual-steps{grid-template-columns:minmax(0,1fr)}}
 /* Founder fundraising page (Webmaster only) */
 .founder-page h1{font-size:clamp(2rem,4vw,3rem);margin:.2rem 0 .6rem}
 .founder-note{display:inline-block;background:#fff3d6;border:1px solid #f0c56a;border-radius:12px;padding:.6rem .9rem;font-size:.95rem}

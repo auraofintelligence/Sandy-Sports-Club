@@ -579,10 +579,11 @@ def _figure(page):
 
 
 def apply(page, html):
+    from sport_visuals import apply_sport_visuals
     html = HERO_RE.sub(_hero(page), html)
     html = CARD_RE.sub(_card(page), html)
     html = FIG_RE.sub(_figure(page), html)
-    return html
+    return apply_sport_visuals(page, html)
 
 # Golf and pickleball images for the shared sand sports area.
 for _slug, _title in (

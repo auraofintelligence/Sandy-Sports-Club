@@ -1335,6 +1335,258 @@
   "dhash": "81e2e2220aa5332a",
   "sha256": "dcc5136b24e083460b53588d228429516ac68eda13cca54d5093527a569d6ddd"
  },
+ "assets/rules-afl-crossover-1.webp": {
+  "dhash": "21c46ea69a9a978e",
+  "sha256": "260c2326de7f7a0e0d5a873930dc7db72384620d43ca26495fa6413f98f62eaf"
+ },
+ "assets/rules-afl-crossover-2.webp": {
+  "dhash": "1113032f6202969e",
+  "sha256": "f60e74bb359711e841847e11294f7d9593200a8750ab0b612938ba2399397543"
+ },
+ "assets/rules-afl-crossover-3.webp": {
+  "dhash": "21617163a39d9996",
+  "sha256": "a904af3321bfbc677e06d188720b9e42510e99f63f9f38226b48be3f9c0eb1b1"
+ },
+ "assets/rules-airbadminton-1.webp": {
+  "dhash": "2c2434168b8690a1",
+  "sha256": "9009328b62008e3987ee3cbe692b0c53ab77375d577088dadd31f8ddc003d417"
+ },
+ "assets/rules-airbadminton-2.webp": {
+  "dhash": "2868a0c74e666665",
+  "sha256": "55b49344bd736278eebe9844b015f127572bc0662b5f2e71901196d8a5476d1f"
+ },
+ "assets/rules-airbadminton-3.webp": {
+  "dhash": "97071f1e0f0f3d1f",
+  "sha256": "5f7145f84de4e3833da842c5801485a025d5557f4d176c073d7d1d59d6a1c3f8"
+ },
+ "assets/rules-beach-5s-rugby-1.webp": {
+  "dhash": "a4480ba3a7b6a667",
+  "sha256": "fc0f4d379e10b4feb1004192fbfee6ae628327317adc6f1c31717fed0e4440dd"
+ },
+ "assets/rules-beach-5s-rugby-2.webp": {
+  "dhash": "909494cc8c9c9a12",
+  "sha256": "89f5e56d480f6b93c0b813f333878f279d80834cabdff8ae1ce68e2f4436442c"
+ },
+ "assets/rules-beach-5s-rugby-3.webp": {
+  "dhash": "8089997962616192",
+  "sha256": "6736fecd96e2c9beded28a2c814852fa78853b62f80c15be3b93d484caf66e85"
+ },
+ "assets/rules-beach-bocce-1.webp": {
+  "dhash": "10141c143435664b",
+  "sha256": "c4f6451469ad2c832657d45328942d72a6d20ddc532801ff7e48475bafeeff44"
+ },
+ "assets/rules-beach-bocce-2.webp": {
+  "dhash": "0120304a68663b5b",
+  "sha256": "996071b2820ede624359cba1444cf0004527d4c251d5d34e29b8116b1da7fcaf"
+ },
+ "assets/rules-beach-bocce-3.webp": {
+  "dhash": "0a2e929449cd9d0b",
+  "sha256": "3bfad6f60b715b0c0d4d41dcdddd8d254dba2faa66bf4561d532de3635f6a5a6"
+ },
+ "assets/rules-beach-cricket-1.webp": {
+  "dhash": "347868a686969c87",
+  "sha256": "d549103a7ed463fcffa6481d7d519753ef02a3badee3e2db027dbb8eccca16f7"
+ },
+ "assets/rules-beach-cricket-2.webp": {
+  "dhash": "81c1c35b4b4bd334",
+  "sha256": "4eaddc907b737c4114830b4e187b08a10beb1e067ba792a09870c085a3d25ded"
+ },
+ "assets/rules-beach-cricket-3.webp": {
+  "dhash": "264767e4e363e1c9",
+  "sha256": "6e53aef1548b6536dc4282e835eaa1b6eaf4909d0a1befbf42a9a4ab3cfbe140"
+ },
+ "assets/rules-beach-flags-and-sprints-1.webp": {
+  "dhash": "a0c2562b9196b649",
+  "sha256": "b9d4ea1f6e349b843de32f717a336390ebc508022149a381e472ad38347d80cc"
+ },
+ "assets/rules-beach-flags-and-sprints-2.webp": {
+  "dhash": "a0c275b6b6a66436",
+  "sha256": "df420bcbaf77f23384cb2b5e2b9111d5d8e09f86189e0229099ed8f97a33b157"
+ },
+ "assets/rules-beach-flags-and-sprints-3.webp": {
+  "dhash": "80a9999686969430",
+  "sha256": "dd06585c61582e006a20b3769b82e50c6a88e2efd9fd89f926c84f681f8cdfca"
+ },
+ "assets/rules-beach-football-1.webp": {
+  "dhash": "93a62686969ec6a6",
+  "sha256": "9c267cecebd8ef5d0b1f95b58019866ce131a6b7b6f5b295d346f439b0b8b39c"
+ },
+ "assets/rules-beach-football-2.webp": {
+  "dhash": "e261d4544a65a1e1",
+  "sha256": "56184572192b417af11624fb526d655739c53cf90cad571d6052ce269e3218b0"
+ },
+ "assets/rules-beach-football-3.webp": {
+  "dhash": "8fcfc6068895cf43",
+  "sha256": "95191cf69333fb3201734ab23f36d11f627a7a2efebd1eda8b6aa88eed770666"
+ },
+ "assets/rules-beach-handball-1.webp": {
+  "dhash": "d0a029b9a3217363",
+  "sha256": "51b930c4c114b6dac73475cf1dec7dfdd17fc75865d785db9c98754c89553c90"
+ },
+ "assets/rules-beach-handball-2.webp": {
+  "dhash": "b19b9e919b878505",
+  "sha256": "df2c73e42b8c93bf2bc85d38ce30e2f29a99f5745f4325b088f5fad656354dc8"
+ },
+ "assets/rules-beach-handball-3.webp": {
+  "dhash": "81112a22dddad58e",
+  "sha256": "e8bbe9915d5226b6f27afa7af417a4365f1f82f539dc957de4436ec358e311e4"
+ },
+ "assets/rules-beach-rugby-league-1.webp": {
+  "dhash": "61242c2c0c3814a4",
+  "sha256": "ef285bfefad013663a966d66820ddeb263caac1f0f06e08ae560172f402d6b32"
+ },
+ "assets/rules-beach-rugby-league-2.webp": {
+  "dhash": "3425ac64ccccac2a",
+  "sha256": "4c4f2b68fab209ccf0be07c9b4633da8f5151ef254f2e7b7d66f4d3757897e3a"
+ },
+ "assets/rules-beach-rugby-league-3.webp": {
+  "dhash": "082a389c193ca8bc",
+  "sha256": "7bb470319efd2ff0e1cdb6f7662cb5b263bd545bd404b44257372e812b04f51c"
+ },
+ "assets/rules-beach-tennis-and-net-games-1.webp": {
+  "dhash": "02411909c6d6cacd",
+  "sha256": "48c869248bca08072754c14b1c6cbd6c3d0061058f6db575944a918cb0b01e62"
+ },
+ "assets/rules-beach-tennis-and-net-games-2.webp": {
+  "dhash": "8351664e0e0f2695",
+  "sha256": "15f81264a3b56a55dfc06280b21a68ba5d078a1379ee2df37ba9f53cafc3d90e"
+ },
+ "assets/rules-beach-tennis-and-net-games-3.webp": {
+  "dhash": "6d6a6859cd5d4a0b",
+  "sha256": "762b73c5b1a1bc1c95c931ce8bb747466e6d6129904205dae32b2a4a807dbbbe"
+ },
+ "assets/rules-flag-football-1.webp": {
+  "dhash": "6838a82a92969698",
+  "sha256": "22bf7b4ec7c4d52d1da6398a068cebce4da3e3ed0522e57fb8b5da722d02c5c1"
+ },
+ "assets/rules-flag-football-2.webp": {
+  "dhash": "e7e99e9c2c3c28ba",
+  "sha256": "9016f3014e683d199833779f4e510507e53e1d0dadaf22ea63144eff00dce26d"
+ },
+ "assets/rules-flag-football-3.webp": {
+  "dhash": "3313b3b235b23263",
+  "sha256": "8bcb38eb4f46b2a867ab274874b9404b82d3c756488d275332052e15fc08c39f"
+ },
+ "assets/rules-island-made-formats-1.webp": {
+  "dhash": "a064642cac2c0c8e",
+  "sha256": "89cdf124a54f23a5f17ff2ea3692d744e6626ea71e79569dbfa637cd9d619a89"
+ },
+ "assets/rules-island-made-formats-2.webp": {
+  "dhash": "98888a8aab8b865f",
+  "sha256": "0a303af03d1334fb9e7a99c2258da7ac35c556638dd8d962667819ae3f18a576"
+ },
+ "assets/rules-island-made-formats-3.webp": {
+  "dhash": "c50699d44d0c1d3d",
+  "sha256": "893e5c7cb66ca395a3fdcd6f456c8d4b8e02dc6da5915eab60c0f6966b3ade4d"
+ },
+ "assets/rules-mixed-beach-volleyball-1.webp": {
+  "dhash": "0303226486969489",
+  "sha256": "94288cd8090a788b173fd048d943ee41f08e4600f31ff7c4b76250c7c4c0930d"
+ },
+ "assets/rules-mixed-beach-volleyball-2.webp": {
+  "dhash": "581828dc9cce8a85",
+  "sha256": "700b176cb3157627d2b2bf24a928aa8155bd13de1b6f6bd3ab6c1a90b99e43cf"
+ },
+ "assets/rules-mixed-beach-volleyball-3.webp": {
+  "dhash": "1f9e9c190b3337ad",
+  "sha256": "730534ebe9682253d3fba149eac9995b5cb3b295bf7acd74f8c4f3d5a96ad089"
+ },
+ "assets/rules-netball-crossover-1.webp": {
+  "dhash": "82922015ddc8d8cd",
+  "sha256": "f52f34cbe2ba0a2afc811f8b9e5f77e55dab0649afd1a7799a199213ee003edc"
+ },
+ "assets/rules-netball-crossover-2.webp": {
+  "dhash": "41606227a6ae8e85",
+  "sha256": "e7aa88d57e972e115adee2289b9cd30920753a0321af587a4ba9309c5b3b01b9"
+ },
+ "assets/rules-netball-crossover-3.webp": {
+  "dhash": "040480242524e4e3",
+  "sha256": "4bef225267fa4b80d07b58aac4a3d7bd8b8c07285d6bc1c8d7069ef860dab08d"
+ },
+ "assets/rules-pickleball-1.webp": {
+  "dhash": "d547465633331b0b",
+  "sha256": "2785d44e52ceaaa4370b1c9773a2d5f5d5e50d241b81219414a595648eab77b4"
+ },
+ "assets/rules-pickleball-2.webp": {
+  "dhash": "a1a67145454a0fa9",
+  "sha256": "d3365a18354b2f7c338923bec626acdf987fcf5dafa2fee071b2bf49eedc7bb3"
+ },
+ "assets/rules-pickleball-3.webp": {
+  "dhash": "179dd5d293d296d2",
+  "sha256": "bc5be5d45c74f590f1c0da528c44d28d2adad7ca747f45ae2f94849a17c5b977"
+ },
+ "assets/rules-roundnet-1.webp": {
+  "dhash": "0607288dcd99b19e",
+  "sha256": "080989959c51f1847d5ff906a1efe7fce71c138f08b9068196c5a91ce5632c28"
+ },
+ "assets/rules-roundnet-2.webp": {
+  "dhash": "92502a4bad9bb357",
+  "sha256": "c375899ff2b27fdbe0f746bd05f2884c84be03ec4e8be1facb19a79aca0e724b"
+ },
+ "assets/rules-roundnet-3.webp": {
+  "dhash": "1c44ccf6929686ce",
+  "sha256": "0a0da6c0ea936653b6a48f7dc5d66e63157851b89d11b7f4639d4c2f80890a0f"
+ },
+ "assets/rules-sand-trap-chip-a-thon-1.webp": {
+  "dhash": "44cc91136263c391",
+  "sha256": "aa6268713bc1e46378412c59758537fcac0518ddd0be9bc67d91b45f26bb15ec"
+ },
+ "assets/rules-sand-trap-chip-a-thon-2.webp": {
+  "dhash": "1130234dd5d30225",
+  "sha256": "a3067d3d64ace0188919df3d63458ee4604643ba5093876dd1f339cfb874af64"
+ },
+ "assets/rules-sand-trap-chip-a-thon-3.webp": {
+  "dhash": "424017a7b129b627",
+  "sha256": "f04f90a2aeaa413146bc8f9cc6c7356de5896e192d000ff0fd51bdb039334599"
+ },
+ "assets/rules-sumo-and-beach-wrestling-1.webp": {
+  "dhash": "c2c26333b4d4948c",
+  "sha256": "d43fa7f95cdff724c10a90e923c57482144c5822d9471a78448dce4438a15507"
+ },
+ "assets/rules-sumo-and-beach-wrestling-2.webp": {
+  "dhash": "d8c8d3b0cc68e8c8",
+  "sha256": "3342e2e1a5bf34da7b7acf94d152b19df83367b966c44ddac47bcddc3581e163"
+ },
+ "assets/rules-sumo-and-beach-wrestling-3.webp": {
+  "dhash": "caaf890ba6a42c0e",
+  "sha256": "4bc38eb4261ee7654e28f54954980a1e1ebce414ad1e73983dac3b2142f99ddb"
+ },
+ "assets/rules-touch-football-1.webp": {
+  "dhash": "1643d09496968e89",
+  "sha256": "c2fd94b9559f8c47cc91963b055c9a7579c834bb9049a47b41f6674158473071"
+ },
+ "assets/rules-touch-football-2.webp": {
+  "dhash": "101645cd9c8cccac",
+  "sha256": "937ed70ddbb475f817e22d93a0f4190d1cfa8945e7af9dde1cfa5c62f22a0b68"
+ },
+ "assets/rules-touch-football-3.webp": {
+  "dhash": "881377e792cbebe1",
+  "sha256": "9b2b27a309ef87b65bcd822b3ce31141fa0756da573eaad60906fd7b08fd75fd"
+ },
+ "assets/rules-tug-of-war-1.webp": {
+  "dhash": "9b98dc5c4cae696c",
+  "sha256": "4865a32cab6c16d08573084e5fae9e15230b88d537cb893023f750afb725472e"
+ },
+ "assets/rules-tug-of-war-2.webp": {
+  "dhash": "133121464c0c33b7",
+  "sha256": "18b98419b972f569606166141f5d8e37aabc2cd5aa0d1943cad82b88803a88dc"
+ },
+ "assets/rules-tug-of-war-3.webp": {
+  "dhash": "01613737338e0f0f",
+  "sha256": "80b3290fd090f287e039f03809e66e3fe843dd0d0b89a0c3181c02ea1206c2c1"
+ },
+ "assets/rules-ultimate-and-flying-disc-1.webp": {
+  "dhash": "6c481ab6b2a8a464",
+  "sha256": "b5e85a250bcdf084711cf6e2bfc49b201d5423fea04c80330652f60529d4e436"
+ },
+ "assets/rules-ultimate-and-flying-disc-2.webp": {
+  "dhash": "cac87d788aa69693",
+  "sha256": "2bfddb05bd02d1e32e57a28b50bd9284ae624184cddb4d9fcd6a003e58fcac14"
+ },
+ "assets/rules-ultimate-and-flying-disc-3.webp": {
+  "dhash": "a7a6656d2c8d3d1d",
+  "sha256": "ae2824b5f4265540952fc2b0d4ac4110ef98b5b2cc0056f305000a9d5b402211"
+ },
  "assets/sandy-original-icon.png": {
   "dhash": "4d294b4b0f065327",
   "sha256": "5c676fc569de924dee6903f91172ad9d70129016626ace26a03f0f751006d22e"
