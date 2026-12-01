@@ -84,7 +84,7 @@ put('index.html','One island, many arenas','An ambitious mixed sand sports and c
     HOME_SESSIONS+
     section('THE CLUB WE COULD BUILD','A sporting island with room to grow','Think local weekly play, major invitationals, youth pathways, mixed leagues and international cultural exchange. Imagine a connected Dunwich (Goompi), Amity Point (Pulan) and Point Lookout (Mulumba) programme, with facilities chosen for fit and resilience.',cards([
       ('THE ANCHOR','Mixed beach volleyball','Social, club and high-performance pathways with flexible doubles and mixed formats.','hero-sports.webp','/sport-mixed-beach-volleyball.html'),
-      ('A BIG OPPORTUNITY','Flag football','A non-contact sport with significant US and Australian development behind it, and a Brisbane 2032 ambition.','flag-football-concept.webp','/flag-football.html'),
+      ('A BIG OPPORTUNITY','Flag football','A non-contact sport with significant US and Australian development behind it, and a Brisbane 2032 ambition.','flag-football-concept.webp','/sport-flag-football.html'),
       ('THREE TOWNS','Room for sport across the island','Complementary venues and portable equipment make the club useful across the island.','','/places.html')]))+
     section('A CAMPUS, NOT JUST A COURT','Sport, screen, market and culture','A tournament can flow into a local film screening, makers market or multicultural expo. A separate film club inside Sandy Sports gives creators their own programme and equipment stewardship.',cards([
       ('FACILITIES','Adaptable clubhouses','Demountable and extendable container modules, dressing rooms, showers, storage, lighting and event infrastructure.','hero-trust.webp','/facilities.html'),

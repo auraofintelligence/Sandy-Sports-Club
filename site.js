@@ -1,7 +1,7 @@
 const slug = (location.pathname.split('/').pop() || 'index.html');
 const here = slug.includes('.') ? slug : slug + '.html';
 const pages = [
-  ['index.html','Vision'],['sport-mixed-beach-volleyball.html','Beach volleyball'],['sports.html','All sand sports'],['flag-football.html','Flag football'],
+  ['index.html','Vision'],['sport-mixed-beach-volleyball.html','Beach volleyball'],['sports.html','All sand sports'],
   ['places.html','Three towns'],['programme.html','Events'],['film-club.html','Film club'],['news.html','Island news and live'],
   ['facilities.html','Facilities & assets'],['venue-hire.html','Hire the club'],['space-planner.html','Space planner'],
   ['grants.html','Grants & investment'],['store.html','Store'],['sponsors.html','Sponsors'],['donate.html','Donate & screen'],['join.html','Join / nominate'],
@@ -38,10 +38,10 @@ const sportMenu=[
   ['sport-sumo-and-beach-wrestling.html','Sumo and beach wrestling'],
   ['sport-island-made-formats.html','Your sport on sand']
 ];
-const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a><a href="/flag-football.html" ${here==='flag-football.html'?'aria-current="page"':''}>Flag football pathway</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
+const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
 const mainSectionFor = page => {
   if(page==='index.html')return 'index.html';
-  if(page==='sports.html'||page==='flag-football.html'||page.startsWith('sport-'))return 'sports.html';
+  if(page==='sports.html'||page.startsWith('sport-'))return 'sports.html';
   if(page==='places.html')return 'places.html';
   if(page==='image-gallery.html')return 'image-gallery.html';
   if(['facilities.html','space-planner.html','assets.html'].includes(page))return 'facilities.html';
@@ -101,12 +101,12 @@ const footerNav = footerSections.map(([title,items])=>`<nav aria-label="${title}
 document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<footer><div class="footer-top"><div><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>CLUB PROPOSAL</small></span></a><p>A club idea for sand sport, film nights and good times right across Straddie. We're not incorporated and nothing's built yet, but we're working on it.</p></div>${footerNav}</div><div class="footer-bottom"><span>Still a proposal · Not an incorporated club yet, and no site is locked in.</span><span>Quandamooka Country · Minjerribah / North Stradbroke Island</span></div></footer><button class="guide-button" id="guide-button" aria-expanded="false" aria-controls="guide-panel"><img src="/assets/mozzie.webp" alt=""><span>Ask Mozzie</span></button><aside class="guide-panel" id="guide-panel" hidden><button class="guide-close" id="guide-close" aria-label="Close guide">×</button><img src="/assets/mozzie.webp" alt="Mozzie, Sandy Sports mascot"><h2>G'day, I'm Mozzie.</h2><p>Have a look at the sports and the three towns, or tell us what you reckon.</p><a href="/sports.html">Sports catalogue</a><a href="/places.html">Three towns</a><a href="/film-club.html">Film club</a><a href="/clubhouse.html">Clubhouse</a><a href="/join.html">Get involved</a></aside>`);
 const route=(name,label)=>[name+'.html',label];
 const sportGuide=[
-  route('sport-flag-football','Flag football field guide'),
-  route('sport-touch-football','Touch football'),
   route('sport-beach-tennis-and-net-games','Beach tennis'),
   route('sport-pickleball','Pickleball'),
   route('sport-airbadminton','AirBadminton'),
   route('sport-roundnet','Roundnet'),
+  route('sport-flag-football','Flag football'),
+  route('sport-touch-football','Touch football'),
   route('sport-beach-football','Beach football'),
   route('sport-beach-rugby-league','Beach rugby league'),
   route('sport-beach-5s-rugby','Beach 5s rugby'),
@@ -134,7 +134,7 @@ const committeeGuide=[
 ];
 // Reading order follows a visitor's journey and includes each actual HTML page once.
 const pageGroups = [
-  ['Vision and sports',[route('index','Vision'),route('sports','All sand sports'),route('sport-mixed-beach-volleyball','Beach volleyball'),route('flag-football','Flag football pathway'),...sportGuide]],
+  ['Vision and sports',[route('index','Vision'),route('sports','All sand sports'),route('sport-mixed-beach-volleyball','Beach volleyball'),...sportGuide]],
   ['Places and facilities',[route('places','Three towns'),route('facilities','Facilities & assets'),route('venue-hire','Hire the club'),route('space-planner','Space planner'),route('assets','Equipment wish list')]],
   ['Events, film and backing',[route('calendar','What’s on'),route('programme','Events'),route('film-club','Film club'),route('news','Island news and live'),route('grants','Grants & funding'),route('store','Store'),route('sponsors','Sponsors'),route('donate','Donate & screen'),route('interest','Express interest')]],
   ['Member clubhouse',[route('join','Get involved'),route('member-join','Join free'),route('clubhouse','Club proposal'),route('member-home','My membership'),...memberGuide]],

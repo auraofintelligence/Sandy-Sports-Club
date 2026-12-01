@@ -9,7 +9,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {PUBLIC_FILES} from '../worker/public-assets.mjs';
 const root=new URL('..',import.meta.url).pathname;
-const FIRST_KEY_PAGES=['index','facilities','film-club','flag-football','programme','join','places','clubhouse','committee','members'];
+// Flag football has one page (1 Dec 2026): the old pathway page forwards to the sport guide, which now holds its cards.
+const FIRST_KEY_PAGES=['index','facilities','film-club','sport-flag-football','programme','join','places','clubhouse','committee','members'];
 // 26 Nov 2026: every card on every public page now has an image (new images only went on
 // cards that had none). The gallery page is a gallery, not a card page.
 const KEY_PAGES=[...new Set([...FIRST_KEY_PAGES,...PUBLIC_FILES.filter(f=>f.endsWith('.html')&&f!=='image-gallery.html').map(f=>f.replace(/\.html$/,'')).filter(p=>readFileSync(join(root,p+'.html'),'utf8').includes('<article class="card'))])];
