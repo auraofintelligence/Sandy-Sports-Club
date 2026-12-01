@@ -49,3 +49,6 @@
 
 /* Meet Mozzie on the home page: a looping buzz, paused on request or for reduced motion */
 .mozzie-story{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:2.5rem;align-items:center;max-width:900px;margin:0 auto}.mozzie-stage{display:grid;justify-items:center;gap:.4rem}.mozzie-stage img,.mozzie-stage canvas{width:100%;height:auto;max-width:260px}.mozzie-stage [hidden]{display:none!important}.mozzie-toggle{appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:44px}@media(max-width:640px){.mozzie-story{grid-template-columns:1fr;gap:1rem;text-align:center}.mozzie-stage img,.mozzie-stage canvas{max-width:200px}.mozzie-story .link-row{justify-content:center}}
+
+/* Facebook link in the footer */
+.footer-social{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;color:#fff;font-weight:650}.footer-social svg{color:#ffbf4f;flex:none}
