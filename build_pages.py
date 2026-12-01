@@ -36,7 +36,7 @@ def put(slug,title,description,content,script=''):
 
 
 from sport_rules import SPORT_RULES, EQUIP_ALT, TBC, JUNIOR
-SURVEY_SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Your sport on sand']
+SURVEY_SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Beach bocce','Your sport on sand']
 def survey_card(title_for):
     return cards([('SPORTS SURVEY','Sports interest survey',f'Tell the organisers which sports you want first{title_for}, and whether you want casual play, regular training or regional competition. No names or emails.','','/sports.html#survey')])
 def survey_form():
@@ -119,6 +119,7 @@ sports=[
  ('🏉','AFL crossover','AFL clubs can explore sand conditioning, marking drills and modified beach exhibitions.'),
  ('🏃','Fitness and movement','Sand conditioning, mobility and training camps with competent supervision.'),
  ('🏓','Pickleball',"Try pickleball paddle skills, soft volleys and social doubles drills on the sand."),
+ ('⚪','Beach bocce',"Bowls for the sand. Roll your ball closest to the little white one. Kids to grandparents can play together."),
  ('✨','Island-made formats','Roundnet, modified games and new ideas on a shared programme.')]
 sports=[(f'SPORT {i:02d}',title,copy) for i,(_,title,copy) in enumerate(sports,1)]
 put('sports.html','Sports catalogue','Sand sport and training formats with mixed beach volleyball at the heart.',
@@ -392,6 +393,7 @@ sport_skills={
  'AirBadminton':('Serve and place','Wind-aware flight, movement and doubles coordination bring another net sport to the programme.'),
  'Beach tennis':('Rally and react','Footwork, serve, volley and inclusive social rotations can use adaptable net infrastructure.'),
  'Pickleball':('Paddle control and soft volleys',"Practise paddle control, soft volleys, controlled drives and calling the ball in doubles. Local pickleball players and coaches could help refine the sand drills after the first sessions."),
+ 'Beach bocce':('Roll, lob and knock',"Practise rolling to the pallino, lobbing over a blocking ball and knocking an opponent’s ball away. Lawn bowlers and keen family players could help set up the first sand drills."),
  'Ultimate and flying disc':('Throw and move','Passing, catching, spacing and self-officiation support mixed team play.'),
  'Beach handball':('Pass, leap and defend','Sand movement, receiving and team shape can be taught before exhibitions.'),
  'Netball crossover':('Pass and pivot','Existing netball clubs can decide how to adapt footwork, spacing, shooting and mixed social formats to sand.'),

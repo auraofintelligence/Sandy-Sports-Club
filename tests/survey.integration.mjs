@@ -99,7 +99,7 @@ test('Webmaster and Secretary see tallies by sport and goal and can export CSV; 
  const vb=t1.bySport.find(s=>s.sport==='Mixed beach volleyball'),flag=t1.bySport.find(s=>s.sport==='Flag football');
  assert.deepEqual(vb.goals,{casual:0,training:0,compete:2});assert.equal(vb.firstChoice,1);assert.equal(vb.averageRank,1.5);
  assert.deepEqual(flag.goals,{casual:1,training:0,compete:1});
- assert.equal(t1.bySport.length,16);
+ assert.equal(t1.bySport.length,17);
  assert.deepEqual(t1.towns.map(x=>x.value).sort(),['Amity','Visitor']);
  const res=await f.request('web','/api/committee/survey.csv');
  assert.equal(res.status,200);assert.match(res.headers.get('content-type'),/text\/csv/);assert.match(res.headers.get('content-disposition'),/attachment/);

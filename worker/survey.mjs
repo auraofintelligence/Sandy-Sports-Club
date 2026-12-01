@@ -9,7 +9,7 @@ import {stableId} from './meetings.mjs';
 import {verifyTurnstile} from './people.mjs';
 import {quarantine,sourceHash} from './nominations.mjs';
 
-export const SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Your sport on sand'];
+export const SPORTS=['Mixed beach volleyball','Flag football','Beach cricket','Beach football','Beach rugby league','Beach 5s rugby','AirBadminton','Beach tennis','Ultimate and flying disc','Beach handball','Netball crossover','AFL crossover','Fitness and movement','Sand-trap chip-a-thon','Pickleball','Beach bocce','Your sport on sand'];
 const EARLIER_SPORTS=['Beach tennis and net games','Tennis and pickleball crossover'];
 export const OTHER_LIMIT=200;
 const cleanOther=v=>field(v,OTHER_LIMIT).replace(/\s+/g,' ').trim();

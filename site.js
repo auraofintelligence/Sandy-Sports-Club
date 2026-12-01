@@ -23,7 +23,7 @@ const sportMenu=[
   ['sport-ultimate-and-flying-disc.html','Ultimate and flying disc'],['sport-beach-handball.html','Beach handball'],
   ['sport-netball-crossover.html','Netball crossover'],['sport-afl-crossover.html','AFL crossover'],
   ['sport-fitness-and-movement.html','Fitness and movement'],
-  ['sport-sand-trap-chip-a-thon.html','Sand-trap chip-a-thon'],['sport-pickleball.html','Pickleball'],
+  ['sport-sand-trap-chip-a-thon.html','Sand-trap chip-a-thon'],['sport-pickleball.html','Pickleball'],['sport-beach-bocce.html','Beach bocce'],
   ['sport-island-made-formats.html','Your sport on sand']
 ];
 const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a><a href="/flag-football.html" ${here==='flag-football.html'?'aria-current="page"':''}>Flag football pathway</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
@@ -95,7 +95,7 @@ const sportGuide=[
   route('sport-airbadminton','AirBadminton'),route('sport-beach-tennis-and-net-games','Beach tennis'),
   route('sport-ultimate-and-flying-disc','Ultimate and flying disc'),route('sport-beach-handball','Beach handball'),
   route('sport-netball-crossover','Netball crossover'),route('sport-afl-crossover','AFL crossover'),
-  route('sport-fitness-and-movement','Fitness and movement'),route('sport-sand-trap-chip-a-thon','Sand-trap chip-a-thon'),route('sport-pickleball','Pickleball'),route('sport-island-made-formats','Your sport on sand')
+  route('sport-fitness-and-movement','Fitness and movement'),route('sport-sand-trap-chip-a-thon','Sand-trap chip-a-thon'),route('sport-pickleball','Pickleball'),route('sport-beach-bocce','Beach bocce'),route('sport-island-made-formats','Your sport on sand')
 ];
 const memberGuide=[
   route('member-sports','My sports'),route('member-training','Skills training'),route('member-calendar','Calendar'),

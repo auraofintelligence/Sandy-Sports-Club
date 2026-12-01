@@ -2,7 +2,7 @@ const examples={
   member:{
     overview:['My clubhouse','A sample member dashboard for three towns, sport and screen.','Mixed volleyball sign-on • Flag clinic interest • Summer film crew invitation'],
     calendar:['My calendar','Plan prospective sessions and invitations.','Volleyball social night • Three-town sports expo • Outdoor cinema'],
-    teams:['Sports and teams','Keep the whole sports catalogue within reach.','Volleyball • Flag football • Cricket • Football • Rugby • Netball • AFL crossover • Handball • Beach tennis • Pickleball • Ultimate'],
+    teams:['Sports and teams','Keep the whole sports catalogue within reach.','Volleyball • Flag football • Cricket • Football • Rugby • Netball • AFL crossover • Handball • Beach tennis • Pickleball • Bocce • Ultimate'],
     learning:['Coaching and skills','Record training interests and opportunities.','Coaching • Officiating • Camera • Editing • Event production'],
     film:['Film club','Join a separate creative desk within the sports club.','Local shorts • Festivals • Live sport broadcast • Skills transfer'],
     notices:['Notices','A local draft noticeboard.','Partner club conversations • Proposed venues • Founding meeting'],

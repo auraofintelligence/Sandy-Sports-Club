@@ -585,7 +585,8 @@ def apply(page, html):
 # Golf and pickleball images for the shared sand sports area.
 for _slug, _title in (
         ('sand-trap-chip-a-thon', 'Sand-trap chip-a-thon'),
-        ('pickleball', 'Pickleball')):
+        ('pickleball', 'Pickleball'),
+        ('beach-bocce', 'Beach bocce')):
     _page = f'sport-{_slug}.html'
     HERO[_page] = f'sport-{_slug}.webp'
     CARD[('sports.html', _title)] = f'card-sport-{_slug}.webp'
@@ -600,8 +601,12 @@ ALT.update({
     'card-sport-pickleball.webp': 'Concept image of two players volleying with pickleball paddles across a portable net on sand',
     'card-survey-sand-trap-chip-a-thon.webp': 'Concept image of a golfer checking a phone beside a chipping target in the sand',
     'card-survey-pickleball.webp': 'Concept image of a player checking a phone beside a pickleball paddle and sand court',
+    'sport-beach-bocce.webp': 'Concept image of players rolling bocce balls towards a small white pallino on flat sand',
+    'card-sport-beach-bocce.webp': 'Concept image of a family rolling bocce balls towards a white pallino on the beach',
+    'card-survey-beach-bocce.webp': 'Concept image of a player checking a phone beside a bocce ball and pallino on sand',
 })
 FIGURE_ALT.update({
     'equip-sand-trap-chip-a-thon.webp': 'Concept image of golf wedges, practice balls, a target hoop, flag and rake on sand',
     'equip-pickleball.webp': 'Concept image of solid pickleball paddles and perforated balls beside a low net on sand',
+    'equip-beach-bocce.webp': 'Concept image of two colours of bocce balls, a white pallino and a measuring tape on sand',
 })

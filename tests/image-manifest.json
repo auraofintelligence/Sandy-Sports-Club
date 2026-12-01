@@ -739,6 +739,10 @@
   "dhash": "00a58ca8aaaa3a4a",
   "sha256": "5c903a37b4c226fc7f927dd6eb8bc50dd7d3e4e7313fd125c03f555431d7aa30"
  },
+ "assets/card-sport-beach-bocce.webp": {
+  "dhash": "2048a6a5ed494a7c",
+  "sha256": "4c24dabdd5e182550ce96d12d9d6140b98e1bb019eed02953c3a5ad1f3ea4516"
+ },
  "assets/card-sport-beach-cricket-family.webp": {
   "dhash": "3291992d439ad9ca",
   "sha256": "e9a02b8dbce6e575e163c23f31e1231f0734e8e75b8bfdaad6b387e86303ca80"
@@ -887,6 +891,10 @@
   "dhash": "1d9ecdc9c8cc9c1e",
   "sha256": "8f601b7dbeb0df45004ddfec3fb15ae8cb992792a16e3af0c49a55be1e72a3e5"
  },
+ "assets/card-survey-beach-bocce.webp": {
+  "dhash": "436cac6a6ce86a7d",
+  "sha256": "df28aceb1f9201cf9e52cb745a6fcc3b31a0dfa6dbabd70bc6bab1fabee61972"
+ },
  "assets/card-survey-beach-cricket.webp": {
   "dhash": "c14ec2c3a2f3312e",
   "sha256": "067ed2d713bc660e23097f4bd70d5aed81d0b326e0e71b74d70ce3a57c22d9b1"
@@ -962,6 +970,10 @@
  "assets/equip-beach-5s-rugby.webp": {
   "dhash": "6064645024a492b0",
   "sha256": "e16e092e558653d092e1036834a1a3f4bfddb0269d5ff91e600f4cfe761371a3"
+ },
+ "assets/equip-beach-bocce.webp": {
+  "dhash": "c926d2c2d3c27c78",
+  "sha256": "a1c7a02790ee836b589309071f4fcc0be3c642fc5dc0b0d4a63607d0adf21a80"
  },
  "assets/equip-beach-cricket.webp": {
   "dhash": "4d54565672f0a6b4",
@@ -1294,6 +1306,10 @@
  "assets/sport-beach-5s-rugby.webp": {
   "dhash": "6575616d653d2d67",
   "sha256": "a8fe8d1e0b11e99e652461879fc2a90a8836e8b79a3dc42d356939e2f8ded0ae"
+ },
+ "assets/sport-beach-bocce.webp": {
+  "dhash": "000084234c9cca6d",
+  "sha256": "0e3ab308e1fe2cda527054032dd1297bc36dfdf74a31d441b482a25d6157b64a"
  },
  "assets/sport-beach-cricket.webp": {
   "dhash": "1c1b52822dc91f1f",

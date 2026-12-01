@@ -10,7 +10,7 @@ const read=p=>readFileSync(join(root,p),'utf8');
 const site=read('site.js'),css=read('pages.css');
 test('the sports menu links every sport page, its rules and equipment, and the survey',()=>{
  const sports=PUBLIC_FILES.filter(f=>/^sport-[\w-]+\.html$/.test(f));
- assert.equal(sports.length,16);
+ assert.equal(sports.length,17);
  for(const f of sports){
   assert.ok(site.includes(`['${f}',`),f+' missing from the sports menu');
   assert.match(read(f),/<section id="how-its-played" class="page-section/,f+' has no how-its-played anchor');
