@@ -46,3 +46,6 @@
 [data-site-header]:empty{display:block;min-height:118px;background:linear-gradient(#ffbf4f 0 30px,#102d40 30px)}
 @media(max-width:760px){[data-site-header]:empty{min-height:131px;background:linear-gradient(#ffbf4f 0 43px,#102d40 43px)}}
 @media(max-width:480px){[data-site-header]:empty{min-height:146px;background:linear-gradient(#ffbf4f 0 58px,#102d40 58px)}}
+
+/* Meet Mozzie on the home page: a looping buzz, paused on request or for reduced motion */
+.mozzie-story{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:2.5rem;align-items:center;max-width:900px;margin:0 auto}.mozzie-stage{display:grid;justify-items:center;gap:.4rem}.mozzie-stage img,.mozzie-stage canvas{width:100%;height:auto;max-width:260px}.mozzie-stage [hidden]{display:none!important}.mozzie-toggle{appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;min-height:44px}@media(max-width:640px){.mozzie-story{grid-template-columns:1fr;gap:1rem;text-align:center}.mozzie-stage img,.mozzie-stage canvas{max-width:200px}.mozzie-story .link-row{justify-content:center}}

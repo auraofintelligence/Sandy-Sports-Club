@@ -14,7 +14,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BASE = 'b1964e4'
 OUT = 'image-gallery.html'
 IMG = re.compile(r'\.(webp|png|jpe?g|gif|avif)$', re.I)
-BRAND = {'sandy-original-logo.png', 'sandy-original-icon.png', 'mozzie.webp'}
+BRAND = {'sandy-original-logo.png', 'sandy-original-icon.png', 'mozzie.webp', 'mozzie-buzz.webp'}
 
 
 def git(*a):

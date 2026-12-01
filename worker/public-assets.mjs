@@ -323,6 +323,7 @@ export const PUBLIC_FILES=Object.freeze([
  "assets/led-cinema-screen-campaign.webp",
  "assets/modular-led-concept.webp",
  "assets/mozzie.webp",
+ "assets/mozzie-buzz.webp",
  "assets/place-amity-point-reserve-council-map-640w.webp",
  "assets/place-amity-point-reserve-council-map.webp",
  "assets/place-amity-point-reserve-master-plan-640w.webp",

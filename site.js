@@ -248,3 +248,13 @@ if(!/^(club-admin|club-login)\.html$/.test(here))fetch('/api/news?live=1',{crede
  const a=document.createElement('a');a.href='/news.html#live';a.textContent='Watch';a.style.cssText='color:#fff;text-decoration:underline';
  bar.append(txt,a);document.querySelector('[data-site-header]')?.prepend(bar);
 }).catch(()=>{});
+
+// Meet Mozzie (home page): pause and play the buzz (a paused Mozzie is the frame on screen, held still),
+// still from the start for anyone who prefers reduced motion; the Ask Mozzie button opens the helper.
+(()=>{const img=document.getElementById('mozzie-motion'),still=document.querySelector('.mozzie-still'),btn=document.querySelector('.mozzie-toggle');
+ document.querySelectorAll('[data-open-mozzie]').forEach(b=>b.addEventListener('click',()=>document.getElementById('guide-button')?.click()));
+ if(!img||!still||!btn)return;
+ const hold=on=>{if(on){const c=still.getContext('2d');c.clearRect(0,0,still.width,still.height);c.drawImage(img,0,0,still.width,still.height);}still.hidden=!on;img.hidden=on;btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Play Mozzie':'Pause Mozzie';};
+ btn.hidden=false;btn.addEventListener('click',()=>hold(btn.getAttribute('aria-pressed')!=='true'));
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){img.loading='eager';img.complete?hold(true):img.addEventListener('load',()=>hold(true),{once:true});}
+})();

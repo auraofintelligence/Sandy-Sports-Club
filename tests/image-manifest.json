@@ -1259,6 +1259,10 @@
   "dhash": "0b03232343159494",
   "sha256": "4ee958fa1b2b73784c105ac71d16c09aeba1747d1f2ca863dbd34df3aaf2ee1f"
  },
+ "assets/mozzie-buzz.webp": {
+  "dhash": "171c337716931e0d",
+  "sha256": "58859cbade5511bc894d42e4e580725697b4ddf9ba618cd4a0cf384a71418ef5"
+ },
  "assets/mozzie.webp": {
   "dhash": "e870f2b0f178686a",
   "sha256": "961030ddd328196a2fca7061556df2a480dea655f46b23b49a675162873b232c"
