@@ -92,13 +92,13 @@ SPORT_VISUALS = {
         "alt": "AI concept scene: Adult oval rugby ball carrier running right while passing ball backwards left to teammate behind, casual sportswear, sand field with cones."
       },
       {
-        "title": "A touch stops the run",
-        "caption": "The proposed starter game uses touches. No tackling or grabbing.",
+        "title": "Warm up with touch",
+        "caption": "A quick game of touch to warm up. The real game is tackle.",
         "alt": "AI concept scene: Defender lightly touching ball carrier hip with open hand on sand, rugby oval ball visible in carriers hands, no flag belts."
       },
       {
         "title": "Ground it for a try",
-        "caption": "Put the ball down over the try line. After six touches, the other team gets the ball.",
+        "caption": "Put the ball down over the try line. After six tackles, the other team gets the ball.",
         "alt": "AI concept scene: Adult player bending to ground rugby league oval ball with hand pressing onto sand beyond rope try line near corner cone, no diving collision."
       }
     ]
