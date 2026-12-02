@@ -1,7 +1,15 @@
 from pathlib import Path
 from html import escape
+import argparse
 
 root=Path(__file__).resolve().parent
+parser=argparse.ArgumentParser(description='Preview the historical full-site templates. Existing maintained pages are not overwritten.')
+parser.add_argument('--output-dir',default='.preview/generated-pages')
+args=parser.parse_args()
+output=(root/args.output_dir).resolve()
+if output==root or root not in output.parents or output.relative_to(root).parts[0] in {'.git','.consolidation','.agents','.codex'}:
+    parser.error('Choose a separate output folder inside this project, such as .preview/generated-pages.')
+output.mkdir(parents=True,exist_ok=True)
 pages={}
 
 def hero(kicker,title,summary,image):
@@ -51,33 +59,15 @@ def survey_form():
      '<label>How often would you play? (optional)<select name="frequency">'+opt(['Weekly or more','A few times a month','About once a month','A few times a year','Not sure yet'])+'</select></label>'
      '<label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label><div class="wide" id="survey-verify" hidden></div></div>'
      '<button class="button coral" type="submit" id="survey-submit">Send my answers</button><p class="form-tip" id="survey-status" role="status">We do not ask for your name, email or contact details.</p></fieldset></form>')
-def junior_info(title):
-    j=JUNIOR[title]
-    if j:
-        fmt=f'<p class="rules-format"><strong>Junior friendly format</strong>. {j[0]} On sand, the Sandy Sports version would be a club format, to be confirmed.</p><p class="rules-source">Source: <a href="{j[1][1]}" rel="noopener">{j[1][0]}</a></p>'
-    else:
-        fmt='<p class="rules-format tbc"><strong>Junior friendly format: club format, to be confirmed</strong>. The club would agree a modified junior format with coaches, players and families.</p>'
-    steps=('<dl class="rules-list">'
-      '<div><dt>Proposed age groups</dt><dd>Juniors 8 to 12 and teens 13 to 17, alongside open, masters and family sessions. Age groups are to be confirmed.</dd></div>'
-      '<div><dt>1. Fun first</dt><dd>Come and try sessions and modified games that build skills and confidence.</dd></div>'
-      '<div><dt>2. Squad training</dt><dd>Regular training with qualified coaches for juniors and teens who want more.</dd></div>'
-      '<div><dt>3. Regional competition</dt><dd>Entering regional events through the sport\'s official competitions and partner clubs.</dd></div>'
-      '<div><dt>Brisbane 2032</dt><dd>About five and a half years away, the Games can be an aspiration for a teen training today. Selection runs through each sport\'s national body, not every sport here is on the Olympic programme, and the club does not claim a pathway to the Games.</dd></div>'
-      '</dl>')
-    return section('JUNIORS AND YOUTH','Juniors and youth pathway','Sandy Sports is meant to be a safe, all ages club. This is a proposed pathway, not an official one.',fmt+steps+'<p class="rules-source">The club\'s child safe policy is being developed.</p>','sunny')
+from sport_content import render_rules, render_juniors
+
 def sport_info(title,slug):
     r=SPORT_RULES[title]
-    tbc=r['format']==TBC
-    badge=f'<p class="rules-format{" tbc" if tbc else ""}"><strong>{r["format"]}</strong>'+('. Details below are a starting point for the club to settle with players and partner clubs.' if tbc else '. Summary only; the official rules are the source.')+'</p>'
-    rules='<dl class="rules-list">'+''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k,v in r['rules'])+'</dl>'
-    src=f'<p class="rules-source">Source: <a href="{r["source"][1]}" rel="noopener">{r["source"][0]}</a></p>'
-    li=lambda xs:'<ul>'+''.join(f'<li>{x}</li>' for x in xs)+'</ul>'
-    equip=(f'<div class="equip-grid"><div class="equip-lists"><div><h3>The club provides</h3>{li(r["provides"])}</div><div><h3>Players bring</h3>{li(r["bring"])}</div></div>'
+    li=lambda xs:'<ul>'+''.join(f'<li>{escape(x)}</li>' for x in xs)+'</ul>'
+    equip=(f'<div class="equip-grid"><div class="equip-lists"><div><h3>Planned club gear</h3>{li(r["provides"])}</div><div><h3>Bring with you</h3>{li(r["bring"])}</div></div>'
            f'<figure class="feature-figure equip-figure"><img src="/assets/equip-{slug}.webp" alt="Concept image of {EQUIP_ALT[title]}" loading="lazy"><figcaption>Concept image. Actual club equipment is to be confirmed.</figcaption></figure></div>')
-    return (section('THE GAME','About '+title,r['about'])+
-            section("HOW IT'S PLAYED","How it's played",'The essentials at a glance: team size, scoring, game length, the court or field, and the key rules.',badge+rules+src,'alt').replace('<section class="page-section','<section id="how-its-played" class="page-section',1)+
-            junior_info(title)+
-            section('EQUIPMENT','Equipment','What the club would provide and what players bring. Lists are proposals until the club is formed and equipment is funded.',equip))
+    return (section('THE GAME','About '+title,r['about'])+render_rules(title,slug)+render_juniors(title)+
+            section('EQUIPMENT','Equipment','Planned club gear and your own essentials. Check the session listing for what is supplied before you head over.',equip))
 
 put('index.html','One island, many arenas','An ambitious mixed sand sports and cultural club proposal across Dunwich (Goompi), Amity Point (Pulan) and Point Lookout (Mulumba).',
     hero('MINJERRIBAH · NORTH STRADBROKE ISLAND','One island.<br>Three towns.<br>World-class possibilities.','A proposed network of adaptable sand sport facilities, clubhouses and cultural spaces. Mixed beach volleyball leads, with flag football, cricket, rugby and more sharing the surface. Island clubs keep their identities and gain another arena.','hero-home.webp')+
@@ -93,7 +83,7 @@ put('index.html','One island, many arenas','An ambitious mixed sand sports and c
     section('CLUBHOUSE SYSTEMS','People and an operating system','Explore proposed member, committee and Webmaster areas adapted from the Point Lookout Fishing Club clubhouse. The demo records are examples; Sandy Sports has not opened membership or appointed officers.',cards([
       ('MEMBERS','A home for players','Teams, calendar, notices, learning, family profiles, competitions and cross-club invitations.','','/members.html'),
       ('COMMITTEE','Organise together','Agendas, decisions, jobs, facilities, grant evidence, assets and programmes by role.','','/committee.html'),
-      ('WEBMASTER','Keep it coherent','Content review, accounts, permissions, publication, audits and an isolated demo workspace.','','/webmaster.html')]))+
+      ('WEBMASTER','Keep the site running','Content review, accounts, permissions, publication, audits and an isolated demo workspace.','','/webmaster.html')]))+
     section('BRISBANE 2032 HORIZON','Build an island-scale legacy','Training camps, mixed competitions, school-to-club pathways and sand sport expos can connect island participation to the wider sporting decade. No Games venue designation or organiser relationship is claimed.','<div class="link-row"><a class="button coral" href="/sports.html">Explore every sport</a><a class="button outline" href="/places.html">Explore the sites</a><a class="button outline" href="/clubhouse.html">Open the clubhouse map</a></div>','sunny')+
     section('HAVE YOUR SAY','Which sports should come first?','A short, anonymous survey will help the organisers decide which sports to start with and how people want to play.',survey_card(''))+
     section('JOIN THE BUILD','Nominate, organise, back the assets','Summer is a chance to assemble the founding team, partner clubs and first programme. Put your hand up for membership, a committee role, a film crew, a sport desk or a founding contribution.','<div class="link-row"><a class="button coral" href="/join.html">Nominate to join</a><a class="button outline" href="/donate.html">Explore the screen campaign</a></div>'))
@@ -122,7 +112,7 @@ sports=[
  ('⚪','Beach bocce',"Bowls for the sand. Roll your ball closest to the little white one. Kids to grandparents can play together."),
  ('🚩','Beach flags and sprints','Beach flags, sprints and relays from surf lifesaving. Lie down, jump up, and race for a flag.'),
  ('🪢','Tug of war','One rope, two teams and a line in the sand. Great for team challenges between clubs, pubs and schools.'),
- ('🤼','Sumo and beach wrestling','Inflatable sumo suits for a laugh, with beach wrestling as the real sport underneath. All in a sand circle.'),
+ ('🤼','Sumo and beach wrestling','Padded-suit fun and coached beach wrestling: two separate activities, each with its own setup and rules.'),
  ('✨','Island-made formats','Your sport on sand: new ideas and modified games on a shared programme.')]
 sports=[(f'SPORT {i:02d}',title,copy) for i,(_,title,copy) in enumerate(sports,1)]
 put('sports.html','Sports catalogue','Sand sport and training formats with mixed beach volleyball at the heart.',
@@ -261,8 +251,8 @@ put('committee.html','Committee desk demo','Meeting, roles, events, grants, asse
     section('COMMITTEE WORKSPACE','Organise the whole proposal','Meetings, role duties, events, actual grant leads, equipment wishes, member safeguards, film, publishing and handover are separate working desks. Records you add in this public demo stay in your own browser.',workspace('committee',committee_links)),'club-tools.js')
 
 put('webmaster.html','Webmaster and demo','Separate proposed real Webmaster access from an isolated public demonstration.',
-    hero('WEBMASTER WORKSPACE','Two doors. Different authority.','The real Webmaster role is for verified club administration when an entity and secure server are ready. The demo below shows a sample dashboard with no live authority.','hero-trust.webp')+
-    section('REAL ACCOUNT','Server-side access, when activated','A real Webmaster account should use individual credentials, server-side roles, session expiry, a private audit trail, account invitations and recovery. It must not share the demo database or expose member records in static files. No real account has been issued on this proposal site.', '<div class="callout"><strong>Current status:</strong> This Cloudflare deployment is a static proposal. A real account cannot safely be offered until a Worker, private database, secret and account activation are deployed and tested.</div>','sunny')+
+    hero('WEBMASTER WORKSPACE','Two doors. Different authority.','The Webmaster uses a private account to manage site access and support the organisers. The public demo below uses fictional records and has no authority to act for the club.','hero-trust.webp')+
+    section('REAL ACCOUNT','Private access for authorised organisers','Authorised organisers use their own sign-in accounts. Access follows the role, changes are recorded, and member records stay private. Use My Clubhouse for shared work; use the demo only to explore examples.', '<div class="callout"><strong>Current status:</strong> This Cloudflare deployment is a static proposal. A real account cannot safely be offered until a Worker, private database, secret and account activation are deployed and tested.</div>','sunny')+
     section('OWNER REVIEW','Image gallery','Every image on the site in one place: the originals from before the image refresh, every newer image, where each one is used and whether it is live now, removed or unused. Originals and their replacements sit side by side.','<div class="link-row"><a class="button outline" href="/image-gallery.html">Open the image gallery</a></div>')+
     section('DEMO ACCOUNT','Try the Webmaster view safely','This is a public demonstration using fictional data stored locally in your browser. No password is requested or accepted; it cannot see or change another visitor\'s records.',workspace('webmaster',[('overview','Demo overview'),('pages','Pages and publication'),('accounts','Demo access'),('audit','Audit trail'),('handover','Handover')])),'workspace.js')
 
@@ -306,15 +296,15 @@ member_sections=[
   ('FIELD CODES','A different surface','Flag, cricket, football and rugby formats need their own layouts and partner club agreements.'),
   ('OTHER GAMES','Variety on sand','Handball, net games, ultimate, netball crossover and island-made formats.'),
  ]),
- ('training','Skills and learning','A practical school-to-club skills catalogue','Players, coaches, officials and media crews can share training paths. Learning activities are proposals and need qualified leaders, safeguarding and suitable facilities.','hero-youth-elders.webp','learning',[
+ ('training','Skills and learning','Learn a useful skill, then put it into practice','Learn to play, coach, score, film or help run an event. Proposed sessions need suitable leaders, equipment and space. Check the listing for ages, experience and what to bring.','hero-youth-elders.webp','learning',[
   ('ON SAND','Coaching and movement','Volleyball technique, safe sand conditioning, first aid and modified games.'),
   ('OFFICIATING','Run the competition','Rules, scoring, tournament desk and event volunteer training.'),
   ('MEDIA','Tell the story','Camera, editing, live mixing, commentary, captions and production roles.'),
  ]),
  ('calendar','Calendar and availability','One programme across three towns','A member calendar can combine weekly sport, visiting club sessions, film nights, markets and festivals, with weather and venue changes communicated clearly.','hero-markets.webp','calendar',[
-  ('SPORT','Training and matches','Town, format, capacity, organiser and equipment are visible before sign-on.'),
-  ('SCREEN','Film and live sport','Screenings and broadcasts list rights, crew and access arrangements.'),
-  ('VOLUNTEERS','Availability','Offer a shift, see the run sheet and know who is responsible.'),
+  ('SPORT','Training and matches','Check the place, game format, available spots, organiser and equipment before signing up.'),
+  ('SCREEN','Film and live sport','Listings explain the film or stream, access details and the crew involved.'),
+  ('VOLUNTEERS','Availability','Offer a shift, check the day plan and know who to ask for help.'),
  ]),
  ('film','Film club membership','A creative home inside the sports club','Members can join the distinct Sandy Sports Film Club to programme cinema, support festivals, create island media and help broadcast sport.','hero-film.webp','film',[
   ('CINEMA','Screening circle','Film selection, permissions, accessible captions and community discussion.'),
@@ -322,20 +312,20 @@ member_sections=[
   ('LIVE','Sport television','Camera, audio, commentary, replays and media rights across sand sport and club crossovers.'),
  ]),
  ('crew','Event and media crew','Make the tournament and festival work','An eight-week summer window could bring sport, film and markets together when dates, hosts and permissions are ready. Members can offer defined crew roles.','hero-trust.webp','notices',[
-  ('GAMES','Court and field crew','Setup, scoring, hydration, equipment and pack-down.'),
-  ('FILM','Screen and broadcast crew','Rigging by qualified people, switching, captions and rights checks.'),
-  ('MARKET','Visitor experience','Stalls, circulation, waste, hospitality and accessibility.'),
+  ('GAMES','Court and field crew','Set up, keep score, check water and gear, then pack down together.'),
+  ('FILM','Screen and broadcast crew','Qualified people handle screen supports; the crew helps with cameras, sound, captions and permissions.'),
+  ('MARKET','Visitor experience','Welcome visitors, help people get around, support stalls and keep the site tidy.'),
  ]),
- ('equipment','Shared equipment','A fleet for the entire island','Members can request, book and return shared nets, balls, field kits, screens and production gear when an asset custodian and a real inventory system are appointed.','hero-funding.webp','equipment',[
-  ('SPORT','Courts and fields','Portable systems with inspection and replacement schedules.'),
+ ('equipment','Shared equipment','Shared gear, looked after together','The aim is to share nets, balls, screens and media gear between towns. Before lending starts, each item needs a person looking after it, a booking process and clear return arrangements.','hero-funding.webp','equipment',[
+  ('SPORT','Courts and fields','Portable gear, checked regularly and replaced when needed.'),
   ('SCREEN','Modular LED','Main cinema wall or smaller mobile displays with trained operators.'),
-  ('CARE','Custody and maintenance','A clear owner, booking, transport, insurance and repair process.'),
+  ('CARE','Custody and maintenance','Know who looks after the item, when it is available, how to move it and what to do if it needs repair.'),
  ])]
 committee_sections=[
- ('governance','Governance and meetings','Founding decisions with visible follow-through','An inaugural committee can adopt roles, a constitution, meeting cadence, quorum rules, conflict declarations, minutes and a handover plan. Example records remain in the browser demo.','hero-trust.webp','meetings',[
-  ('DECIDE','Agendas and minutes','Record motions, evidence, responsible person and due date.'),
+ ('governance','Governance and meetings','Agree the plan, record the decision, follow it through','An inaugural committee can adopt roles, a constitution, meeting cadence, quorum rules, conflict declarations, minutes and a handover plan. Example records remain in the browser demo.','hero-trust.webp','meetings',[
+  ('DECIDE','Agendas and minutes','Record what was proposed, what was decided, who will act and when.'),
   ('SHARE','Officer roles','Chair, secretary, treasurer and working groups with backup people.'),
-  ('REVIEW','Policies and consent','Membership, youth safeguarding, cultural permissions and privacy.'),
+  ('REVIEW','Policies and consent','Membership, child safety, cultural permissions and privacy.'),
  ]),
  ('sport','Sport operations','A desk for every code and partner club','Volleyball leads the programme while each format has its own space, equipment, qualified people, insurance and agreement with island clubs.','hero-sports.webp','jobs',[
   ('SCHEDULE','League and tournament design','Mixed competition formats, officials, weather changes and venue allocations.'),
@@ -347,30 +337,30 @@ committee_sections=[
   ('PRODUCTION','Run sheets','Site lead, sport leads, media crew, suppliers, accessibility and pack-down.'),
   ('REGIONAL','Olympic decade','Training camps and expos can seek relationships without claiming Games status.'),
  ]),
- ('film','Film club governance','Distinct editorial authority in shared club systems','The film club can elect a working group, manage its programme and production rights, and share facilities, safeguarding, asset custody and finance with the wider committee.','hero-film.webp','film',[
-  ('EDITORIAL','Programming','Local, Indigenous-led and multicultural work need their own permissions and decision paths.'),
-  ('PRODUCTION','Live broadcast','Rights, crews, equipment, bandwidth, commentary and player consent.'),
-  ('ASSETS','Screen operations','LED panels, rigging, transport, maintenance and supervised hire.'),
+ ('film','Film club governance','A film crew with its own creative voice','The film group would choose its programme and look after permission to show or share work. It would share facilities, finances and care for people and gear with the wider club.','hero-film.webp','film',[
+  ('EDITORIAL','Programming','Choose films with their makers and communities. Agree who can show, edit or share each work.'),
+  ('PRODUCTION','Live broadcast','Permission to broadcast, a capable crew, suitable gear, internet, commentary and player consent.'),
+  ('ASSETS','Screen operations','Screen panels, supports, transport, repairs and trained people to set them up.'),
  ]),
- ('funding','Grants and investment','A large opportunity register with accountable applicants','Work across Council, Queensland, federal, GCBF, Indigenous-led sport and arts, youth, foundations, sponsors and private investment, with separate budgets and acquittals.','hero-funding.webp','grants',[
-  ('PUBLIC','Grant evidence','Applicant, site tenure, outcomes, eligible costs, deadline and matched funds.'),
-  ('PRIVATE','Investment packs','Cash flows, community access, ownership, risk and exit terms.'),
+ ('funding','Grants and investment','Find funding and keep each application on track','Track grants, sponsors and other funding options. Record who can apply, what each grant could pay for, key dates and the spending report due afterwards.','hero-funding.webp','grants',[
+  ('PUBLIC','Grant evidence','Who applies, permission to use the site, the intended result, eligible costs, deadline and any contribution needed.'),
+  ('PRIVATE','Investment packs','Income, running costs, community access, ownership, risks and how a backer could leave the arrangement.'),
   ('DONATIONS','Screen campaign','Verified recipient, actual gifts, receipts and live reporting before collecting.'),
  ]),
- ('assets','Facilities and assets','A three-town infrastructure register','Compare Ballow Road, Cunningham Street, Amity Point (Pulan) and Point Lookout (Mulumba) without selecting land prematurely. Plan courts, fields, clubhouses, showers, lights, screens and transport as a system.','hero-nearby.webp','assets',[
-  ('VENUES','Site fit','Tenure, ecology, cultural heritage, access, utilities, neighbours and weather.'),
-  ('BUILD','Modular clubhouses','Extendable demountable modules, dressing rooms, showers and storage.'),
-  ('FLEET','Equipment stewardship','Procurement, custodian, loans, maintenance, replacement and insurance.'),
+ ('assets','Facilities and assets','Sites and shared gear across three towns','Compare the proposed sites in Dunwich, Amity Point and Point Lookout. Keep track of space, access, courts, clubrooms, shared gear and transport before a site is chosen.','hero-nearby.webp','assets',[
+  ('VENUES','Site fit','Who can use the land, the local environment, cultural heritage, access, services, neighbours and weather.'),
+  ('BUILD','Modular clubhouses','Clubrooms that can grow or move, with change rooms, showers and storage.'),
+  ('FLEET','Equipment stewardship','Buying, lending and caring for gear, with a named person responsible for each item.'),
  ]),
- ('members','Membership and welfare','A place for players, families and volunteers','Before real accounts open, adopt membership classes, eligibility, consent, safeguarding, complaints and privacy pathways, plus a process for committee nominations.','hero-youth-elders.webp','members',[
+ ('members','Membership and welfare','A place for players, families and volunteers','Welcome founding members and plan clear membership categories, guardian permission, child safety, privacy and a simple way to raise a concern. Explain how people can nominate for committee roles.','hero-youth-elders.webp','members',[
   ('WELCOME','Expression of interest','Follow up through the organiser email, then verify details privately.'),
-  ('PROTECT','Youth and family','Appropriate adults, consent, photography and clear incident response.'),
-  ('CONNECT','Volunteer care','Tasks, training, recognition and realistic workload.'),
+  ('PROTECT','Youth and family','Suitable supervision, guardian permission, photo choices and a clear person to contact about a concern.'),
+  ('CONNECT','Volunteer care','Clear jobs, useful training, a thank-you and a workload people can manage.'),
  ]),
  ('publishing','Webmaster and communications','Keep the site accurate as the club forms','The Webmaster role needs server-side account controls, editorial review and an audit trail. The demo is isolated; published programme information must identify the responsible organiser.','hero-trust.webp','overview',[
   ('PUBLISH','Content review','Proposed versus confirmed labels, source links, date checks and image rights.'),
-  ('ACCESS','Role management','Individual invitations, least privilege, expiry and recovery.'),
-  ('HANDOVER','Continuity','Repository, domain, backups, access logs and successor notes.'),
+  ('ACCESS','Role management','Individual accounts, access suited to each role, private invitations and help with account recovery.'),
+  ('HANDOVER','Continuity','Site files, the web address, backups and clear handover notes for the next person.'),
  ])]
 
 def role_page(prefix,item):
@@ -449,5 +439,5 @@ pages['index.html']=pages['index.html'].replace('</main>',section('THE FOUNDING 
 
 import image_plan
 for slug,html in pages.items():
-    (root/slug).write_text(image_plan.apply(slug,html),encoding='utf-8')
-print(f'Generated {len(pages)} proposal pages')
+    (output/slug).write_text(image_plan.apply(slug,html),encoding='utf-8')
+print(f'Generated {len(pages)} template previews in {output}. Review before replacing maintained pages.')

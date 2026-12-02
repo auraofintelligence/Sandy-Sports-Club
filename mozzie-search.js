@@ -51,7 +51,7 @@ export function search(q,limit=5){
 export function mount(panel){
  if(!panel||panel.querySelector('.mozzie-search'))return;
  const form=document.createElement('form');form.className='mozzie-search';form.setAttribute('role','search');
- form.innerHTML='<label for="mozzie-q">Ask Mozzie</label><div><input id="mozzie-q" type="search" placeholder="e.g. who approves a news story?" autocomplete="off"><button type="submit">Ask</button></div><div class="mozzie-results" aria-live="polite"></div>';
+ form.innerHTML='<label for="mozzie-q">Chasing something?</label><div><input id="mozzie-q" type="search" placeholder="Try volleyball, film club or joining" autocomplete="off"><button type="submit">Find it</button></div><div class="mozzie-results" aria-live="polite"></div>';
  const style=document.createElement('style');
  style.textContent='.mozzie-search{display:grid;gap:.35rem;margin:.6rem 0}.mozzie-search label{font-weight:800}.mozzie-search>div:first-of-type{display:flex;gap:.35rem}.mozzie-search input{flex:1;min-width:0;padding:.5rem .6rem;border:1px solid #c9dcd8;border-radius:10px;font:inherit}.mozzie-search button{padding:.5rem .8rem;border:0;border-radius:10px;background:#0d7a88;color:#fff;font-weight:800;cursor:pointer}.mozzie-results{display:grid;gap:.4rem}.mozzie-hit{display:block;padding:.5rem .6rem;border:1px solid #dbe9e5;border-radius:10px;background:#fff;color:inherit;text-decoration:none}.mozzie-hit small{display:block;font-size:.7rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#c2410c}.mozzie-hit strong{display:block}.mozzie-hit span{font-size:.86rem;color:#3f5a5f}';
  form.prepend(style);

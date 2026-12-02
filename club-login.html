@@ -1,11 +1,11 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102d40">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="any">
-<title>Shared club sign-in | Sandy Sports proposal</title>
+<title>Club sign-in | Sandy Sports proposal</title>
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/club-system.css">
 <script defer src="/site.js"></script><script type="module" src="/club-login.js"></script></head>
-<body><div data-site-header></div><main class="club-app" id="main"><div class="club-app-heading"><p class="eyebrow">SANDY SPORTS · SHARED CLUB SERVICES</p>
-<h1>Secure club sign-in</h1><p>For the future webmaster, reserved office holders and authorised club members. Sandy Sports remains a proposal; no accounts or memberships are automatically activated.</p></div>
+<body><div data-site-header></div><main class="club-app" id="main"><div class="club-app-heading"><p class="eyebrow">SANDY SPORTS · SIGN IN</p>
+<h1>Sign in to Sandy Sports</h1><p>For members and authorised organisers. Sandy Sports is still a proposed club; free founding member accounts and reserved officer accounts use separate joining steps.</p></div>
 <div id="auth-state" role="status" class="club-status">Checking whether the shared club service is connected…</div>
 <p><button type="button" id="club-exit-view">Exit an existing view-only session</button></p><div class="club-auth-layout">
 <section class="club-panel"><h2>Sign in</h2><form id="club-login">
@@ -13,13 +13,13 @@
 <label>Password<input type="password" name="password" autocomplete="current-password" minlength="7" required></label><p class="club-note">New here? <a href="/member-join.html">Join free</a>.</p>
 <button type="submit">Sign in</button></form>
 <p class="club-note">Members sign in with the username and password they chose when joining. Committee accounts are set up by the Webmaster.</p></section>
-<details class="club-panel" id="club-showcase-panel"><summary>Independent view-only Webmaster showcase</summary><p>Use the separate high-entropy access key supplied by the owner after the synthetic showcase is configured. Sign out of any real account first. The showcase never opens live member or committee records.</p><form id="club-showcase-login"><label>Showcase access key<input name="key" type="password" pattern="[a-f0-9]{64}" minlength="64" maxlength="64" autocomplete="off" required></label><button type="submit">Open synthetic showcase</button></form></details>
-<details class="club-panel" id="club-invite-panel"><summary>Activate a reserved account</summary><p>Only use a one-time invitation issued separately by the authorised webmaster. Invitations are currently disabled by default.</p>
-<form id="club-activate"><label>Private activation token<input name="token" autocomplete="off" spellcheck="false" pattern="[a-fA-F0-9]{64}" minlength="64" maxlength="64" required></label>
-<label>Choose a strong password<input name="password" type="password" minlength="7" maxlength="256" autocomplete="new-password" required></label>
+<details class="club-panel" id="club-showcase-panel"><summary>Private view-only Webmaster demo</summary><p>Use the private demo access key supplied by the owner. Sign out of any real account first. This separate demo uses fictional records.</p><form id="club-showcase-login"><label>Showcase access key<input name="key" type="password" pattern="[a-f0-9]{64}" minlength="64" maxlength="64" autocomplete="off" required></label><button type="submit">Open view-only demo</button></form></details>
+<details class="club-panel" id="club-invite-panel"><summary>Activate a reserved account</summary><p>Use the private, one-time invitation from the authorised Webmaster. If you have not received one, ask the organiser about the role first.</p>
+<form id="club-activate"><label>Invitation code<input name="token" autocomplete="off" spellcheck="false" pattern="[a-fA-F0-9]{64}" minlength="64" maxlength="64" required></label>
+<label>Choose your password<input name="password" type="password" minlength="7" maxlength="256" autocomplete="new-password" required></label>
 <button type="submit">Activate account</button></form></details>
-<details class="club-panel" id="club-recovery-panel"><summary>Recover an active account</summary><p>Use a private recovery link prepared by the real Webmaster. Recovery invalidates existing sessions and does not activate a reserved account.</p>
-<form id="club-recover"><label>Private recovery token<input name="token" autocomplete="off" spellcheck="false" pattern="[a-fA-F0-9]{64}" minlength="64" maxlength="64" required></label>
+<details class="club-panel" id="club-recovery-panel"><summary>Recover an active account</summary><p>Use a private recovery link prepared by the real Webmaster. Recovery signs out existing sessions and applies only to an account that is already active.</p>
+<form id="club-recover"><label>Recovery code<input name="token" autocomplete="off" spellcheck="false" pattern="[a-fA-F0-9]{64}" minlength="64" maxlength="64" required></label>
 <label>Choose a new password<input name="password" type="password" minlength="7" maxlength="256" autocomplete="new-password" required></label>
 <button type="submit">Recover account</button></form></details>
 <details class="club-panel" id="club-password-panel" hidden><summary>Change my password</summary><p>Sign in first. Changing your password signs out all your sessions. The real Webmaster can change their own password here without recreating the account.</p>

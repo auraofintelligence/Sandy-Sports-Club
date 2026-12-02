@@ -113,7 +113,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Make the tackle",
-        "caption": "Hold the ball carrier. They’ve got two seconds to pass.",
+        "caption": "Hold the ball carrier legally; they must pass within two seconds. Follow the coach\'s tackle and release instructions.",
         "alt": "AI concept scene: Defender closing on a rugby ball carrier on sand, one hand reaching in."
       },
       {
@@ -273,7 +273,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Take a mark",
-        "caption": "Catch a kick on the full for a mark, then play on or take your kick.",
+        "caption": "Catch an untouched kick that has travelled at least 15 m without landing, then take your kick or play on.",
         "alt": "AI concept scene: Adult man on sand catching oval Australian rules football with both hands above forehead after kick from teammate safely distant, no body contact or crowded contest."
       },
       {
@@ -378,7 +378,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Move the centre marker",
-        "caption": "In the proposed short game, bring the centre marker over your team's line. Stop together on the organiser's signal.",
+        "caption": "In the proposed short game, pull the agreed marker to the winning line. At the stop signal, ease the rope tension together.",
         "alt": "AI concept scene: Close wide view red centre ribbon tied to taut horizontal thick rope positioned just beyond marked line in sand, gloved adult pullers visible farther left and right, organiser with whistle well away from rope."
       }
     ]
@@ -388,12 +388,12 @@ SPORT_VISUALS = {
     "steps": [
       {
         "title": "Suit up and agree the stop",
-        "caption": "For the recreational sumo game, wear the padded suit and helmet and pair players by size.",
+        "caption": "For recreational sumo, follow the supplier\'s fitting instructions and match players within its age and size limits.",
         "alt": "AI concept scene: Two ADULTS of similar height wearing inflated padded recreational sumo suits and soft protective helmets standing in rope sand circle, adult supervisor in ordinary sportswear explaining stop signal with open hand."
       },
       {
         "title": "Keep it controlled",
-        "caption": "Use controlled pushes. No head-first charges and no grabbing heads or necks.",
+        "caption": "Follow the supervisor\'s instructions. No head-first charges or grabbing heads and necks.",
         "alt": "AI concept scene: Two smiling ADULTS in padded inflatable sumo suits and padded helmets gently pushing each other's padded shoulders with open hands inside rope circle on sand, no head contact."
       },
       {
@@ -438,7 +438,7 @@ def render_sport_visuals(slug):
         frames.append(f'<li><figure class="rules-step"><img src="{image}" alt="{escape(step["alt"], quote=True)}" width="768" height="512" loading="lazy" decoding="async"><figcaption><span class="rules-step-number" aria-hidden="true">{number}</span><strong>{escape(step["title"])}</strong><p>{escape(step["caption"])}</p></figcaption></figure></li>')
     return ('<!-- sport-rule-visuals:start -->'
             f'<div class="rules-visuals" data-sport-visuals="{slug}"><h3>Picture your first game</h3>'
-            '<p class="rules-visuals-intro">Three moments to help you picture a first session. AI concept scenes showing the starter game and its agreed adaptations. Check the format notes for the full rules.</p>'
+            '<p class="rules-visuals-intro">Three moments from the proposed starter game. AI concept scenes illustrate the main moves; read the captions and format notes as well.</p>'
             '<ol class="rules-visual-steps">' + ''.join(frames) + '</ol></div>'
             '<!-- sport-rule-visuals:end -->')
 

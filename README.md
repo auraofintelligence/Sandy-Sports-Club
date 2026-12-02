@@ -6,7 +6,13 @@ The digital clubhouse adapts the architecture and useful workflows of the Point 
 
 **Status: active development and founding review.** No incorporated club, elected committee, approved membership, adopted constitution, approved event, established venue or land tenure is asserted.
 
-**README updated: 1 December 2026. Source snapshot: 30 November 2026.**
+**README updated: 2 December 2026. Content review based on GitHub main from 2 December 2026.**
+
+## Public language and Mozzie
+
+Public copy uses plain Australian English for children, teens and adults. Explain the action first, identify proposed activities clearly, and keep competition rules distinct from club variations. Mozzie can be cheeky and quick, with recognisable island references; jokes must leave the instruction clear. See the [language review](docs/2026-12-02-language-review.md).
+
+Sport copy is shared in `sport_rules.py`, `sport_content.py` and `sport_visuals.py`. After editing it, run `python tools/refresh-sport-guides.py`; running it again should change no files. The historical whole-site templates now write to `.preview/generated-pages` by default, so they cannot overwrite maintained public pages. Review that output before copying any page into the live site.
 
 **Development acceptance:** [Master PLFC functional parity matrix](studio/PLFC-PARITY.md). Consult this before implementing or claiming any workflow complete; update its evidence as work proceeds.
 

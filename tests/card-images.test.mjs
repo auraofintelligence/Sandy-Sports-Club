@@ -57,18 +57,18 @@ test('every sport page explains how it is played and its equipment, with a sourc
  assert.equal(SPORT_PAGES.length,21);
  for(const f of SPORT_PAGES){
   const html=read(f),slug=f.slice(6,-5);
-  assert.match(html,/<h2>How it's played<\/h2>/,f+' has no How it\'s played section');
-  assert.ok(html.includes('<dt>Key rules</dt>'),f+' rules miss Key rules');
+  assert.match(html,/<h2>How to play<\/h2>/,f+' has no beginner rules section');
+  assert.ok(html.includes('<details class="rules-official">'),f+' rules miss the reference rules disclosure');
   assert.ok((html.match(/<dt>/g)||[]).length>=5,f+' needs team size, scoring or format, length, space and key rules');
-  assert.match(html,/<p class="rules-format( tbc)?"><strong>(Official format: [^<]+|Our own version, to be worked out)<\/strong>/,f+' does not say whether its format is official or to be confirmed');
-  assert.match(html,/<p class="rules-source">Source: <a href="https:\/\/[^"]+"/,f+' has no official rules source link');
+  assert.match(html,/<p class="rules-format( tbc)?"><strong>(Official format: [^<]+|Base game: [^<]+|Club format, to be confirmed)<\/strong>/,f+' does not identify its rule reference or proposed club format');
+  assert.match(html,/<p class="rules-source">Rule reference: <a href="https:\/\/[^"]+"/,f+' has no official rules source link');
   assert.match(html,/<h2>Equipment<\/h2>/,f+' has no Equipment section');
-  assert.ok(html.includes('<h3>The club provides</h3>')&&html.includes('<h3>Players bring</h3>'),f+' equipment lists missing');
+  assert.ok(html.includes('<h3>Planned club gear</h3>')&&html.includes('<h3>Bring with you</h3>'),f+' equipment lists missing');
   assert.ok(html.includes('<img src="/assets/equip-'+slug+'.webp" alt="Concept image of '),f+' has no own equipment concept image');
   assert.match(html,/<figcaption>Concept image\./,f+' equipment image is not labelled as a concept');
-  assert.match(html,/<h2>Kids and teens<\/h2>/,f+' has no juniors and youth pathway');
-  assert.match(html,/<strong>Junior friendly format<\/strong>\. [^<]+<\/p><p class="rules-source">Source: <a href="https:|<strong>Kid-friendly version: to be worked out<\/strong>/,f+' junior format must cite a source or say club format, to be confirmed');
-  assert.ok(html.includes("We're writing the club's child safe policy now."),f+' must say the child safe policy is being developed');
+  assert.match(html,/<p class="eyebrow">KIDS, TEENS AND FAMILIES<\/p>/,f+' has no junior and family guidance');
+  assert.match(html,/guardian permission/,f+' must explain junior participation requirements');
+  assert.match(html,/child safety arrangements/,f+' must explain the need for child safety arrangements');
   assert.match(html,/<h3><a href="\/sports\.html#survey">Sports interest survey<\/a><\/h3>/,f+' has no whole card survey link');
  }
  assert.match(read('index.html'),/<h3><a href="\/sports\.html#survey">Sports interest survey<\/a><\/h3>/,'home page has no survey card');

@@ -1,220 +1,553 @@
-"""Plain introductions to each sport: what it is, how it is played, and equipment.
-
-Official beach formats are summarised from the governing body rules linked as the source.
-Island-made and crossover formats are marked "Club format, to be confirmed" rather than
-inventing rules. Summaries are a friendly starting point, not the rulebook.
-"""
+"""Shared plain-language sport guides. Competition rules and proposed club variations stay distinct."""
 
 TBC = 'Club format, to be confirmed'
 
-SPORT_RULES = {
- 'Mixed beach volleyball': dict(
-  about='Beach volleyball is a two-a-side net game on sand. Teams have up to three touches to send the ball back over the net, and every rally wins a point. Sandy Sports would lead with mixed doubles: one woman and one man per side.',
-  format='Official format: FIVB beach volleyball',
-  rules=[('Team size','2 players per team, no substitutes. Mixed doubles pairs one woman and one man; that pairing is a club format.'),
-         ('Scoring','Rally point scoring. Sets are played to 21 points with a two point lead; a deciding third set is played to 15.'),
-         ('Match length','Best of three sets, usually around 40 to 60 minutes.'),
-         ('Court','16 m by 8 m on sand at least 40 cm deep, with a free zone around it. Net height 2.43 m for men and 2.24 m for women; the mixed net height is a club decision.'),
-         ('Key rules','Three team touches per side, no player touches the ball twice in a row (except after a block), no open hand tips or dinks, and teams switch ends every 7 points (every 5 in the third set).')],
-  provides=['Net, posts, antennae and boundary lines','Match balls','Coloured bibs for social play','Rakes, first aid kit and shade'],
-  bring=['Swimwear or light sports clothing','Sunglasses, hat and reef safe sunscreen','Water bottle','Sand socks if the sand is hot (optional)'],
-  source=('FIVB Official Beach Volleyball Rules 2025 to 2028','https://www.fivb.com/beach-volleyball/the-game/official-rules-of-the-games/')),
- 'Flag football': dict(
-  about='Flag football is non-contact American football. Instead of tackling, defenders stop the ball carrier by pulling a flag from their belt. It is fast, mixed friendly and joins the Olympic programme at Los Angeles 2028.',
-  format='Official format: IFAF 5v5 flag football',
-  rules=[('Team size','5 players on the field per team, with rolling substitutions.'),
-         ('Scoring','A touchdown is worth 6 points, followed by a try for 1 or 2 extra points from a set distance.'),
-         ('Match length','Two timed halves at IFAF events; local games are often shorter.'),
-         ('Field','50 yards by 25 yards with 10 yard end zones at each end. On sand, the field size is a club decision.'),
-         ('Key rules','No tackling, blocking or screening. Pulling the ball carrier\'s flag ends the play, and running plays are not allowed in the 5 yard no running zones before each end zone.')],
-  provides=['Flag belts in two colours','Footballs in adult and junior sizes','Cones and end zone markers','First aid kit and shade'],
-  bring=['Sports clothing without pockets','Sand socks or bare feet, as the session lead advises','Mouthguard (recommended)','Water bottle, hat and sunscreen'],
-  source=('IFAF Flag Football Rules (2026 edition, via USA Football)','https://resources.usafootball.com/assets/usawebsite/usa-football-flag-football-ifaf-full-rulebook-2026.pdf')),
- 'Beach cricket': dict(
-  about='Beach cricket is the relaxed, family friendly version of cricket played on sand with a soft ball. It suits festivals, club crossover days and mixed ages.',
-  format=TBC,
-  rules=[('Team size','Club format, to be confirmed. Social games often use 6 to 8 players a side.'),
-         ('Scoring','Runs as in cricket; the club would choose any tip and run or boundary variations.'),
-         ('Match length','Short timed or limited over games, to be confirmed.'),
-         ('Pitch and field','A pitch strip with stumps at each end and a marked boundary. The outfield needs its own safety buffer from spectators and other courts.'),
-         ('Key rules','The Laws of Cricket are the reference. Beach variations, such as soft balls only and underarm options for juniors, are to be confirmed by the sport lead.')],
-  provides=['Stumps and bails','Bats in several sizes','Soft cricket balls','Boundary markers, first aid kit and shade'],
-  bring=['Light sports clothing','Hat, sunglasses and sunscreen','Water bottle'],
-  source=('MCC Laws of Cricket','https://www.lords.org/mcc/the-laws-of-cricket')),
- 'Beach football': dict(
-  about='Beach soccer is football played barefoot on sand. Small teams, a short pitch and constant shots on goal make it spectacular, with plenty of bicycle kicks and volleys.',
-  format='Official format: FIFA and Beach Soccer Worldwide',
-  rules=[('Team size','5 players per team including the goalkeeper, with unlimited rolling substitutions.'),
-         ('Scoring','One goal is one point. A drawn game goes to 3 minutes of extra time, then penalties.'),
-         ('Match length','Three periods of 12 minutes, with a running clock that stops for set events.'),
-         ('Pitch','35 to 37 m long and 26 to 28 m wide, on soft sand.'),
-         ('Key rules','Played barefoot. No offside, and no scoring straight from kick-off. No walls at free kicks; the player fouled usually takes the kick. The goalkeeper restarts play by hand.')],
-  provides=['Goals and boundary markers','Beach soccer balls','Bibs and goalkeeper gloves','First aid kit and shade'],
-  bring=['Light sports clothing','Ankle supports or sand socks if you like them','Water bottle, hat and sunscreen'],
-  source=('FIFA beach soccer rules and how to play','https://www.fifa.com/en/tournaments/mens/beachsoccerworldcup/articles/beach-soccer-rules-guide-how-to-play')),
- 'Beach rugby league': dict(
-  about='It’s rugby league on sand. Same tackles, same six-tackle sets, with fewer players and a smaller field. Sandy Sports would invite league clubs down for skills days and show games alongside their home grounds.',
-  format='Official format: International Rugby League laws',
-  rules=[('Team size','13 a side in the full game, with interchanges. On sand, 5 to 7 a side.'),
-         ('Scoring','Try 4 points, conversion 2, penalty goal 2, field goal 1. Goals need posts, so beach games are usually tries only.'),
-         ('Tackles','Six tackles a set. The tackled player plays the ball with the foot, and the defence retreats 10 metres. After the sixth tackle, the ball goes to the other team.'),
-         ('Passing','Backwards only. A forward pass or a knock-on hands the ball to the other team.'),
-         ('Match length','Two 40-minute halves in the full game. Beach games run short halves to suit tournament days.'),
-         ('Key rules','High tackles, shoulder charges and lifting tackles are penalised. Juniors play to the NRL’s age-group rules.')],
-  provides=['Rugby league balls','Corner posts and boundary markers','Tags or bibs for touch formats','First aid kit and shade'],
-  bring=['Sports clothing','Mouthguard for any contact format','Water bottle, hat and sunscreen'],
-  source=('International Rugby League','https://www.internationalrugbyleague.com/')),
- 'Beach 5s rugby': dict(
-  about='Beach fives is World Rugby\'s sand version of rugby union: five a side, quick ten minute games and no set pieces, which makes it ideal for tournament days.',
-  format='Official format: World Rugby Beach Fives',
-  rules=[('Team size','No more than 5 players on the field per team, and up to 7 substitutes, with rolling substitutions.'),
-         ('Scoring','A try, worth 1 point, is scored by grounding the ball in the opponents\' in-goal area.'),
-         ('Match length','No more than 10 minutes, played as two halves of up to 5 minutes, with a short interval.'),
-         ('Field','31 m long and 25 m wide on sand, with 3 m in-goal areas. Organisers may vary the size.'),
-         ('Key rules','A tackle is made by holding the ball carrier, who must pass within two seconds. No scrums, rucks, mauls or lineouts, and no kicking in open play. A size 4 ball is used.')],
-  provides=['Size 4 rugby balls','Flags, tape or rope for the lines','Bibs','First aid kit and shade'],
-  bring=['Sports clothing','Mouthguard for contact games','Water bottle, hat and sunscreen'],
-  source=('World Rugby Laws: Beach Fives Rugby','https://passport.world.rugby/laws-of-the-game/modified-forms-t1-xrugby-beach-touch-tag/beach-fives-rugby/')),
- 'AirBadminton': dict(
-  about='AirBadminton is the outdoor game of badminton, created by the Badminton World Federation. A heavier, wind resistant AirShuttle and a longer court make it work on sand, grass or hard ground.',
-  format='Official format: BWF AirBadminton',
-  rules=[('Team size','Doubles (2 a side) or triples (3 a side). In triples, no player may hit two returns in a row.'),
-         ('Scoring','Rally point scoring. BWF recommends the best of five games to 11 points: at 10 all you need a two point lead, and at 12 all the next point wins.'),
-         ('Match length','Usually 20 to 30 minutes.'),
-         ('Court','16 m by 6 m, with a 2 m dead zone in front of the net on each side. Net height 1.45 m.'),
-         ('Key rules','The shuttle must clear the net and land beyond the dead zone on serve. Players change ends between games.')],
-  provides=['AirBadminton net and posts','AirShuttles','Racquets to borrow','Court lines, first aid kit and shade'],
-  bring=['Light sports clothing','Hat, sunglasses and sunscreen','Water bottle','Your own racquet if you have one'],
-  source=('BWF AirBadminton: how to play','https://development.bwfbadminton.com/airbadminton/how-to-play')),
- 'Beach tennis': dict(
-  about='Beach tennis is played with solid paddles and a softer ball over a high net on sand. The ball is played out of the air and must not bounce, so rallies are quick and social.',
-  format='Official format: ITF beach tennis',
-  rules=[('Team size','Usually doubles (2 a side). Singles uses a narrower court.'),
-         ('Scoring','Tennis scoring with no advantage: at 40 all, one deciding point wins the game. The match format, such as one set or best of three, is announced before the event.'),
-         ('Match length','Usually 30 to 60 minutes.'),
-         ('Court','16 m by 8 m for doubles (4.5 m wide for singles). Net height 1.70 m for women\'s and mixed play and 1.80 m for men\'s.'),
-         ('Key rules','The ball must not touch the sand on your side. One serve only per point.')],
-  provides=['Net, posts and court lines','Beach tennis balls','Paddles to borrow','First aid kit and shade'],
-  bring=['Light sports clothing','Sunglasses, hat and sunscreen','Water bottle','Your own paddle if you have one'],
-  source=('ITF Rules of Beach Tennis 2026','https://www.world.tennis/media/15548/rules-of-beach-tennis-2026.pdf')),
- 'Pickleball': dict(
-  about="Pickleball uses solid paddles, a perforated plastic ball and a low net. At Sandy Sports, we’d start with short paddle drills and social rallies on sand. The first sessions would help beginners get comfortable with the paddle, practise control and see what works on this surface.",
-  format=TBC,
-  rules=[("Team size","Start with pairs or doubles, rotating players through short drills."),
-         ("Scoring","For a first session, count consecutive returns together. Coaches can agree simple scoring before a social game."),
-         ("Session length","Try 10 to 15 minute rotations with a break between rounds."),
-         ("Court","Use a low portable pickleball net and flat boundary tape on level sand. Check the run-off space before setting the playing area."),
-         ("Key rules","The plastic ball bounces poorly on loose sand. Start rallies with gentle underarm feeds, return the ball in the air and use a marked no-volley zone to practise placement."),
-         ("Standard pickleball","On a firm court, a diagonal serve starts play and the ball must bounce once on each side before volleys. Standard side-out scoring is usually to 11, win by two. The marked non-volley zone is called the kitchen.")],
-  provides=["Borrowable solid pickleball paddles","Perforated pickleballs suited to outdoor use","Portable low pickleball net and flat boundary tape","First aid kit and shade"],
-  bring=["A pickleball paddle if you have one","Sports clothing and sand socks if you prefer","Water bottle, hat and sunscreen"],
-  source=("Pickleball Australia: how to play pickleball","https://www.pickleballaus.au/play/how-to-play-pickleball")),
- 'Beach bocce': dict(
-  about="Bocce is the Italian cousin of lawn bowls. Two teams take turns rolling balls as close as they can to a small target ball called the pallino. The balls have no bias, so they roll straight, and the game is made for soil, gravel and packed sand. At Sandy Sports, we’d keep it social and easy to join, and it’s a natural fit for lawn bowlers who fancy a game on the beach.",
-  format="Official format: Special Olympics bocce",
-  rules=[("Team size","Singles, doubles or teams of four. Singles players roll four balls each, doubles two each, and teams of four one each."),
-         ("Scoring","Only one team scores per frame: a point for each of its balls closer to the pallino than the nearest opposing ball. A tie for closest scores nothing. Games run to an agreed score, such as 12, or to time."),
-         ("Order of play","The player who rolls the pallino throws the first ball. After that, the team that isn’t closest keeps throwing until it takes the point or runs out of balls."),
-         ("Court","A competition court is about 18 metres long and 3.7 metres wide, on stone dust, dirt, clay, grass or artificial turf. The pallino has to land past halfway."),
-         ("Key rules","Balls are released underhand, below the waist, without touching the foul line until the ball is away. A ball thrown across the line is dead.")],
-  provides=["Bocce sets: eight balls in two colours and a pallino","Rope or tape for the court and a foul line","A measuring tape for close calls","First aid kit and shade"],
-  bring=["Your own bocce set if you have one","Comfy clothes, and sand socks if you like","Water bottle, hat and sunscreen"],
-  source=("Special Olympics: Bocce sport rules (2024)","https://media.specialolympics.org/resources/sports-essentials/sport-rules/Sports-Essentials-Bocce-Rules-2024.pdf")),
- 'Roundnet': dict(
-  about='Roundnet, often called Spikeball after the company that makes the sets, is a bit like beach volleyball shrunk down. Two teams of two stand around a small round net on the ground and hit the ball down onto it. There are no sides, so after the serve you can play from anywhere around the net. It’s fast, social and cheap to start, and the whole set fits in a backpack.',
-  format='Official format: International Roundnet Federation',
-  rules=[('Team size', 'Two teams of two. A three-a-side variation is also played.'), ('Scoring', 'Rally scoring: either team can win a point on any rally. Games are typically played to 11, 15 or 21, and won by two.'), ('Touches', 'Each team has up to three touches, alternating between teammates, to return the ball onto the net.'), ('Court', 'After the serve there are no boundaries: players can move and hit in any direction around the net.'), ('Key rules', 'The serve has to come cleanly off the net. A rally ends when the ball hits the rim, hits the ground, or isn’t returned onto the net within three touches.')],
-  provides=['Roundnet sets: round frame, legs and net', 'Regulation and soft beginner balls', 'Cones to mark clear space around each net', 'First aid kit and shade'],
-  bring=['Your own set if you have one', 'Sports clothes, and sand socks if you like', 'Water bottle, hat and sunscreen'],
-  source=('International Roundnet Federation: official rules', 'https://www.roundnetfederation.org/s/IRF-Rules-Final-Adopted-10212021.pdf')),
- 'Beach flags and sprints': dict(
-  about='Beach flags and sprints come from surf lifesaving, where they train speed and reflexes on soft sand. In beach flags, everyone lies face down facing away from a row of short batons, and there’s always one baton fewer than there are runners. On the whistle, you jump up, turn and race to grab one. Sprints and relays are straight races on the sand. They’re fun for all ages and work well alongside Point Lookout’s surf club.',
-  format='Official format: Surf Life Saving Australia beach events',
-  rules=[('Beach flags', 'Competitors lie face down, facing away from a row of batons buried in the sand about 15 to 20 metres away. There is always one baton fewer than competitors, and whoever misses out is eliminated each round.'), ('Beach sprint', 'A straight race on soft sand of 90 metres, or 70 metres for juniors.'), ('Beach relay', 'Teams of four race a straight sand course with a baton, one leg each.'), ('Starts', 'Flags start on “heads down” then a whistle. Moving between the two is a false start and puts you out.'), ('Key rules', 'No blocking or pushing other competitors. In flags, the first hand on a baton keeps it.')],
-  provides=['Short hose batons for beach flags', 'Relay batons, cones and a start line rope', 'A whistle and a simple results sheet', 'First aid kit and shade'],
-  bring=['Comfy running clothes, barefoot is fine', 'A rash vest or shirt for lying on the sand', 'Water bottle, hat and sunscreen'],
-  source=('Surf Life Saving Australia: Surf Sports Manual', 'https://www.surflifesaving.com.au/wp-content/uploads/sites/2/2020/11/Surf-Sports-Manual-36th-edition-October-2020-update_0.pdf')),
- 'Tug of war': dict(
-  about='Tug of war is one of the oldest team sports there is, and it was even in the Olympics a century ago. Two teams pull on opposite ends of a rope, and the first to drag the centre mark over the line wins. Sand makes it harder to dig in, which levels things up, and it’s a brilliant team challenge between clubs, workplaces, pubs and schools.',
-  format='Official format: Tug of War International Federation',
-  rules=[('Team size', 'Two teams of eight, whose total body weight must be under the limit for their weight class. Men’s, women’s and mixed classes are run.'), ('Scoring', 'A team wins a pull by bringing the rope 4 metres its way against the other team’s pull. Matches are usually the best of three pulls.'), ('Session length', 'Pulls vary in length, with rest periods between them.'), ('Court', 'A level pulling area with marked centre and side lines.'), ('Key rules', 'Pullers stay on their feet, must not wrap the rope around themselves, and keep elbows above the knee while pulling.')],
-  provides=['A proper tug of war rope with centre markings', 'Marker flags and line tape', 'Gloves in a range of sizes', 'First aid kit and shade'],
-  bring=['Comfy clothes you can get sandy', 'Your own gloves if you have them', 'Water bottle, hat and sunscreen'],
-  source=('Tug of War International Federation: rules manual', 'https://cdn.shopify.com/s/files/1/0838/8677/files/2021-TWIF-Rules-Manual_Tug_of_War_International_Federation.pdf')),
- 'Sumo and beach wrestling': dict(
-  about='Inflatable sumo suits are pure fun: you look ridiculous, you bounce, and nobody gets hurt when they fall on soft sand. They’re a great crowd-pleaser for events and team days. For anyone who gets hooked, beach wrestling is the real sport on sand. It’s run by United World Wrestling, with short bouts in a sand circle where you score by taking your opponent down or out.',
-  format='Official format: United World Wrestling beach wrestling',
-  rules=[('Team size', 'One on one, in age and weight categories, for men and women.'), ('Scoring', 'One point for taking any part of your opponent to the ground (except the hands) or out of the circle, and three points for putting them on their back. The first wrestler to 3 points wins.'), ('Match length', 'One 3-minute period.'), ('Court', 'A 7-metre circle marked by a coloured ribbon, on sand at least 30 cm deep and clear of stones and shells.'), ('Key rules', 'Barefoot, no jewellery. Dangerous holds, punching, kicking, head butts and throws onto the head or neck are illegal and give a point to the opponent.')],
-  provides=['Inflatable sumo suits in adult and kids’ sizes', 'Padded helmets and an air pump', 'A rope circle and a whistle', 'First aid kit and shade'],
-  bring=['A T-shirt and shorts to wear under the suit', 'Water bottle, hat and sunscreen', 'A sense of humour'],
-  source=('United World Wrestling: Beach Wrestling rules (2026)', 'https://cdn.beachwrestling.org/2026-03/Rules%20Beach%20Wrestling%20World%20Series.pdf')),
- 'Ultimate frisbee / flying disc': dict(
-  about='Ultimate is a non-contact team game with a flying disc. Teams score by catching a pass in the end zone. It is self refereed, built on the Spirit of the Game, and the beach version is five a side.',
-  format='Official format: WFDF beach ultimate',
-  rules=[('Team size','5 players per team on the field (a 4 a side version is also played).'),
-         ('Scoring','One point for each catch in the end zone you attack.'),
-         ('Match length','Shorter than the grass game: played to a points target or time cap set by the event.'),
-         ('Field','75 m by 25 m on sand, with 15 m end zones at each end (WFDF championship size; smaller fields can be approved).'),
-         ('Key rules','The thrower cannot run with the disc. An incomplete pass is a turnover. Players make their own calls and resolve them respectfully.')],
-  provides=['Discs','End zone cones and field lines','Bibs','First aid kit and shade'],
-  bring=['Light sports clothing in a light and a dark top','Water bottle, hat and sunscreen'],
-  source=('WFDF Beach Ultimate rules and documents','https://wfdf.sport/disciplines/beach-ultimate/')),
- 'Beach handball': dict(
-  about='Beach handball is a fast, acrobatic throwing game on sand. Spectacular goals, such as spin shots and in-flight catches, score double, so the crowd is always on its feet.',
-  format='Official format: IHF beach handball',
-  rules=[('Team size','4 players on court per team: three court players and a goalkeeper, with unlimited substitutions.'),
-         ('Scoring','A goal is 1 point. Creative or spectacular goals, in-flight goals, goals from a 6 metre throw and goals by the goalkeeper are 2 points.'),
-         ('Match length','Two periods of 10 minutes, each scored separately. A tied period goes to a golden goal; if each team wins a period, a shoot-out decides the match.'),
-         ('Court','27 m by 12 m on sand at least 40 cm deep, with a 3 m safety zone.'),
-         ('Key rules','Players may hold the ball for up to 3 seconds and take up to 3 steps with it. Only the goalkeeper may stand in the goal area.')],
-  provides=['Beach handball goals','Beach handballs in several sizes','Bibs and court lines','First aid kit and shade'],
-  bring=['Light sports clothing','Ankle supports or sand socks if you like them','Water bottle, hat and sunscreen'],
-  source=('IHF Rules of the Game: Beach Handball (March 2026)','https://www.ihf.info/sites/default/files/2026-02/09B%20-%20Rules%20of%20the%20Game_Beach%20Handball_E.pdf')),
- 'Netball crossover': dict(
-  about='Netball crossover invites existing netball clubs to try their footwork, passing and shooting on sand, as a social game or a fresh training option, while their home courts stay their home.',
-  format=TBC,
-  rules=[('Team size','Club format, to be confirmed with the netball clubs. A smaller side may suit a sand court.'),
-         ('Scoring','Goals from inside the circle, as in netball.'),
-         ('Match length','Short social quarters or halves, to be confirmed.'),
-         ('Court','A sand court with two netball posts; size and markings to be confirmed in the space planner.'),
-         ('Key rules','World Netball rules are the reference. Any sand changes, such as to footwork or contact, are to be agreed with the clubs.')],
-  provides=['Netball posts with rings','Netballs','Position bibs','Court lines, first aid kit and shade'],
-  bring=['Sports clothing','Sand socks if you like them','Water bottle, hat and sunscreen'],
-  source=('World Netball: rules of netball','https://netball.sport/game-basics/rules-of-netball')),
- 'AFL crossover': dict(
-  about='AFL crossover gives Australian football clubs a sand option for marking, kicking and conditioning, plus modified exhibition games, without moving the home game.',
-  format='Official format: Laws of Australian Football',
-  rules=[('Team size','18 a side in the full game, with interchanges. On sand, small-sided games.'),
-         ('Scoring','A goal is 6 points, a behind is 1.'),
-         ('Marks','Catch a kick that has travelled at least 15 metres, untouched, for a mark. Then play on or take a free kick.'),
-         ('Tackling','Tackle the ball carrier between the shoulders and knees. Holding the ball is paid against a player who’s had the chance to dispose of it. Bumps and shepherds are allowed within 5 metres of the ball.'),
-         ('Match length','Four quarters in the full game. Beach games run short.'),
-         ('Key rules','No throwing the ball, no high tackles, no tackles below the knees and no pushing in the back.')],
-  provides=['Footballs','Portable goal posts and cones','Bibs','First aid kit and shade'],
-  bring=['Sports clothing','Mouthguard for any contact drills','Water bottle, hat and sunscreen'],
-  source=('AFL: Laws of Australian Football','https://www.afl.com.au/laws')),
- 'Touch football': dict(
-  about='Touch is one of Australia’s favourite social sports, and it grew out of rugby league. Instead of tackling, defenders just touch the player with the ball, and the attacking team gets six touches to score before the ball changes hands. It’s fast, low contact and works brilliantly for mixed teams. On sand it’s smaller-sided, shorter and a great workout.',
-  format='Official format: Touch Football Australia playing rules',
-  rules=[('Team size', 'Six players on the field per team, with interchange players coming on and off through the substitution box.'), ('Scoring', 'A touchdown, worth one point, is scored by placing the ball on or over the scoreline before being touched.'), ('Possession', 'The attacking team gets six touches. Play restarts with a rollball after each touch, and the ball changes hands after the sixth.'), ('Field', 'A field 70 metres long and 50 metres wide, with a touchdown zone at each end.'), ('Key rules', 'Touches use minimum force, passes can’t go forward, and defenders must retreat to the onside line at each rollball. Beach touch has its own modified format.')],
-  provides=['Touch footballs in junior and senior sizes', 'Cones and line markers for the field', 'Bibs in two colours', 'First aid kit and shade'],
-  bring=['Comfy sports clothes, barefoot is fine on sand', 'Water bottle, hat and sunscreen'],
-  source=('Touch Football Australia: Playing Rules, 8th edition', 'https://touchfootball.com.au/media/4424/tfa-8th-edition-rulebook-a5-v6.pdf')),
- 'Island-made formats': dict(
-  about='Island-made formats are the new games: roundnet, modified net games and ideas members invent together. Each one is tried first as a small trial with clear, simple rules.',
-  format=TBC,
-  rules=[('Team size','Club format, to be confirmed for each new game.'),
-         ('Scoring','Set and written down before each trial.'),
-         ('Match length','Short trial games.'),
-         ('Space','A sand area sized for the game in the space planner.'),
-         ('Key rules','Every new format gets written rules, a safety check and an equipment list before it is offered to members.')],
-  provides=['Roundnet sets and trial equipment','Cones, balls and markers','First aid kit and shade'],
-  bring=['Sports clothing','Water bottle, hat and sunscreen','Your ideas'],
-  source=('Play by the Rules: safe and inclusive sport','https://www.playbytherules.net.au/')),
-}
+SPORT_RULES = {'Mixed beach volleyball': {'about': 'Two players a side, a net and plenty of sand. Work together to send the ball '
+                                     'over in up to three touches and land it in the other court. Sandy Sports would '
+                                     'lead with mixed doubles: one woman and one man per side, alongside social '
+                                     'sessions for other team sizes.',
+                            'format': 'Official format: FIVB beach volleyball',
+                            'rules': [('Players',
+                                       "Two a side in the official game, with no substitutes. Sandy's mixed pairing "
+                                       'and larger social teams are club variations.'),
+                                      ('Scoring',
+                                       'Either team can win a point on each rally. Sets go to 21, with a two-point '
+                                       'lead; a deciding third set goes to 15, also win by two.'),
+                                      ('Match', 'Best of three sets. There is no fixed match time.'),
+                                      ('Court',
+                                       '16 m by 8 m. Competition sand is at least 40 cm deep. Adult nets are 2.43 m '
+                                       "for men and 2.24 m for women; Sandy's mixed net height is still to be "
+                                       'agreed.'),
+                                      ('Touches',
+                                       "A block counts as one of the team's three touches. The blocker can take the "
+                                       'next touch. Otherwise, teammates alternate touches.'),
+                                      ('Key rules',
+                                       'No catching, throwing or open-hand tips. Swap ends every 7 points, or every '
+                                       '5 in the deciding set.')],
+                            'provides': ['Net, posts, antennae and boundary lines',
+                                         'Match balls',
+                                         'Coloured bibs for social play',
+                                         'Rakes, first aid kit and shade'],
+                            'bring': ['Comfortable sports clothing',
+                                      'Sunglasses, hat and sunscreen',
+                                      'Water bottle',
+                                      'Sand socks if the sand is hot (optional)'],
+                            'source': ('FIVB Official Beach Volleyball Rules 2025 to 2028',
+                                       'https://www.fivb.com/beach-volleyball/the-game/official-rules-of-the-games/')},
+ 'Flag football': {'about': 'American football without the tackle. Pass, catch and run towards the end zone while '
+                            'defenders try to pull a flag from your belt. Quick changes of direction and good '
+                            'teamwork matter more than size.',
+                   'format': 'Official format: IFAF 5v5 flag football',
+                   'rules': [('Players', 'Five a side on the field, with substitutes.'),
+                             ('Scoring',
+                              'A touchdown is 6 points. The next play can add 1 or 2 points, depending on its '
+                              'starting line.'),
+                             ('Possession',
+                              'Four plays, called downs, to reach halfway. Reach it and the team gets four more '
+                              'plays to score.'),
+                             ('Field',
+                              '50 by 25 yards between the goal lines, plus a 10-yard end zone at each end. That is '
+                              'about 64 m by 23 m overall. A sand field would be a club variation.'),
+                             ('Key rules',
+                              'No tackling, blocking or screening. A flag pull ends the run. In the marked '
+                              'no-running zone near the goal line, the attacking team must use a pass.')],
+                   'provides': ['Flag belts in two colours',
+                                'Footballs in adult and junior sizes',
+                                'Cones and end zone markers',
+                                'First aid kit and shade'],
+                   'bring': ['Sports clothing without pockets',
+                             'Sand socks or bare feet, as the session lead advises',
+                             'Mouthguard (recommended)',
+                             'Water bottle, hat and sunscreen'],
+                   'source': ('IFAF Flag Football Rules (2026 edition, via USA Football)',
+                              'https://resources.usafootball.com/assets/usawebsite/usa-football-flag-football-ifaf-full-rulebook-2026.pdf')},
+ 'Beach cricket': {'about': 'Backyard cricket with sand between your toes. Use a soft ball, take turns batting and '
+                            'bowling, and agree the beach rules before the first delivery. Families, visiting mates '
+                            'and local cricket clubs could all get a hit.',
+                   'format': 'Club format, to be confirmed',
+                   'rules': [('Team size',
+                              'Club format, to be confirmed. Social games often use 6 to 8 players a side.'),
+                             ('Scoring',
+                              'Runs as in cricket; the club would choose any tip and run or boundary variations.'),
+                             ('Match length', 'Short timed or limited over games, to be confirmed.'),
+                             ('Pitch and field',
+                              'A pitch strip with stumps at each end and a marked boundary. The outfield needs its '
+                              'own safety buffer from spectators and other courts.'),
+                             ('Key rules',
+                              'The Laws of Cricket are the reference. Beach variations, such as soft balls only and '
+                              'underarm options for juniors, are to be confirmed by the sport lead.')],
+                   'provides': ['Stumps and bails',
+                                'Bats in several sizes',
+                                'Soft cricket balls',
+                                'Boundary markers, first aid kit and shade'],
+                   'bring': ['Light sports clothing', 'Hat, sunglasses and sunscreen', 'Water bottle'],
+                   'source': ('MCC Laws of Cricket', 'https://www.lords.org/mcc/the-laws-of-cricket')},
+ 'Beach football': {'about': 'Soccer, barefoot on sand. Small teams pass, dribble and shoot at two goals. Start with '
+                             'simple passes and short games; the spectacular overhead shots can wait.',
+                    'format': 'Official format: FIFA and Beach Soccer Worldwide',
+                    'rules': [('Players',
+                               'Five a side, including a goalkeeper, with unlimited substitutions through the marked '
+                               'zone.'),
+                              ('Scoring',
+                               'Each goal adds one to the score. A tied competition match goes to extra time, then '
+                               'penalties if needed.'),
+                              ('Match',
+                               'Three periods of 12 minutes. The clock pauses for goals, fouls, injuries and other '
+                               'referee-directed stoppages.'),
+                              ('Pitch', '35 to 37 m long and 26 to 28 m wide.'),
+                              ('Key rules',
+                               'No offside and no direct goal from kick-off. No defensive wall at a free kick. A '
+                               'sideline restart can be a kick-in or throw-in; a goal clearance is thrown by the '
+                               'keeper.')],
+                    'provides': ['Goals and boundary markers',
+                                 'Beach soccer balls',
+                                 'Bibs and goalkeeper gloves',
+                                 'First aid kit and shade'],
+                    'bring': ['Light sports clothing',
+                              'Ankle supports or sand socks if you like them',
+                              'Water bottle, hat and sunscreen'],
+                    'source': ('FIFA: a guide to beach soccer rules',
+                               'https://inside.fifa.com/en/news/brief-guide-to-beach-soccer-rules')},
+ 'Beach rugby league': {'about': 'Rugby league on sand: run, pass backwards, tackle and play the ball. Fewer players '
+                                 'and shorter games would suit a beach session. Local league clubs could help shape '
+                                 'and run it, while keeping their home competitions.',
+                        'format': 'Base game: International Rugby League laws',
+                        'rules': [('Players',
+                                   "The full game has 13 a side. Sandy's smaller sand teams would be a club "
+                                   'variation, with numbers agreed before play.'),
+                                  ('Scoring',
+                                   'In the base laws, a try is 4 points and a conversion is 2. A beach game without '
+                                   'goal posts could use tries only.'),
+                                  ('Possession',
+                                   'The attacking team has six tackles. After a tackle, the ball carrier gets up and '
+                                   'plays the ball backwards with a foot. After the sixth, possession changes.'),
+                                  ('Passing',
+                                   'Pass backwards or sideways. Forward passes and knock-ons give possession to the '
+                                   'other team.'),
+                                  ('Beach format',
+                                   'Short halves, field size, contact rules and age groups must be settled with the '
+                                   "league organiser. The full game's usual defensive retreat is 10 m."),
+                                  ('Tackling',
+                                   'League includes tackling. High tackles, shoulder charges and dangerous lifting '
+                                   'are not allowed. Juniors use their age-group rules, taught by a suitably '
+                                   'qualified coach.')],
+                        'provides': ['Rugby league balls', 'Boundary markers and bibs', 'First aid kit and shade'],
+                        'bring': ['Sports clothing',
+                                  'Mouthguard for any contact format',
+                                  'Water bottle, hat and sunscreen'],
+                        'source': ('International Rugby League', 'https://www.internationalrugbyleague.com/')},
+ 'Beach 5s rugby': {'about': "Rugby union's quick sand game: five a side, one point a try and no scrums or lineouts. "
+                             'There is tackling, and the ball has to move on quickly after the carrier is held.',
+                    'format': 'Official format: World Rugby Beach Fives',
+                    'rules': [('Players',
+                               'Up to five a side and seven substitutes. Substitutions are made when the ball is '
+                               'dead, with incoming players entering at halfway.'),
+                              ('Scoring',
+                               "Ground the ball in the other team's in-goal area for a try worth 1 point."),
+                              ('Match', 'Two halves of up to 5 minutes, plus any permitted lost time.'),
+                              ('Field',
+                               '31 m by 25 m, plus a 3 m in-goal area at each end. Event organisers may vary the '
+                               'dimensions.'),
+                              ('Tackling',
+                               'A held ball carrier must pass within two seconds. If both players go to ground, the '
+                               'tackler releases and moves away, and the carrier passes immediately.'),
+                              ('Key rules',
+                               'Pass backwards or sideways. No kicking in open play, scrums, rucks, mauls or '
+                               'lineouts. Use a size 4 rugby ball.')],
+                    'provides': ['Size 4 rugby balls',
+                                 'Flags, tape or rope for the lines',
+                                 'Bibs',
+                                 'First aid kit and shade'],
+                    'bring': ['Sports clothing', 'Mouthguard for contact games', 'Water bottle, hat and sunscreen'],
+                    'source': ('World Rugby Laws: Beach Fives Rugby',
+                               'https://passport.world.rugby/laws-of-the-game/modified-forms-t1-xrugby-beach-touch-tag/beach-fives-rugby/')},
+ 'AirBadminton': {'about': 'Badminton designed for outdoors. The tougher AirShuttle handles a light breeze, and you '
+                           'can play singles, doubles or triples on sand. Start with gentle feeds and see how long '
+                           'you can keep it flying.',
+                  'format': 'Official format: BWF AirBadminton',
+                  'rules': [('Players', 'Singles, doubles or triples. In triples, teammates must alternate returns.'),
+                            ('Scoring',
+                             'Best of five games to 11. At 10-all, win by two; at 12-all, the next point wins.'),
+                            ('Court',
+                             '16 m long, 6 m wide for doubles or triples and 5 m wide for singles. On sand the net '
+                             'is 1.45 m high at the centre.'),
+                            ('Dead zone',
+                             'The 2 m strip beside the net on each side is out of play. Hit from outside it; you may '
+                             'step or land there after the shot.'),
+                            ('Serve',
+                             'Serve from behind the 3 m marker with both feet still. Strike the shuttle below net '
+                             "height and send it upwards, beyond the other side's dead zone.")],
+                  'provides': ['AirBadminton net and posts',
+                               'AirShuttles',
+                               'Racquets to borrow',
+                               'Court lines, first aid kit and shade'],
+                  'bring': ['Light sports clothing',
+                            'Hat, sunglasses and sunscreen',
+                            'Water bottle',
+                            'Your own racquet if you have one'],
+                  'source': ('BWF and Badminton Oceania: AirBadminton',
+                             'https://badmintonoceania.org/airbadminton/')},
+ 'Beach tennis': {'about': 'Tennis-style rallies without the bounce. Use solid paddles to send a softer ball over a '
+                           'high net, then keep it off the sand on your side. Doubles gives you a partner to share '
+                           'the court and the laughs.',
+                  'format': 'Official format: ITF beach tennis',
+                  'rules': [('Players', 'Usually two a side. Singles uses a narrower court.'),
+                            ('Scoring',
+                             'Use tennis scores: 15, 30, 40, game. At 40-all, the next point wins. The event sets '
+                             'the number of sets.'),
+                            ('Court',
+                             '16 m long and 8 m wide for doubles, or 4.5 m wide for singles. Adult nets are 1.70 m '
+                             "for women's and mixed play and 1.80 m for men's."),
+                            ('Key rules',
+                             'Return the ball before it bounces. There is one serve per point and no service let: a '
+                             'serve that clips the net and lands in is still in play.')],
+                  'provides': ['Net, posts and court lines',
+                               'Beach tennis balls',
+                               'Paddles to borrow',
+                               'First aid kit and shade'],
+                  'bring': ['Light sports clothing',
+                            'Sunglasses, hat and sunscreen',
+                            'Water bottle',
+                            'Your own paddle if you have one'],
+                  'source': ('ITF Rules of Beach Tennis 2026',
+                             'https://www.itftennis.com/media/15548/rules-of-beach-tennis-2026.pdf')},
+ 'Pickleball': {'about': 'A solid paddle, a light plastic ball and a low net. Standard pickleball needs a firm court '
+                         "for its bounce rules. Sandy's proposed sand sessions would be paddle drills and volley "
+                         'games, with their own agreed rules.',
+                'format': 'Club format, to be confirmed',
+                'rules': [('Players', 'Pairs or doubles, rotating through short drills.'),
+                          ('Scoring',
+                           'Count a rally together first. Agree a simple scoring target before a sand game.'),
+                          ('Session', 'Try 10 to 15 minute rotations with breaks.'),
+                          ('Sand version',
+                           'The ball barely bounces on loose sand. Gentle underarm feeds and airborne returns make '
+                           'this a local practice activity.'),
+                          ('Standard pickleball',
+                           'On a firm court, serve diagonally. Let the serve bounce, then let its return bounce '
+                           'before volleying. Never volley while touching the kitchen, the marked area beside the '
+                           'net. Traditional scoring is usually to 11, win by two.')],
+                'provides': ['Borrowable solid pickleball paddles',
+                             'Perforated pickleballs suited to outdoor use',
+                             'Portable low pickleball net and flat boundary tape',
+                             'First aid kit and shade'],
+                'bring': ['A pickleball paddle if you have one',
+                          'Sports clothing and sand socks if you prefer',
+                          'Water bottle, hat and sunscreen'],
+                'source': ('Pickleball Australia: how to play pickleball',
+                           'https://www.pickleballaus.au/play/how-to-play-pickleball')},
+ 'Beach bocce': {'about': 'A relaxed aiming game and a cousin of lawn bowls. Roll the small target ball, the '
+                          "pallino, then try to get your team's coloured balls closest. Firm sand adds a few bumps "
+                          'and surprises, so take your time and enjoy the close calls.',
+                 'format': 'Official format: Special Olympics bocce',
+                 'rules': [('Players',
+                            'Singles, doubles or four a side. Each team has four balls: four each in singles, two '
+                            'each in doubles, or one each in fours.'),
+                           ('Order',
+                            'The team that sets the pallino plays first. After that, the team farther away keeps '
+                            'playing until it gets closer or runs out of balls.'),
+                           ('Scoring',
+                            'Once all balls are played, the closer team scores 1 point for each ball nearer than the '
+                            "other team's best. Agree a target score or time limit."),
+                           ('Court',
+                            'The reference court is about 18.3 m by 3.7 m. A Sandy sand court would be a club '
+                            'variation.'),
+                           ('Key rules',
+                            'Deliver underarm from behind the foul line. The pallino must reach the permitted target '
+                            'area. Measure close calls rather than guessing.')],
+                 'provides': ['Bocce sets: eight balls in two colours and a pallino',
+                              'Rope or tape for the court and a foul line',
+                              'A measuring tape for close calls',
+                              'First aid kit and shade'],
+                 'bring': ['Your own bocce set if you have one',
+                           'Comfy clothes, and sand socks if you like',
+                           'Water bottle, hat and sunscreen'],
+                 'source': ('Special Olympics: Bocce sport rules (2024)',
+                            'https://media.specialolympics.org/resources/sports-essentials/sport-rules/Sports-Essentials-Bocce-Rules-2024.pdf')},
+ 'Roundnet': {'about': 'A little like volleyball around a small trampoline. Two pairs use up to three touches to '
+                       'send a ball onto the round net. Once the serve is returned, play moves all around it. You '
+                       'may know the game as Spikeball, a brand of roundnet gear.',
+              'format': 'Official format: International Roundnet Federation',
+              'rules': [('Players', 'Two teams of two.'),
+                        ('Scoring',
+                         'Either team can score on a rally. The event sets the target score and winning margin.'),
+                        ('Touches',
+                         'Use up to three touches, alternating teammates, then return the ball onto the net.'),
+                        ('Playing area',
+                         'After the serve there are no fixed sides. Competition rules also define a no-hit zone '
+                         'around the set.'),
+                        ('Key rules',
+                         'A ball on the ground, a rim hit or a missed return ends the rally. Competition service and '
+                         'no-hit-zone rules are explained in the current IRF rulebook.')],
+              'provides': ['Roundnet sets: round frame, legs and net',
+                           'Regulation and soft beginner balls',
+                           'Cones to mark clear space around each net',
+                           'First aid kit and shade'],
+              'bring': ['Your own set if you have one',
+                        'Sports clothes, and sand socks if you like',
+                        'Water bottle, hat and sunscreen'],
+              'source': ('International Roundnet Federation: current rules',
+                         'https://www.roundnetfederation.org/official-rules')},
+ 'Beach flags and sprints': {'about': 'The surf lifesaving sand events: quick starts, straight sprints and relay '
+                                      'teamwork. In beach flags, you start lying down, jump up on the signal and '
+                                      'race for a short baton. Junior sessions can shorten the run and give everyone '
+                                      'another turn.',
+                             'format': 'Official format: Surf Life Saving Australia beach events',
+                             'rules': [('Beach flags',
+                                        'Start face down, looking away from the batons. On the signal, turn and race '
+                                        'for one. Fewer batons than runners means some runners are eliminated each '
+                                        'round.'),
+                                       ('Sprints and relays',
+                                        'Sprint distances depend on age group. Relays use teams of four, with each '
+                                        'runner completing one leg.'),
+                                       ('Starts',
+                                        "Follow the starter's commands. False-start penalties and distances depend "
+                                        'on the age group and current event rules.'),
+                                       ('Fair play',
+                                        'Do not deliberately impede another runner. Officials decide close baton '
+                                        'claims and any run-offs.'),
+                                       ('Club sessions',
+                                        'The organiser sets age groups, distances and whether beginner rounds use '
+                                        'elimination or rotation.')],
+                             'provides': ['Short hose batons for beach flags',
+                                          'Relay batons, cones and a start line rope',
+                                          'A whistle and a simple results sheet',
+                                          'First aid kit and shade'],
+                             'bring': ['Comfy running clothes, barefoot is fine',
+                                       'A rash vest or shirt for lying on the sand',
+                                       'Water bottle, hat and sunscreen'],
+                             'source': ('Surf Life Saving Australia: current Surf Sports Manual',
+                                        'https://www.surflifesaving.com.au/members/resources/surf-sports-manual/')},
+ 'Tug of war': {'about': 'Two teams, one rope and a well-timed pull. The aim is to bring the marked rope far enough '
+                         'towards your side. Match the teams, listen to the organiser and work together; steady '
+                         'rhythm beats a wild first yank.',
+                'format': 'Official format: Tug of War International Federation',
+                'rules': [('Players',
+                           'Official teams have eight pullers and compete in set weight classes. Smaller sand teams '
+                           'would be a club variation.'),
+                          ('Winning a pull',
+                           'In outdoor competition, pull the rope until the opposing 4 m marker crosses the centre '
+                           'line. Match structure depends on the event.'),
+                          ('Area',
+                           'A level pulling strip with clear space for both teams and spectators kept outside the '
+                           "rope's path."),
+                          ('Technique',
+                           'Use the prescribed grip and stay on your feet. Do not sit, lock the rope against the '
+                           'body or make loops around yourself.'),
+                          ('Club briefing',
+                           'The organiser explains grip, footwear, start and stop signals, and how to ease the '
+                           'tension together. Sand sessions need their own agreed setup.')],
+                'provides': ['A proper tug of war rope with centre markings',
+                             'Marker flags and line tape',
+                             'Gloves in a range of sizes',
+                             'First aid kit and shade'],
+                'bring': ['Comfy clothes you can get sandy',
+                          'Your own gloves if you have them',
+                          'Water bottle, hat and sunscreen'],
+                'source': ('Tug of War International Federation: current rules manual',
+                           'https://tugofwar-twif.org/2016/08/05/rules/')},
+ 'Sumo and beach wrestling': {'about': 'Two different ways to try a one-on-one challenge. Recreational sumo uses '
+                                       "padded suits and the supplier's setup rules. Beach wrestling is a separate "
+                                       'sport, with trained officials, age and weight groups, and its own scoring. '
+                                       'Both need suitable equipment and supervision.',
+                              'format': 'Official format: United World Wrestling beach wrestling',
+                              'rules': [('Players', "One on one, in the event's age and weight categories."),
+                                        ('Scoring',
+                                         "A qualifying takedown or step-out earns 1 point. Exposing the opponent's "
+                                         'back to the ground in a takedown or throw earns 3. First to 3 wins.'),
+                                        ('Bout', 'One period of up to 3 minutes.'),
+                                        ('Area',
+                                         'A 7 m circle on sand at least 30 cm deep, cleared of hard objects.'),
+                                        ('Key rules',
+                                         'No striking, dangerous holds or throws onto the head or neck. Officials '
+                                         'apply the detailed scoring rules and stop unsafe action.'),
+                                        ('Suits are separate',
+                                         'Padded-suit activities do not use the UWW competition format. Follow the '
+                                         "supplier's age, size, surface, supervision and operating requirements.")],
+                              'provides': ['Suitable padded suits and protective gear for a recreational session, if '
+                                           'available',
+                                           'A supplier-approved play area and trained supervisor',
+                                           'Separate competition setup and qualified officials for beach wrestling',
+                                           'First aid kit and shade'],
+                              'bring': ['A T-shirt and shorts to wear under the suit',
+                                        'Water bottle, hat and sunscreen',
+                                        'A sense of humour'],
+                              'source': ('United World Wrestling: Beach Wrestling rules, 2026',
+                                         'https://cdn.uww.org/2026-04/beach_wrestling_rules.pdf')},
+ 'Ultimate frisbee / flying disc': {'about': 'Pass a flying disc to a teammate in the end zone to score. You can run '
+                                             'to get free, but once you catch the disc you stop and find a pass. '
+                                             'Players make their own calls and sort them out respectfully: that is '
+                                             'the Spirit of the Game.',
+                                    'format': 'Official format: WFDF beach ultimate',
+                                    'rules': [('Team size',
+                                               '5 players per team on the field (a 4 a side version is also '
+                                               'played).'),
+                                              ('Scoring', 'One point for each catch in the end zone you attack.'),
+                                              ('Match length',
+                                               'Shorter than the grass game: played to a points target or time cap '
+                                               'set by the event.'),
+                                              ('Field',
+                                               '75 m by 25 m on sand, with 15 m end zones at each end (WFDF '
+                                               'championship size; smaller fields can be approved).'),
+                                              ('Key rules',
+                                               'The thrower cannot run with the disc. An incomplete pass is a '
+                                               'turnover. Players make their own calls and resolve them '
+                                               'respectfully.')],
+                                    'provides': ['Discs',
+                                                 'End zone cones and field lines',
+                                                 'Bibs',
+                                                 'First aid kit and shade'],
+                                    'bring': ['Light sports clothing in a light and a dark top',
+                                              'Water bottle, hat and sunscreen'],
+                                    'source': ('WFDF Beach Ultimate rules and documents',
+                                               'https://wfdf.sport/disciplines/beach-ultimate/')},
+ 'Beach handball': {'about': 'Pass, catch and shoot at goal on sand. The official game rewards some spectacular '
+                             'finishes with two points, but a first session can start with simple passing and '
+                             'ordinary shots.',
+                    'format': 'Official format: IHF beach handball',
+                    'rules': [('Players', 'Four on court per team, including the goalkeeper, with substitutions.'),
+                              ('Scoring',
+                               'Most goals score 1 point. Qualifying creative or spectacular goals, in-flight goals, '
+                               '6 m throws and goalkeeper goals score 2.'),
+                              ('Match',
+                               'Two separate 10-minute periods. A tied period goes to golden goal. If teams win one '
+                               'period each, a shoot-out decides the match.'),
+                              ('Court', '27 m by 12 m, with a 3 m safety zone. Sand is at least 40 cm deep.'),
+                              ('Key rules',
+                               'Hold the ball for up to 3 seconds and take up to 3 steps, then pass, shoot or '
+                               'legally play it. Only the goalkeeper may stand in the goal area; attackers can jump '
+                               'above it and release before landing.')],
+                    'provides': ['Beach handball goals',
+                                 'Beach handballs in several sizes',
+                                 'Bibs and court lines',
+                                 'First aid kit and shade'],
+                    'bring': ['Light sports clothing',
+                              'Ankle supports or sand socks if you like them',
+                              'Water bottle, hat and sunscreen'],
+                    'source': ('IHF Rules of the Game: Beach Handball (March 2026)',
+                               'https://www.ihf.info/sites/default/files/2026-02/09B%20-%20Rules%20of%20the%20Game_Beach%20Handball_E.pdf')},
+ 'Netball crossover': {'about': 'Bring netball passing, footwork and shooting onto sand. Local netball clubs could '
+                                'help trial shorter games and smaller teams, while keeping their usual courts and '
+                                'competitions.',
+                       'format': 'Club format, to be confirmed',
+                       'rules': [('Players',
+                                  'The full game has seven a side. A smaller Sandy sand team would be a club '
+                                  'variation.'),
+                                 ('Scoring',
+                                  'In standard netball, the goal shooter or goal attack scores 1 goal by shooting '
+                                  'from inside the goal circle.'),
+                                 ('Game length', 'Short quarters or halves would be agreed before a sand session.'),
+                                 ('Court',
+                                  'A marked sand area with properly secured netball posts. Size and position areas '
+                                  'are still to be agreed.'),
+                                 ('Key rules',
+                                  'Standard netball uses a 3-second possession limit, footwork rules and a 0.9 m '
+                                  'defending distance. Coaches explain any agreed sand changes before play.')],
+                       'provides': ['Netball posts with rings',
+                                    'Netballs',
+                                    'Position bibs',
+                                    'Court lines, first aid kit and shade'],
+                       'bring': ['Sports clothing', 'Sand socks if you like them', 'Water bottle, hat and sunscreen'],
+                       'source': ('World Netball: rules of netball',
+                                  'https://netball.sport/game/the-rules-of-netball/')},
+ 'AFL crossover': {'about': 'Australian football on sand: kick, handball, mark and tackle, with smaller teams and '
+                            'shorter games. Local footy clubs could run skills sessions and exhibition games '
+                            'alongside their usual home competitions.',
+                   'format': 'Base game: Laws of Australian Football',
+                   'rules': [('Players',
+                              'The full game has 18 a side. Smaller sand teams would be a club variation.'),
+                             ('Scoring', 'A legal kick through the middle posts scores 6. A behind scores 1.'),
+                             ('Marking',
+                              'Catch a kick that has travelled at least 15 m without being touched or hitting the '
+                              'ground. Take your kick or play on.'),
+                             ('Tackling',
+                              'Legal tackles hold the ball carrier below the shoulders and above the knees. High, '
+                              'low, dangerous and in-the-back tackles are penalised.'),
+                             ('Holding the ball',
+                              'If a player had a chance to dispose of the ball before a legal tackle, they must kick '
+                              'or handball immediately. Other holding-the-ball decisions depend on the '
+                              'circumstances.'),
+                             ('Beach format',
+                              'A coach explains contact, field size, teams and game length for the age group before '
+                              'play. Kick or handball the ball; do not throw it.')],
+                   'provides': ['Footballs', 'Portable goal posts and cones', 'Bibs', 'First aid kit and shade'],
+                   'bring': ['Sports clothing',
+                             'Mouthguard for any contact drills',
+                             'Water bottle, hat and sunscreen'],
+                   'source': ('AFL: Laws of Australian Football', 'https://www.afl.com.au/laws')},
+ 'Touch football': {'about': 'Run forward, pass backwards and keep a teammate in support. A light touch replaces the '
+                             'tackle, and the attacking team gets six touches to score. Sand sessions would use '
+                             'agreed smaller teams and shorter games.',
+                    'format': 'Base game: Touch Football Australia rules',
+                    'rules': [('Players',
+                               'Six on the field per team, with interchanges through the substitution area.'),
+                              ('Scoring', 'Ground the ball on or beyond the try line, before a touch, for 1 point.'),
+                              ('Possession',
+                               'Six touches, with a rollball after each. The ball also changes hands after a dropped '
+                               'ball, forward pass or other possession fault.'),
+                              ('Field',
+                               '70 m by 50 m between the try lines and sidelines, plus in-goal areas. Beach touch '
+                               'uses modified arrangements.'),
+                              ('Key rules',
+                               'Use minimum force for a touch. Pass backwards or sideways. At a standard rollball, '
+                               'defenders retreat 7 m or to their try line. The player picking up the rollball '
+                               'cannot score and loses possession if touched.')],
+                    'provides': ['Touch footballs in junior and senior sizes',
+                                 'Cones and line markers for the field',
+                                 'Bibs in two colours',
+                                 'First aid kit and shade'],
+                    'bring': ['Comfy sports clothes, barefoot is fine on sand', 'Water bottle, hat and sunscreen'],
+                    'source': ('Touch Football Australia: Playing Rules, 8th edition',
+                               'https://touchfootball.com.au/media/4424/tfa-8th-edition-rulebook-a5-v6.pdf')},
+ 'Island-made formats': {'about': 'Got another game that could work on sand? Bring the idea. We would try a short '
+                                  'version, agree the rules and space, then ask players what to improve. Established '
+                                  'sports such as roundnet keep their own rule guides.',
+                         'format': 'Club format, to be confirmed',
+                         'rules': [('Team size', 'Club format, to be confirmed for each new game.'),
+                                   ('Scoring', 'Set and written down before each trial.'),
+                                   ('Match length', 'Short trial games.'),
+                                   ('Space', 'A sand area sized for the game in the space planner.'),
+                                   ('Key rules',
+                                    'Every new format gets written rules, a safety check and an equipment list '
+                                    'before it is offered to members.')],
+                         'provides': ['Trial gear suited to the agreed game',
+                                      'Cones, soft balls and markers',
+                                      'First aid kit and shade'],
+                         'bring': ['Sports clothing', 'Water bottle, hat and sunscreen', 'Your ideas'],
+                         'source': ('Play by the Rules: safe and inclusive sport',
+                                    'https://www.playbytherules.net.au/')},
+ 'Sand-trap chip-a-thon': {'about': 'Chip out of a raked sand arena at rings, nets and little flags, on your own, in '
+                                    'pairs or as a team. Golfers from the North Stradbroke Island Golf Club would be '
+                                    'welcome to come down and play on the club’s multi-sport sand arena, set up with '
+                                    'targets for a chipping session. Their course stays their course. It’d be a fun '
+                                    'way in for kids, visitors and anyone who’s never held a wedge, and a cheeky '
+                                    'challenge for the regulars.',
+                           'format': 'Club format, to be confirmed',
+                           'rules': [('Players',
+                                      'Individuals, pairs or teams, taking turns in marked hitting lanes.'),
+                                     ('Scoring',
+                                      'Agree target-ring points or a set challenge before starting. This is a '
+                                      'proposed club game.'),
+                                     ('Round length',
+                                      'A set number of practice balls per player or a timed challenge.'),
+                                     ('Golf reference',
+                                      'Rule 12 explains real bunker play. This target game uses its own written '
+                                      'practice rules, agreed with golfers and coaches.'),
+                                     ('Setup',
+                                      'Keep other people behind the hitting line and stop all hitting before '
+                                      'collecting balls. The organiser chooses suitable balls, lanes and '
+                                      'supervision.')],
+                           'provides': ['Wedges in adult and junior sizes',
+                                        'Soft and limited-flight practice balls',
+                                        'Target rings, nets and pin flags',
+                                        'Rakes and lane markers',
+                                        'First aid kit and shade'],
+                           'bring': ['Your own wedge if you have one',
+                                     'Closed shoes or sand socks',
+                                     'Water bottle, hat and sunscreen'],
+                           'source': ('The R&A: Rules of Golf, Rule 12 (Bunkers)',
+                                      'https://www.randa.org/rog/the-rules-of-golf/rule-12')}}
 
-EQUIP_ALT = {
- 'Mixed beach volleyball': 'beach volleyball equipment laid out on sand: ball, net, antennae and boundary tape',
+EQUIP_ALT = {'Mixed beach volleyball': 'beach volleyball equipment laid out on sand: ball, net, antennae and boundary tape',
  'Flag football': 'flag football equipment laid out on sand: football, flag belts and cones',
  'Beach cricket': 'beach cricket equipment laid out on sand: bat, soft ball and stumps',
  'Beach football': 'beach football equipment laid out on sand: ball, gloves and bibs',
@@ -222,8 +555,8 @@ EQUIP_ALT = {
  'Beach 5s rugby': 'beach rugby equipment laid out on sand: size 4 ball, flags and bibs',
  'AirBadminton': 'AirBadminton equipment laid out on sand: racquets and AirShuttles',
  'Beach tennis': 'beach tennis equipment laid out on sand: paddles and balls',
- 'Pickleball': "solid pickleball paddles and perforated balls beside a low net on sand",
- 'Beach bocce': "two colours of bocce balls, a white pallino and a measuring tape on sand",
+ 'Pickleball': 'solid pickleball paddles and perforated balls beside a low net on sand',
+ 'Beach bocce': 'two colours of bocce balls, a white pallino and a measuring tape on sand',
  'Roundnet': 'a roundnet set with its round frame, legs, net and small yellow balls on sand',
  'Beach flags and sprints': 'short hose batons, a starting line rope, relay batons and cones on sand',
  'Tug of war': 'a thick tug of war rope with centre markings, marker flags and gloves on sand',
@@ -234,19 +567,34 @@ EQUIP_ALT = {
  'AFL crossover': 'Australian football equipment laid out on sand: footballs and cones',
  'Touch football': 'touch footballs, cones and coloured bibs on sand',
  'Island-made formats': 'equipment for new sand games laid out on sand: roundnet set and balls',
-}
+ 'Sand-trap chip-a-thon': 'golf wedges, soft practice balls, target rings, flags and a rake on sand'}
 
-# Juniors and youth pathway. Official junior formats are Australian or international
-# programmes that exist today (mostly on grass, courts or indoors); any sand version at
-# Sandy Sports is a club format, to be confirmed. None of this is an official pathway.
-JUNIOR = {
- 'Mixed beach volleyball': ('Volleyball Australia\'s Spikezone programme introduces children (about 5 to 12) to volleyball and beach volleyball with smaller courts, lower nets and softer balls.', ('Volleyball Australia: Spikezone and Have a Go', 'https://volleyball.org.au/get-involved/have-a-go/')),
- 'Flag football': ('NFL Flag is the 5 a side, non-contact school format in Australia. American Football Australia describes a pathway from school flag to community clubs, the U15 and U17 Junior Flag Nationals and national squad selection.', ('American Football Australia: NFL Flag and the junior pathway', 'https://www.americanfootball.org.au/post/nfl-flag-sporting-schools-term-1-2027')),
- 'Beach cricket': ('Woolworths Cricket Blast is Cricket Australia\'s entry programme for children 10 and under, using plastic bats, softer balls and short modified games.', ('Cricket Australia: Woolworths Cricket Blast', 'https://play.cricket.com.au/play/for-kids/junior-blasters')),
- 'Beach football': ('Coles MiniRoos is Football Australia\'s junior programme of short, small sided games for primary age children.', ('Football Australia: Coles MiniRoos', 'https://www.miniroos.com.au/')),
- 'Beach rugby league': ('Rugby league in Australia uses modified rules and a SafePlay code for each junior age group.', ('NRL: Play Rugby League', 'https://www.playrugbyleague.com/')),
- 'Beach 5s rugby': ('Rugby Australia\'s Get into Rugby is the entry programme for children turning 4 to 7, and Tri Tag Rugby is its official non-contact format.', ('Rugby Australia: Get into Rugby and Tri Tag Rugby', 'https://www.rugby.com.au/participate/get-into-rugby/faqs')),
- 'AirBadminton': ('BWF Shuttle Time is the Badminton World Federation\'s schools programme for children aged about 5 to 15, and its first lessons can all be played outdoors.', ('BWF Shuttle Time', 'https://shuttletime.bwfbadminton.com/about')),
+JUNIOR = {'Mixed beach volleyball': ("Volleyball Australia's Spikezone programme introduces children (about 5 to 12) to "
+                            'volleyball and beach volleyball with smaller courts, lower nets and softer balls.',
+                            ('Volleyball Australia: Spikezone and Have a Go',
+                             'https://volleyball.org.au/get-involved/have-a-go/')),
+ 'Flag football': ('NFL Flag is the 5 a side, non-contact school format in Australia. American Football Australia '
+                   'describes a pathway from school flag to community clubs, the U15 and U17 Junior Flag Nationals '
+                   'and national squad selection.',
+                   ('American Football Australia: NFL Flag and the junior pathway',
+                    'https://www.americanfootball.org.au/post/nfl-flag-sporting-schools-term-1-2027')),
+ 'Beach cricket': ("Woolworths Cricket Blast is Cricket Australia's entry programme for children 10 and under, using "
+                   'plastic bats, softer balls and short modified games.',
+                   ('Cricket Australia: Woolworths Cricket Blast',
+                    'https://play.cricket.com.au/play/for-kids/junior-blasters')),
+ 'Beach football': ("Coles MiniRoos is Football Australia's junior programme of short, small sided games for primary "
+                    'age children.',
+                    ('Football Australia: Coles MiniRoos', 'https://www.miniroos.com.au/')),
+ 'Beach rugby league': ('Rugby league in Australia uses modified rules and a SafePlay code for each junior age '
+                        'group.',
+                        ('NRL: Play Rugby League', 'https://www.playrugbyleague.com/')),
+ 'Beach 5s rugby': ("Rugby Australia's Get into Rugby is the entry programme for children turning 4 to 7, and Tri "
+                    'Tag Rugby is its official non-contact format.',
+                    ('Rugby Australia: Get into Rugby and Tri Tag Rugby',
+                     'https://www.rugby.com.au/participate/get-into-rugby/faqs')),
+ 'AirBadminton': ("BWF Shuttle Time is the Badminton World Federation's schools programme for children aged about 5 "
+                  'to 15, and its first lessons can all be played outdoors.',
+                  ('BWF Shuttle Time', 'https://shuttletime.bwfbadminton.com/about')),
  'Beach tennis': None,
  'Pickleball': None,
  'Beach bocce': None,
@@ -256,8 +604,230 @@ JUNIOR = {
  'Sumo and beach wrestling': None,
  'Ultimate frisbee / flying disc': None,
  'Beach handball': None,
- 'Netball crossover': ('Woolworths NetSetGo is Netball Australia\'s programme for children aged 5 to 10, in three age based phases.', ('Netball Australia: Woolworths NetSetGo', 'https://netball.com.au/netsetgo')),
- 'AFL crossover': ('NAB AFL Auskick (ages 4 to 7) and AFL Superkick (ages 7 to 12) are the AFL\'s junior programmes, with junior and youth club football after that.', ('AFL: Auskick and junior football', 'https://play.afl/play/auskick')),
+ 'Netball crossover': ("Woolworths NetSetGo is Netball Australia's programme for children aged 5 to 10, in three age "
+                       'based phases.',
+                       ('Netball Australia: Woolworths NetSetGo', 'https://netball.com.au/netsetgo')),
+ 'AFL crossover': ('AFL Auskick and Superkick introduce children to footy through games suited to their age and '
+                   'experience. Junior club football follows its own age-group rules.',
+                   ('AFL: Auskick and junior football', 'https://play.afl/play/auskick')),
  'Touch football': None,
  'Island-made formats': None,
-}
+ 'Sand-trap chip-a-thon': None}
+
+STARTER_RULES = {'AFL crossover': {'intro': 'Kick, handball, mark and tackle, with the format explained for the age group.',
+                   'rules': [('Players', 'Start with kick-to-kick, then small teams matched by age and experience.'),
+                             ('Scoring', 'A legal kick through the middle posts is 6 points; a behind is 1.'),
+                             ('Game length', 'Short games with breaks and substitutions.'),
+                             ('Field', 'A marked sand field with secured goal posts and clear run-off space.'),
+                             ('First rules',
+                              'Kick or handball, never throw. A standard mark needs an untouched kick of at least 15 '
+                              'm. A coach teaches legal tackling and explains contact rules before a game.')]},
+ 'AirBadminton': {'intro': 'A racquet, an AirShuttle and a gentle feed. Count a few rallies before worrying about '
+                           'the score.',
+                  'rules': [('Players', 'Singles, doubles or triples, with partners rotating between games.'),
+                            ('Scoring',
+                             'Count consecutive returns together, then try a short game to an agreed score.'),
+                            ('Game length', 'Short rounds with a breather between games.'),
+                            ('Court',
+                             'A marked sand court and outdoor badminton net. The organiser explains the dead zone '
+                             'beside the net.'),
+                            ('First rules',
+                             'Send the shuttle upwards over the net and land it beyond the dead zone. Any simplified '
+                             'practice drill is agreed before starting.')]},
+ 'Beach 5s rugby': {'intro': 'Five a side, quick passing and a try line to chase. The organiser explains contact '
+                             'before play.',
+                    'rules': [('Players', 'Up to five a side, with substitutes joining at breaks in play.'),
+                              ('Scoring', 'Ground the ball over the try line for 1 point.'),
+                              ('Game length', 'Two short halves, up to 5 minutes each.'),
+                              ('Field', 'A sand field marked to suit the agreed club session.'),
+                              ('First rules',
+                               'Pass backwards or sideways. When held, pass within two seconds. No kicking in open '
+                               'play. Learn the tackle and release with the coach first.')]},
+ 'Beach bocce': {'intro': 'A gentle roll, a small target and a few close calls. Take your time.',
+                 'rules': [('Players', 'One, two or four a side, sharing four coloured balls per team.'),
+                           ('Scoring',
+                            'Once all balls are played, score a point for each of your balls closer than the other '
+                            "team's best."),
+                           ('Game length', 'Try a short target score or time limit agreed before starting.'),
+                           ('Court', 'Firm, fairly level sand with a marked throwing line and target area.'),
+                           ('First rules',
+                            'Roll the target ball, then the first coloured ball. After that, the team farther away '
+                            'plays until it is closer or has no balls left. Use a measure for close calls.')]},
+ 'Beach cricket': {'intro': 'Backyard cricket, beach style. Everyone gets a bat and a bowl.',
+                   'rules': [('Players', 'About 4 to 8 a side, with numbers adjusted to the group.'),
+                             ('Scoring',
+                              'Run between the wickets. Agree boundaries and any tip-and-run rule before starting.'),
+                             ('Game length',
+                              'A few overs each, or a set number of balls per batter, so everyone has a turn.'),
+                             ('Pitch',
+                              'A short pitch on firm sand, with a boundary clear of paths, other games and '
+                              'spectators.'),
+                             ('First rules',
+                              'Use a soft ball. Agree underarm or overarm bowling and whether one-hand, one-bounce '
+                              'catches count. These are beach variations, not the standard Laws of Cricket.')]},
+ 'Beach flags and sprints': {'intro': 'A quick start, a short dash and plenty of turns. Choose a group that suits '
+                                      'your pace.',
+                             'rules': [('Players',
+                                        'Small groups for flags, individual lanes for sprints and teams for relays.'),
+                                       ('Scoring',
+                                        'Race for the batons in flags, or to the finish line in sprints. Beginner '
+                                        'rounds can rotate everyone back in.'),
+                                       ('Round length', 'Short races, with recovery time before the next start.'),
+                                       ('Area',
+                                        'A clear strip of level sand, with a distance chosen for the age group.'),
+                                       ('First rules',
+                                        'In flags, lie face down facing away from the batons and wait for the '
+                                        'signal. Get up, turn and run. Do not push or grab other runners.')]},
+ 'Beach football': {'intro': 'Official format: FIFA and Beach Soccer Worldwide . Just the gist: the official rules '
+                             'have the final say.',
+                    'rules': [('Team size', '3 to 5 a side, with everyone taking a turn in goal.'),
+                              ('Scoring', 'A goal is a goal.'),
+                              ('Game length', 'Short games of 8 to 10 minutes, then swap teams.'),
+                              ('Pitch', 'A small sand pitch with pop-up goals.'),
+                              ('Easy rules',
+                               'Barefoot, no offside, kick-ins or throw-ins from the sideline, no walls at free '
+                               'kicks, and the keeper throws it out to restart.')]},
+ 'Beach handball': {'intro': 'Pass, catch and shoot. Start with ordinary shots before trying the fancy finishes.',
+                    'rules': [('Players', 'Three or four a side, including a goalkeeper when goals are used.'),
+                              ('Scoring',
+                               'Start with 1 point per goal. Any bonus scoring must be explained before play.'),
+                              ('Game length', 'Short halves with a chance to rotate positions.'),
+                              ('Court', 'A marked sand court with secured goals and a clear goalkeeper area.'),
+                              ('First rules',
+                               'Take up to three steps and hold the ball for up to three seconds, then pass or '
+                               'shoot. No pushing, holding or hitting. Only the keeper stands in the goal area.')]},
+ 'Beach rugby league': {'intro': 'League on sand, with the tackle game clearly explained before anyone takes the '
+                                 'field.',
+                        'rules': [('Players',
+                                   'Small sides matched by age, size and experience. Final numbers would be agreed '
+                                   'with the league organiser.'),
+                                  ('Scoring',
+                                   'Ground the ball over the try line. Agree the scoring and any goal kicks before '
+                                   'play.'),
+                                  ('Game length', 'Short halves with water breaks and substitutions.'),
+                                  ('Field', 'A marked sand field with clear run-off space.'),
+                                  ('First rules',
+                                   'Run forward, pass backwards and play the ball after a completed tackle. A coach '
+                                   'explains legal tackling, the six-tackle count and the restart before contact '
+                                   'play.')]},
+ 'Beach tennis': {'intro': 'Keep it in the air, share the court and count a few rallies together.',
+                  'rules': [('Players', 'Two a side, with partners rotating between games.'),
+                            ('Scoring',
+                             'Start with a rally count. Add simple point scoring once everyone is comfortable.'),
+                            ('Game length', 'Short games with breaks and a chance to swap partners.'),
+                            ('Court', 'A sand court with a beach tennis net and clear space around it.'),
+                            ('First rules',
+                             'Use a gentle serve and return the ball before it lands. Any closer feed is a practice '
+                             'variation agreed by the organiser.')]},
+ 'Flag football': {'intro': 'Official format: IFAF 5v5 flag football . Just the gist: the official rules have the '
+                            'final say.',
+                   'rules': [('Team size', '4 to 7 a side, mixed teams welcome.'),
+                             ('Scoring', 'Run or catch it into the end zone for a touchdown.'),
+                             ('Game length', 'Short games of about 15 minutes.'),
+                             ('Field', 'A sand field marked with cones and end zones, sized to the group.'),
+                             ('Easy rules',
+                              'No tackling, pull the flag to stop play, and everyone is eligible to catch. Flags and '
+                              'a soft ball supplied, and plays walked through before you start.')]},
+ 'Island-made formats': {'intro': 'Your idea could be the next game on the sand. Start small and see what works.',
+                         'rules': [('Players', 'Choose teams that suit the space and the group.'),
+                                   ('Scoring', 'Write down one simple way to score before the first round.'),
+                                   ('Game length', 'Short trial rounds, with time to talk between them.'),
+                                   ('Area', 'Mark a clear playing space and keep it separate from other activities.'),
+                                   ('First rules',
+                                    'Agree equipment, contact limits and a stop signal. Try the game, ask everyone '
+                                    'what worked, then change one thing at a time.')]},
+ 'Mixed beach volleyball': {'intro': 'Start with a serve, a pass and a laugh. Short rallies count as a good start.',
+                            'rules': [('Players', 'Pairs, fours or a social six, matched to the group.'),
+                                      ('Scoring',
+                                       'Try keeping a rally going together, then play a short game to an agreed '
+                                       'score.'),
+                                      ('Game length', 'Short rounds with breaks and a chance to swap teams.'),
+                                      ('Court', 'A marked sand court with clear space around the edges.'),
+                                      ('First rules',
+                                       'Use an underarm serve to get going. Work towards three team touches, then '
+                                       'send it over. Any closer serve or catch-and-release drill is a beginner '
+                                       'variation agreed before play.')]},
+ 'Netball crossover': {'intro': 'Practise passing and shooting on a different surface, with the sand rules agreed '
+                                'first.',
+                       'rules': [('Players', 'Small teams, with numbers and position areas chosen by the coach.'),
+                                 ('Scoring',
+                                  'Shoot from the agreed goal area. Count 1 per goal unless another system is '
+                                  'explained.'),
+                                 ('Game length', 'Short quarters or halves with water breaks.'),
+                                 ('Court',
+                                  'A marked sand court with secured netball posts and clear space around them.'),
+                                 ('First rules',
+                                  'Pass rather than run with the ball. The coach explains footwork, defending '
+                                  'distance and any sand variations. No pushing or holding other players.')]},
+ 'Pickleball': {'intro': 'Try the paddle skills on sand. This is a club adaptation of the firm-court game.',
+                'rules': [('Players', 'Pairs or doubles, with a chance to swap partners.'),
+                          ('Scoring', 'Count rallies together, then agree a short target if you want a game.'),
+                          ('Session', '10 to 15 minute rotations with breaks.'),
+                          ('Court', 'A low net and flat tape lines on level sand, with clear space around them.'),
+                          ('First rules',
+                           'Use gentle underarm feeds and return the ball in the air. The organiser explains the '
+                           'practice area and any local rules before starting.')]},
+ 'Roundnet': {'intro': 'A small round net and two pairs. Start gently, then find your rhythm.',
+              'rules': [('Players', 'Two a side, with partners changing between rounds.'),
+                        ('Scoring', 'Either team can score on a rally. Agree a short target before play.'),
+                        ('Game length', 'Short rounds with a break to reset.'),
+                        ('Area', 'A set on level sand, with clear space all around.'),
+                        ('First rules',
+                         'Alternate touches with your partner, using up to three before hitting the ball onto the '
+                         'net. A rim hit or missed net ends the rally. The organiser explains any simplified serve '
+                         'or no-hit-zone rule.')]},
+ 'Sand-trap chip-a-thon': {'intro': 'A gentle chip towards a target. First-timers and experienced golfers can take '
+                                    'turns.',
+                           'rules': [('Players',
+                                      'One hitter at a time in each cleared lane, with everyone else behind the '
+                                      'line.'),
+                                     ('Scoring', 'Agree points for the target rings before starting.'),
+                                     ('Round length', 'A set number of practice balls each, then swap.'),
+                                     ('Area', 'A marked sand hitting lane aimed towards a clear target zone.'),
+                                     ('First rules',
+                                      "Use soft practice balls for the introductory game. Follow the coach's signal "
+                                      'to hit and wait until all hitting stops before anyone collects balls.')]},
+ 'Sumo and beach wrestling': {'intro': 'A short, supervised padded-suit challenge, if suitable equipment and an '
+                                       'approved setup are available.',
+                              'rules': [('Players',
+                                         "One on one, matched by age and size, within the equipment supplier's "
+                                         'limits.'),
+                                        ('Scoring',
+                                         'The supervisor explains the boundary, how a bout ends and when to stop.'),
+                                        ('Bout length',
+                                         "Brief rounds with breaks, following the supplier's instructions."),
+                                        ('Area',
+                                         'Use the supplier-approved surface and clear space. Soft sand alone is not '
+                                         'a suitable setup guarantee.'),
+                                        ('First rules',
+                                         'Fit the protective gear, move in control and stop on the signal. No '
+                                         'head-first charges or grabbing heads and necks. Official beach wrestling '
+                                         'is a separate coached activity.')]},
+ 'Touch football': {'intro': 'A light touch, a quick reset and a teammate ready for the next pass.',
+                    'rules': [('Players', 'Small teams, often four to six a side.'),
+                              ('Scoring',
+                               'Ground the ball on or over the try line before being touched for 1 point.'),
+                              ('Game length', 'Short halves with breaks and interchanges.'),
+                              ('Field',
+                               'A smaller sand field, with the lines and retreat distance explained before play.'),
+                              ('First rules',
+                               'Pass backwards or sideways. Use a light touch, never a grab or shove. Restart with a '
+                               'rollball after a touch; after six touches, the other team gets the ball.')]},
+ 'Tug of war': {'intro': 'Find your rhythm as a team. The organiser checks the teams and explains the signals first.',
+                'rules': [('Players', 'Small teams matched by age, size and experience.'),
+                          ('Scoring', 'Agree the winning line and number of pulls before starting.'),
+                          ('Round length', 'Short pulls with a proper rest between them.'),
+                          ('Area', 'A clear, level strip of sand, with room behind both teams.'),
+                          ('First rules',
+                           "Never wrap the rope around hands or bodies. Start on the organiser's signal. At the "
+                           'stop, ease the tension together; do not suddenly drop the rope.')]},
+ 'Ultimate frisbee / flying disc': {'intro': 'Learn a simple throw, find a teammate and work towards the end zone.',
+                                    'rules': [('Players', 'Small teams, often three to five a side.'),
+                                              ('Scoring', "Catch a teammate's pass in the end zone for 1 point."),
+                                              ('Game length', 'Short games to an agreed score or time limit.'),
+                                              ('Field', 'A marked sand area with an end zone at each end.'),
+                                              ('First rules',
+                                               'Stop running after a catch, then pass. A dropped or intercepted pass '
+                                               'changes possession. Keep play non-contact and talk through close '
+                                               'calls respectfully.')]}}
+

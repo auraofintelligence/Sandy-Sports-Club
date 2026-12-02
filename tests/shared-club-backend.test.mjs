@@ -132,7 +132,7 @@ test('PLFC committee room desks are available as real shared drafts with attribu
 });
 test('Mozzie offers guided clubhouse tours without claiming live AI or sending content to services',()=>{
  const source=read('../club-mozzie.js'),site=read('../site.js');
- for(const label of ['Your Clubhouse','Committee room','Social Media Hub','Constitution builder','Officer invitations','Connected island projects'])
+ for(const label of ['Your member area','Committee room','Social Media Hub','Constitution builder','Prepare officer invitations','Connected island projects'])
   assert.ok(source.includes("title:'"+label+"'"));
  assert.ok(source.includes('no live AI conversation'));
  assert.ok(source.includes("document.getElementById('guide-panel')"));
