@@ -78,7 +78,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Restart with a kick-in",
-        "caption": "For the introductory game, restart from the sideline with a kick-in. Keep slide tackles out.",
+        "caption": "For the introductory game, restart from the sideline with a kick-in or a throw-in.",
         "alt": "AI concept scene: Adult barefoot player placing stationary soccer ball beside sand pitch rope sideline ready for a gentle kick in, teammate waiting inside field."
       }
     ]
@@ -92,8 +92,8 @@ SPORT_VISUALS = {
         "alt": "AI concept scene: Adult oval rugby ball carrier running right while passing ball backwards left to teammate behind, casual sportswear, sand field with cones."
       },
       {
-        "title": "Warm up with touch",
-        "caption": "A quick game of touch to warm up. The real game is tackle.",
+        "title": "Touch is the warm-up",
+        "caption": "A quick game of touch to get going. The game itself is tackle.",
         "alt": "AI concept scene: Defender lightly touching ball carrier hip with open hand on sand, rugby oval ball visible in carriers hands, no flag belts."
       },
       {
@@ -112,8 +112,8 @@ SPORT_VISUALS = {
         "alt": "AI concept scene: Adult woman carrying rugby oval ball with two teammates positioned behind and beside her on sand ready to receive backwards pass."
       },
       {
-        "title": "Begin with touch",
-        "caption": "Our first sessions would use touch or tag, with no tackling. Agree the format before playing.",
+        "title": "Warm up with touch",
+        "caption": "A quick game of touch to warm up. The real game is tackle: hold the ball carrier, and they’ve got two seconds to pass.",
         "alt": "AI concept scene: Adult rugby ball carrier lightly touched with one open hand by standing defender on sand, no grabbing, no tackle."
       },
       {
@@ -278,7 +278,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Kick towards the posts",
-        "caption": "For a small game, agree the scoring and use a no-tackle format.",
+        "caption": "Goals are 6 points and behinds 1. AFL 9s games use a touch in place of a tackle.",
         "alt": "AI concept scene: Adult woman kicking red oval Australian rules football towards tall slim portable AFL goal posts on sand field, barefoot planted foot and kicking leg believable, no soccer goal."
       }
     ]
