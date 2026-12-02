@@ -273,12 +273,12 @@ SPORT_VISUALS = {
       },
       {
         "title": "Take a mark",
-        "caption": "Try kick-to-kick and catch the ball cleanly, with space between players.",
+        "caption": "Catch a kick on the full for a mark, then play on or take your kick.",
         "alt": "AI concept scene: Adult man on sand catching oval Australian rules football with both hands above forehead after kick from teammate safely distant, no body contact or crowded contest."
       },
       {
         "title": "Kick towards the posts",
-        "caption": "Goals are 6 points and behinds 1. AFL 9s games use a touch in place of a tackle.",
+        "caption": "Through the middle posts for a goal, 6 points. Either side, a behind, 1 point.",
         "alt": "AI concept scene: Adult woman kicking red oval Australian rules football towards tall slim portable AFL goal posts on sand field, barefoot planted foot and kicking leg believable, no soccer goal."
       }
     ]
