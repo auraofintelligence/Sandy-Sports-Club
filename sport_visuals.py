@@ -53,7 +53,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Hit and run",
-        "caption": "After a safe hit, run between the wickets. Take turns so everyone bats and bowls.",
+        "caption": "After you hit it, run between the wickets. Take turns so everyone bats and bowls.",
         "alt": "AI concept scene: Two adult batters holding cricket bats running past each other between two sets plastic cricket stumps on sand, soft ball far away with fielder."
       },
       {
@@ -92,9 +92,9 @@ SPORT_VISUALS = {
         "alt": "AI concept scene: Adult oval rugby ball carrier running right while passing ball backwards left to teammate behind, casual sportswear, sand field with cones."
       },
       {
-        "title": "Touch is the warm-up",
-        "caption": "A quick game of touch to get going. The game itself is tackle.",
-        "alt": "AI concept scene: Defender lightly touching ball carrier hip with open hand on sand, rugby oval ball visible in carriers hands, no flag belts."
+        "title": "Make the tackle",
+        "caption": "Bring the ball carrier down. They play the ball, and that’s one of the six tackles.",
+        "alt": "AI concept scene: Defender reaching in to the hip of a ball carrier on sand, rugby league ball in the carrier’s hands."
       },
       {
         "title": "Ground it for a try",
@@ -112,9 +112,9 @@ SPORT_VISUALS = {
         "alt": "AI concept scene: Adult woman carrying rugby oval ball with two teammates positioned behind and beside her on sand ready to receive backwards pass."
       },
       {
-        "title": "Warm up with touch",
-        "caption": "A quick game of touch to warm up. The real game is tackle: hold the ball carrier, and they’ve got two seconds to pass.",
-        "alt": "AI concept scene: Adult rugby ball carrier lightly touched with one open hand by standing defender on sand, no grabbing, no tackle."
+        "title": "Make the tackle",
+        "caption": "Hold the ball carrier. They’ve got two seconds to pass.",
+        "alt": "AI concept scene: Defender closing on a rugby ball carrier on sand, one hand reaching in."
       },
       {
         "title": "Ground the ball",
@@ -233,7 +233,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Stay outside the goal area",
-        "caption": "Pass and shoot from outside the goalkeeper's area. Give the keeper room.",
+        "caption": "Pass and shoot from outside the goalkeeper's area.",
         "alt": "AI concept scene: Adult handball player standing with feet outside curved rope goalkeeper area line on sand preparing overarm shot at proper handball goal, goalkeeper in goal."
       },
       {
@@ -253,7 +253,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Move without contact",
-        "caption": "Offer a passing option while leaving other players room.",
+        "caption": "Get free for a pass. No contact: that’s netball’s rule.",
         "alt": "AI concept scene: Adult netball players on sand passing white ball to moving teammate with open hands, defender at safe distance, no contact or dribbling."
       },
       {
@@ -318,7 +318,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Move all around",
-        "caption": "After the serve, there are no fixed sides. Keep clear of other players; a rim hit or missed net loses the rally.",
+        "caption": "After the serve, there are no fixed sides. A rim hit or missed net loses the rally.",
         "alt": "AI concept scene: Wide overhead oblique photo of exactly four adults spread around one small low yellow rim roundnet set on sand, small yellow ball in flight, ample open space all around no dividing net."
       }
     ]
@@ -353,7 +353,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Turn and race",
-        "caption": "Get up, turn and sprint towards the short batons. Leave space around the racing area.",
+        "caption": "Get up, turn and sprint towards the short batons.",
         "alt": "AI concept scene: Adult surf sports athletes rising and turning from prone beach flags start then sprinting away towards short coloured hose batons planted upright in sand, marshal off side."
       },
       {
@@ -367,7 +367,7 @@ SPORT_VISUALS = {
     "title": "Tug of war",
     "steps": [
       {
-        "title": "Take a safe grip",
+        "title": "Grip the rope",
         "caption": "Hold the rope in your hands. Never loop it around your hands, waist or body.",
         "alt": "AI concept scene: Close photo adults wearing practical protective gloves gripping straight thick natural fibre tug rope with both hands, rope clearly straight and NOT wrapped around wrists or bodies, sand background."
       },
@@ -398,7 +398,7 @@ SPORT_VISUALS = {
       },
       {
         "title": "Stop at the boundary",
-        "caption": "For this starter game, stop when someone is out or down, and reset with the supervisor. Official beach wrestling is a separate format.",
+        "caption": "A bout ends when someone is out of the circle or down, then you reset in the middle. Official beach wrestling is a separate format.",
         "alt": "AI concept scene: Two adults wearing padded inflatable sumo suits and helmets at edge of rope sand circle, one foot outside rope, adult supervisor raising open palm to stop the bout, both standing calm."
       }
     ]
