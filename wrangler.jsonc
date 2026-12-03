@@ -23,6 +23,7 @@
       "/club-admin*",
       "/club-login*",
       "/member-home*",
+      "/member-card*",
       "/social-studio*",
       "/constitution*",
       "/sessions*",

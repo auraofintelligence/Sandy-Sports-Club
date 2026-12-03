@@ -31,6 +31,8 @@ import {publicNewsEndpoint,memberNewsEndpoint,committeeNewsEndpoint} from './new
 import {requestsEndpoint} from './requests.mjs';
 import {storeEndpoint} from './store.mjs';
 import {sponsorsEndpoint} from './sponsors.mjs';
+import {cardsEndpoint} from './cards.mjs';
+import {contributionsEndpoint} from './card-contributions.mjs';
 import {publicPath,privateShell} from './public-assets.mjs';
 import {committeeStaffEndpoint,memberWorkEndpoint} from './staff.mjs';
 import {publicVenueEndpoint} from './venue.mjs';
@@ -101,6 +103,8 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/news')return publicNewsEndpoint(req,env);
  if(path==='/api/venue')return publicVenueEndpoint(req,env);
  const identity=effectiveIdentity===undefined?await identityFor(req,env):effectiveIdentity;
+ if(['/api/member/cards','/api/member/cards/export','/api/cards/access','/api/cards/lookup','/api/cards/leaderboard','/api/cards/report'].includes(path))return cardsEndpoint(req,env,path,identity);
+ if(['/api/member/c-hours','/api/cards/c-hours','/api/member/recognition','/api/cards/recognition'].includes(path))return contributionsEndpoint(req,env,path,identity);
  if(path==='/api/session'||path.startsWith('/api/auth/')||path==='/api/accounts'||
   path.startsWith('/api/accounts/')||path==='/api/demo')
   return authEndpoint(req,env,path,identity);

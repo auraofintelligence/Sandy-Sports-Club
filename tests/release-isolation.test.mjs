@@ -32,11 +32,11 @@ test('Worker denies private assets and encoded variants before reaching the asse
   const response=await call(p);assert.equal(response.status,404,p);assert.match(response.headers.get('Cache-Control'),/no-store/);
  }
  assert.equal(reads,0);
- for(const p of ['/club-admin','/club-login.html','/member-home/','/social-studio.html?workspace=1','/constitution.html?workspace=1']){
+ for(const p of ['/club-admin','/club-login.html','/member-home/','/member-card.html','/social-studio.html?workspace=1','/constitution.html?workspace=1']){
   const response=await call(p);assert.equal(response.status,200,p);assert.match(response.headers.get('Cache-Control'),/no-store/);
   assert.equal(response.headers.get('X-Frame-Options'),'SAMEORIGIN');assert.match(response.headers.get('Content-Security-Policy'),/frame-ancestors 'self'/);
  }
- assert.equal(reads,5);
+ assert.equal(reads,6);
  assert.match((await call('/assets/venue-home-hero.webp')).headers.get('Cache-Control'),/public/);
  const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
  assert.equal(config.name,'sandy-sports-club');assert.equal(config.d1_databases.length,2);
@@ -44,5 +44,5 @@ test('Worker denies private assets and encoded variants before reaching the asse
  assert.notEqual(config.d1_databases[0].database_id,config.d1_databases[1].database_id);
  assert.equal(config.d1_databases[0].database_id,'ada9c7fc-a138-4158-8986-8d6d6e8bfa94');
  assert.equal(config.vars.SANDY_CLUB_APPROVALS,'disabled');assert.equal(config.vars.SANDY_INVITES_ENABLED,'enabled');assert.equal(config.vars.SANDY_PRIVATE_LIBRARY_ENABLED,'disabled');
- for(const p of ['/api/*','/backend*','/worker*','/tests*','/studio/backend*','/club-admin*','/member-home*','/sessions*','/session-builder*'])assert.ok(config.assets.run_worker_first.includes(p));
+ for(const p of ['/api/*','/backend*','/worker*','/tests*','/studio/backend*','/club-admin*','/member-home*','/member-card*','/sessions*','/session-builder*'])assert.ok(config.assets.run_worker_first.includes(p));
 });

@@ -1,0 +1,30 @@
+name: Validate member cards and recognition pilot
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  cards:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check isolated card and contribution workflows
+        run: node --experimental-sqlite --test tests/member-cards.integration.mjs
+      - name: Install pinned browser and independent QR decoder
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1 jsqr@1.4.0 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - name: Exercise phone, guardian, event helper, QR download and printing
+        run: node --experimental-sqlite tests/member-cards-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fictional-sandy-card-acceptance
+          path: /tmp/sandy-card-acceptance/
+          retention-days: 14
+          if-no-files-found: error
