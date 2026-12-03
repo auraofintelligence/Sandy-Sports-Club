@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102d40">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="/favicon.png" type="image/png">
+<title>Your Sandy card | Sandy Sports Club</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/club-system.css"><link rel="stylesheet" href="/member-card.css">
+<script defer src="/site.js"></script><script type="module" src="/member-card.js"></script></head>
+<body><div data-site-header></div><main id="main" class="club-app sandy-cards">
+<header class="cards-heading"><p class="eyebrow">SANDY SPORTS · MINJERRIBAH</p><h1>Your Sandy card</h1><p>A little card for a club with big plans. Bring it to a stall, a game or a working bee.</p>
+<nav aria-label="Card areas"><a href="/member-home.html">My membership</a><a href="#leaderboard">Recognition board</a><a href="#event-helper" id="helper-link" hidden>Event helper</a><a href="/club-admin.html" id="admin-link" hidden>My Clubhouse</a></nav></header>
+<p id="cards-status" class="club-status" role="status">Checking your account…</p>
+<p id="cards-sign-in" hidden><a id="card-login" href="/club-login.html?next=%2Fmember-card.html">Sign in for your card</a> or <a href="/member-join.html">join free</a>. Your QR opens an authorised lookup; it never signs someone in.</p>
+<div id="card-member-area" hidden>
+<label class="card-person-label">Whose card?<select id="card-person"></select></label>
+<div class="card-layout"><section aria-label="Your membership card" class="card-display">
+<div id="card-preview"></div><p id="card-live-state" class="club-note"></p><p id="card-number" hidden></p>
+<div id="card-save-tools" class="club-toolbar" hidden><button type="button" id="card-download">Save card image</button><button type="button" id="card-print">Print card</button></div>
+<p class="club-note">Keep a card image on your phone, or bring a printout. Helpers need an internet connection to check it. A saved image cannot show later revocation.</p>
+<form id="card-issue-form" class="card-form"><label class="club-consent"><input type="checkbox" name="cardPermission" required><span id="card-permission-text">I want a card for use at Sandy events.</span></label><button type="submit">Create my card</button></form>
+<details id="card-lost-tools" hidden><summary>Lost card or want to stop using it?</summary><p>Replacing it stops the old QR immediately. Your membership, points and contribution history stay with you.</p><div class="club-toolbar"><button type="button" id="card-replace">Replace card</button><button type="button" id="card-revoke">Revoke card</button></div></details>
+<p class="club-note">Apple and Google Wallet need issuer setup before cards can be added there. The image and printed card work now.</p>
+</section><section class="club-panel" aria-labelledby="card-choices-heading"><h2 id="card-choices-heading">Your choices</h2><p id="card-guardian-note"></p>
+<form id="card-preferences-form" class="card-form">
+<label class="club-consent"><input type="checkbox" name="recognitionEnabled"> Record recognition points for this person</label>
+<label class="club-consent"><input type="checkbox" name="hoursEnabled"> Try recording voluntary contributions as C-hours</label>
+<label class="club-consent"><input type="checkbox" name="leaderboardVisible"> Show the chosen name and enabled totals on the public recognition board</label>
+<label>Public display name<input name="displayName" maxlength="40" autocomplete="off"><small>A nickname is fine. This name is public only when you tick the sharing choice.</small></label>
+<button type="submit">Save these choices</button></form>
+<p class="club-note">Recognition points are for acknowledgement. Rewards can come later. C-hours record human time: 60 confirmed minutes = 1 C-hour. Neither has a cash value, and points do not turn into C-hours.</p>
+<p><a href="/member-home.html#privacy">My privacy &amp; participation terms</a> · <a href="/member-home.html#family">Family photos &amp; video choices</a></p>
+<button type="button" id="card-own-export">Download our card &amp; contribution records</button>
+</section></div>
+<section class="club-panel" id="my-contributions"><h2>A hand on the sand</h2><p>Your own contribution and recognition history. Scanning your card adds nothing to these totals.</p><div id="card-totals" class="club-summary"></div>
+<details id="c-hour-details" hidden><summary>Tell us how you helped</summary><p>A short reflection is enough to start. A helper or host who knows the activity confirms it. Paid shifts and machine time are outside this pilot.</p>
+<form id="c-hour-form" class="card-form"><h3 id="c-hour-form-title">Propose a contribution</h3>
+<label>What did you help with?<input name="activity" maxlength="120" placeholder="Setting up the market stall" required minlength="3"></label>
+<label>Who or what did it help?<input name="beneficiary" maxlength="120" value="Sandy Sports Club" required minlength="2"></label>
+<div class="card-time-fields"><label>Started, Brisbane time<input type="datetime-local" name="startedAt" required></label><label>Finished, Brisbane time<input type="datetime-local" name="endedAt" required></label></div>
+<label>A short reflection<textarea name="reflection" maxlength="800" rows="3" placeholder="What happened, what helped, or what did you learn?" required minlength="3"></textarea></label>
+<label class="club-consent"><input type="checkbox" name="voluntaryHumanTime" required> This was voluntary human time, not a paid shift or machine time.</label>
+<div class="club-toolbar"><button type="submit">Save for confirmation</button><button type="button" id="c-hour-cancel" hidden>Cancel correction</button></div></form></details>
+<div class="contribution-columns"><div><h3>C-hour contributions</h3><div id="my-c-hours"></div></div><div><h3>Recognition points</h3><div id="my-recognition"></div><p class="club-note">Points are recorded by authorised helpers against agreed event rules. No automatic earning rate is set.</p></div></div>
+</section></div>
+<section id="event-helper" class="club-panel" hidden><p class="eyebrow">AT THE STALL OR EVENT</p><h2>Check a Sandy card</h2><p>Use your phone camera to scan a card QR and open its link, or enter the card number here. Check with the person or guardian before using the record.</p>
+<form id="card-lookup-form" class="card-form"><label>Card number or QR link<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SSC-12345-ABCDE-67890-F1234" required maxlength="200"></label><button type="submit">Look up card</button></form>
+<p id="lookup-status" role="status"></p><div id="lookup-result"></div>
+<section id="helper-recognition" hidden><h3>Record recognition</h3><form id="recognition-form" class="card-form"><div class="card-time-fields"><label>Points<input type="number" name="points" min="1" max="10000" step="1" required></label><label>For<select name="category"><option value="fundraising">Fundraising</option><option value="helping">Helping out</option><option value="participation">Taking part</option></select></label></div><label>Contribution and agreed basis<input name="reason" maxlength="240" minlength="3" required placeholder="Use the points rules agreed for this event"></label><button type="submit">Record these points</button></form><div id="helper-awards"></div></section>
+<section id="helper-hours" hidden><h3>Confirm a voluntary contribution</h3><p>Confirm only what you can vouch for in context. Members and guardians can query, withdraw or correct their own entries.</p><div id="helper-c-hours"></div></section>
+</section>
+<section id="card-helper-admin" class="club-panel" hidden><h2>Event card helpers</h2><p>Give an active adult member temporary access to card lookup, recognition and C-hour confirmation. This does not open the member directory, contact details or other committee records.</p>
+<form id="helper-access-form" class="card-form"><label>Exact member username<input name="username" maxlength="80" required autocomplete="off"></label><label>Access for how many days?<input type="number" name="days" min="1" max="90" value="30" required></label><button type="submit">Give card-helper access</button></form><div id="helper-access-list"></div>
+</section>
+<section id="card-reports" class="club-panel" hidden><h2>Card &amp; contribution report</h2><p>Separate counts for issued cards, confirmed voluntary time and recognition. Store sales and donations remain in the store reports.</p><div id="card-report-summary"></div><button type="button" id="card-report-download">Download report</button></section>
+<section id="leaderboard" class="club-panel"><p class="eyebrow">A BIT OF RECOGNITION</p><h2>Hands up for Sandy</h2><p>Only people who chose to appear are listed. Guardians choose separately for each child. Sharing can be turned off at any time.</p><div class="contribution-columns"><div><h3>Recognition points</h3><div id="recognition-board"></div></div><div><h3>Confirmed C-hours</h3><div id="c-hour-board"></div></div></div><p class="club-note">Points, money raised and C-hours are separate measures. These boards show recognition and voluntary time, with no cash value or promised reward.</p></section>
+<button type="button" id="card-exit-view" hidden>Exit view-only mode</button>
+</main><div data-site-footer></div></body></html>

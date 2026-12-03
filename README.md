@@ -164,7 +164,7 @@ Do not enable real membership, sensitive records, invitations to prospective off
 
 The [store demo update](docs/2026-12-03-store-demo.md) records the 3 December fundraising price/cost allowances and 19 separately generated, labelled AI concept images. Existing demo prices receive a guarded one-time refresh; custom prices, stock, uploaded images and order snapshots are preserved. The junior-kit campaign is replaced publicly by the proposed 40ft expandable A/C clubhouse component fund, with earlier requests retaining their original purpose. The [selected clubhouse fit-out](docs/40ft-expandable-clubhouse-brief.md) uses the Wanzhi-style double-wing prefab: equipment storage, an office/meeting room, and the kitchen/living space as a members bar/café and merch shop. No payment is taken.
 
-The [member cards and C-hour brief](docs/2026-12-03-member-cards-c-hours.md) records recognition-first points, web/printed QR cards and later Apple/Google Wallet, distinct verified volunteer time with no monetary equivalent, and guardian-controlled child content permissions. These card, points, C-hour and guardian-publication changes remain planned, not implemented by the store update.
+The [member cards and C-hour brief](docs/2026-12-03-member-cards-c-hours.md) records the owner's direction. The [working card pilot](docs/member-card-pilot.md) now provides a downloadable/printable QR card, revocation and replacement, narrow event-helper lookup, manual recognition points, independent confirmation of voluntary C-hours, guardian choices for each linked child, an opt-in alias leaderboard and separate reports/exports. Apple/Google Wallet issuance, redeemable rewards, automated purchase points, conversational contribution capture and changes to media publication workflows remain future work. No payments or financial value are introduced.
 
 | Component | Implementation |
 | --- | --- |
@@ -176,6 +176,7 @@ The [member cards and C-hour brief](docs/2026-12-03-member-cards-c-hours.md) rec
 | Structured desks | `worker/suite.mjs`, `worker/suite-actions.mjs`, shared schema and workflow assistants |
 | Social Studio | `studio/`, `worker/social.mjs`, `worker/briefs.mjs` |
 | Member services | `worker/member-workspace.mjs`, `worker/member.mjs`, `member-home.js` |
+| Cards and recognition | `member-card.html/js`, `card-art.js`, `worker/cards.mjs`, `worker/card-contributions.mjs`, migration `0011_member_cards.sql` |
 | Webmaster support | `worker/help.mjs`, `club-help.js` |
 | Staff and venue | `worker/staff.mjs`, `worker/venue.mjs`, `work-ui.js`, `member-work.js` |
 | Sessions and outreach | `session-builder.html/js`, `outreach-builder.js`, `worker/sessions.mjs`, `worker/beach-conditions.mjs` and `worker/outreach.mjs` |

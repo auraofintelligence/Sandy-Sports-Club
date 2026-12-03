@@ -129,7 +129,7 @@ export async function briefsEndpoint(req,env,path,identity){
  }
  fail(404,'Unsupported production brief operation.','not_found');
 }
-const auditKinds=new Set(['account','record','person','interest','studio-brief','social-settings','social-edits','social-metrics','library']);
+const auditKinds=new Set(['account','record','person','interest','studio-brief','social-settings','social-edits','social-metrics','library','c_hour','recognition']);
 const auditCsvFields=['at','brisbaneAt','actorId','actor','role','office','action','kind','resourceId','fromVersion','toVersion','reason'];
 const csvCell=value=>{
  let s=String(value??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;

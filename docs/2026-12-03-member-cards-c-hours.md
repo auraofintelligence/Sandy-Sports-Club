@@ -1,6 +1,6 @@
 # Sandy cards, recognition and a first C-hour experiment
 
-Owner decisions recorded 3 December 2026. This is a design brief, not an implemented card, points, wallet or C-hour service.
+Owner decisions recorded 3 December 2026. This design brief records the intended direction. The subsequent [card and contribution pilot](member-card-pilot.md) implements web/printed cards, manual recognition, a C-hour pilot and guardian-controlled sharing choices. Wallet issuance, conversational agent capture and media-publication changes remain future work.
 
 ## Confirmed direction
 

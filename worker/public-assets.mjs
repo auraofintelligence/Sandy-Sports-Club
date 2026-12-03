@@ -1,6 +1,11 @@
 // Exact reviewed public file paths. Kept in sync with .assetsignore by tests.
 // Private source code, fixtures, SQL, backups and credentials are never assets.
 export const PUBLIC_FILES=Object.freeze([
+ "member-card.html",
+ "member-card.js",
+ "member-card.css",
+ "card-art.js",
+ "assets/vendor/qrcodegen-1.8.0.js",
  "assets/store-demo/founding-tee.webp",
  "assets/store-demo/adult-rash-vest.webp",
  "assets/store-demo/kids-rash-vest.webp",
@@ -717,7 +722,7 @@ export const PUBLIC_FILES=Object.freeze([
 ]);
 const allowed=new Set(PUBLIC_FILES.map(s=>'/'+s));
 const html=new Set(PUBLIC_FILES.filter(s=>s.endsWith('.html')).map(s=>'/'+s.slice(0,-5)));
-const privateShells=new Set(['/club-admin','/club-login','/member-home','/social-studio','/constitution']);
+const privateShells=new Set(['/club-admin','/club-login','/member-home','/member-card','/social-studio','/constitution']);
 export function publicPath(raw){
  let p;try{p=decodeURIComponent(raw)}catch{return null}
  if(/[\\%\u0000-\u001f\u007f]/.test(p)||p.split('/').some(x=>x==='.'||x==='..'))return null;

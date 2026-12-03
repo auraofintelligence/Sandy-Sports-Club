@@ -4,6 +4,7 @@ import {fail,json,now,id,dbFor,payload,field,version,revision,audit,requireRole,
 import {memberOwns,memberPublicationAllowed,visibleRecords} from './record-policy.mjs';
 import {memberSafeguardFlags,requireParticipation,participationGuard,participationArgs} from './member-safeguards.mjs';
 import {ownLibraryMetadata} from './library.mjs';
+import {cardDB,cardOwnData} from './card-data.mjs';
 const sports=['Mixed beach volleyball','Beach tennis','AirBadminton','Roundnet','Flag football','Touch football','Beach soccer','Beach rugby','Beach handball','Beach cricket','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Multi-sport'];
 const availability=['Weekday morning','Weekday afternoon','Weekday evening','Weekend morning','Weekend afternoon','School holidays','Occasional events'];
 const options=['sport','film','volunteer','community'];
@@ -167,7 +168,8 @@ export async function memberWorkspaceEndpoint(req,env,path,identity){
  }
  if(path==='/api/member/data-export'&&req.method==='GET'){
   const profile=await db.prepare("SELECT full_name,preferred_name,email,mobile,membership_class,status,joined_on,renewal_on,town,consent_contact,consent_publication FROM club_people WHERE account_id=? LIMIT 1").bind(identity.id).first();
-  return json({exportedAt:now(),account:{username:identity.username,office:identity.office_label},
+  const cardRecords=env.SANDY_SYNTHETIC_VIEW===true?[]:await cardOwnData(await cardDB(env),identity);
+  return json({exportedAt:now(),account:{username:identity.username,office:identity.office_label},cardsAndContributions:cardRecords,
    profile:profile||null,preferences:(await ownRecords(db,identity,'preferences'))[0]||null,wishes:await ownRecords(db,identity,'wish'),eventReplies:await ownRecords(db,identity,'rsvp'),safeguards:await memberSafeguardFlags(db,identity.id),privateFiles:await ownLibraryMetadata(db,identity),
    notice:'This is your own data. Other members and committee records are not included.'});
  }

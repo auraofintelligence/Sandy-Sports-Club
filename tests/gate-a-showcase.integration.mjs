@@ -71,8 +71,10 @@ test('owner previews use actual role permissions on all desks and private routes
   const requests=await call('/api/webmaster/requests',cookies,'GET',undefined,context);
   assert.equal(requests.data.requests.length,effective==='webmaster'?STAFF.length:effective==='member'?0:1);
   if(effective==='member'||effective==='webmaster')assert.equal((await call('/api/member/preview',cookies,'GET',undefined,context)).data.synthetic,true);
+  const cards=await call('/api/member/cards',cookies,'GET',undefined,context,effective==='member'||people?200:403);
+  if(cards.data.synthetic)assert.deepEqual(cards.data.people,[]);
   await call('/api/member/data-export',cookies,'GET',undefined,context,403);
-  for(const path of ['/api/records','/api/suite/stock','/api/accounts','/api/interest','/api/member/preferences','/api/committee/social-campaign-settings','/api/studio/briefs','/api/auth/activate','/api/webmaster/requests'])
+  for(const path of ['/api/records','/api/suite/stock','/api/accounts','/api/interest','/api/member/preferences','/api/member/cards','/api/member/c-hours','/api/cards/recognition','/api/committee/social-campaign-settings','/api/studio/briefs','/api/auth/activate','/api/webmaster/requests'])
    await call(path,cookies,'POST',{},context,403);
   await call('/api/records/'+randomUUID(),cookies,'PATCH',{},context,403);
   await call('/api/session',cookies,'GET',undefined,'live',409);

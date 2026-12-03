@@ -739,3 +739,11 @@ node_modules/
 !/assets/store-demo/courts-fund.webp
 !/assets/store-demo/screen-fund.webp
 !/assets/store-demo/container-clubhouse-40ft-members.webp
+
+# Member card UI and reviewed self-hosted QR encoder
+!/assets/vendor/
+!/member-card.html
+!/member-card.js
+!/member-card.css
+!/card-art.js
+!/assets/vendor/qrcodegen-1.8.0.js
