@@ -23,7 +23,7 @@ function priceText(p){
 const avail={in:'',low:' (low stock)',out:' (sold out)'};
 function card(p){
  const options=p.variants.map(v=>'<option value="'+safe(v.label)+'"'+(v.availability==='out'?' disabled':'')+'>'+safe(v.label)+(v.price!=null&&p.kind==='ticket'?' · '+money(v.price):'')+(v.left!=null?' · '+v.left+' left':avail[v.availability])+'</option>').join('');
- const art=p.photoUrl?'<img src="'+safe(p.photoUrl)+'" alt="" loading="lazy">':'<span class="store-tile" style="background:'+(tint[p.category]||'#102d40')+'">'+safe(p.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join(''))+'</span>';
+ const art=p.photoUrl?'<figure class="store-art"><img src="'+safe(p.photoUrl)+'" alt="'+safe(p.photoAlt||p.name)+'" loading="lazy" width="800" height="600">'+(p.photoIsDemo?'<figcaption>AI demo concept</figcaption>':'')+'</figure>':'<span class="store-tile" style="background:'+(tint[p.category]||'#102d40')+'">'+safe(p.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join(''))+'</span>';
  const when=p.kind==='ticket'?'<p class="store-when">'+safe([p.eventDate,p.eventTime,p.venue].filter(Boolean).join(' · '))+'</p>':'';
  const controls=p.kind==='donation'
   ?'<div class="store-amounts">'+NOTES.map(a=>'<button type="button" data-amount="'+a+'">$'+a+'</button>').join('')+'<label>Other $<input type="number" min="1" max="10000" step="1" data-custom-amount></label></div>'

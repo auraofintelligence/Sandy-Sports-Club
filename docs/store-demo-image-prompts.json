@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-03",
+  "mode": "Built-in image generation",
+  "purpose": "Illustrative store concepts; not photographs of stocked goods or approved facilities.",
+  "commonPrompt": "Use case: product-mockup. Asset type: individual ecommerce catalogue image for Sandy Sports Club demo store. Photorealistic premium product photography on a warm ivory studio backdrop with a very subtle soft shadow and Australian coastal surf-club feel. Landscape 4:3 composition, product centred, fully visible, leave 8 percent breathing room so it survives cropping. Crisp materials and realistic construction. No people, no price labels, no watermark, no captions outside the product. This is one single product image, not a collage or grid. ",
+  "images": [
+    {
+      "sku": "APP-TEE-FOUND",
+      "file": "founding-tee",
+      "prompt": "A premium natural sand-coloured cotton T-shirt for the proposed Sandy Sports Club on Minjerribah, Australia. Flat lay with sleeves neatly spread, complete garment visible. Centre chest screenprint: teal sunset, a simple volleyball and the clear words \"SANDY SPORTS\" and smaller \"FOUNDING MEMBER\".",
+      "path": "assets/store-demo/founding-tee.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-RASH-ADULT",
+      "file": "adult-rash-vest",
+      "prompt": "An adult long-sleeve athletic rash vest for Sandy Sports beach club, deep teal torso with burnt-orange side panels and cream shoulders. Realistic smooth stretch fabric, complete garment flat lay with sleeves spread. Small clean white \"SANDY SPORTS\" lettering on chest. No certifications or UPF labels visible.",
+      "path": "assets/store-demo/adult-rash-vest.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-RASH-KIDS",
+      "file": "kids-rash-vest",
+      "prompt": "A child-size long-sleeve rash vest for Sandy Sports beach club. Clearly junior proportions, cheerful burnt orange torso, teal sleeves and cream collar, complete garment flat lay. Simple little volleyball and sun emblem with \"SANDY SPORTS\" lettering. No certifications or UPF labels visible.",
+      "path": "assets/store-demo/kids-rash-vest.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-SINGLET",
+      "file": "training-singlet",
+      "prompt": "A premium teal sports training singlet, breathable fine mesh fabric with cream trim and burnt-orange side stripe, front-facing flat lay of the complete garment. A tasteful volleyball/sun chest emblem and clear \"SANDY SPORTS\" lettering.",
+      "path": "assets/store-demo/training-singlet.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-HOODIE",
+      "file": "sandy-hoodie",
+      "prompt": "A heavyweight cream pullover hoodie, complete garment front facing laid flat, hood and front pocket clearly visible, rich fabric texture. Chest graphic reads exactly \"I ♥ SANDY SPORTS\", a red-orange heart with dark teal letters, relaxed surf-club merchandise styling.",
+      "path": "assets/store-demo/sandy-hoodie.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-TEE-MOZZIE",
+      "file": "mozzie-tee",
+      "prompt": "A cream cotton T-shirt, complete garment front-facing flat lay, with the exact cheeky cartoon mosquito mascot from the reference image printed prominently on the chest. Preserve the reference character design, face, pose and colours as a printed illustration; do not redesign the mascot. Small teal \"SANDY SPORTS\" lettering below the mascot.",
+      "path": "assets/store-demo/mozzie-tee.webp",
+      "reference": "assets/mozzie.webp"
+    },
+    {
+      "sku": "APP-BUCKET",
+      "file": "bucket-hat",
+      "prompt": "A single teal cotton bucket hat for Sandy Sports, broad downward brim and visible stitching, full product at a slight three-quarter angle. Small cream embroidered beach volleyball sun emblem and \"SANDY SPORTS\" lettering on front.",
+      "path": "assets/store-demo/bucket-hat.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-TRUCKER",
+      "file": "trucker-cap",
+      "prompt": "A single Sandy Sports trucker cap in three-quarter view, cream front panel, teal curved bill, burnt-orange mesh back, detailed fabric and stitching, a neat \"SANDY SPORTS\" beach club patch embroidered on front. Full cap visible.",
+      "path": "assets/store-demo/trucker-cap.webp",
+      "reference": null
+    },
+    {
+      "sku": "APP-VISOR",
+      "file": "court-visor",
+      "prompt": "A single teal sports court visor at a three-quarter angle, clearly open top and adjustable back band, cream edge trim and small burnt-orange sun emblem, tasteful embroidered \"SANDY SPORTS\" text on the front, complete visor visible.",
+      "path": "assets/store-demo/court-visor.webp",
+      "reference": null
+    },
+    {
+      "sku": "GEAR-BOTTLE",
+      "file": "drink-bottle",
+      "prompt": "A single premium 750 ml insulated stainless steel drink bottle, matte teal powder coat with orange carry-loop lid, full upright bottle at a slight three-quarter angle. Cream \"SANDY SPORTS\" lettering and small beach volleyball sun emblem on body. Realistic functional bottle design.",
+      "path": "assets/store-demo/drink-bottle.webp",
+      "reference": null
+    },
+    {
+      "sku": "GEAR-TOWEL",
+      "file": "beach-towel",
+      "prompt": "A large rectangular sand-free microfibre beach towel spread diagonally on a clean tabletop so the whole rectangular outline is visible, one corner softly folded. Teal, cream and burnt-orange graphic bands evoking Australian beach sunsets and volleyball, with \"SANDY SPORTS\" lettering along one edge. Fabric texture visible.",
+      "path": "assets/store-demo/beach-towel.webp",
+      "reference": null
+    },
+    {
+      "sku": "FILM-TEE",
+      "file": "film-club-tee",
+      "prompt": "A navy cotton T-shirt, complete garment front-facing flat lay. A cream and burnt-orange screenprint shows a simple outdoor cinema screen above a sand dune with a small volleyball sun. Clear printed text \"SCREEN ON THE SAND\" with smaller \"SANDY SPORTS FILM CLUB\".",
+      "path": "assets/store-demo/film-club-tee.webp",
+      "reference": null
+    },
+    {
+      "sku": "FILM-TOTE",
+      "file": "film-club-tote",
+      "prompt": "A sturdy natural canvas tote bag with two long handles, complete bag flat lay, thick canvas weave clearly visible. Teal screenprint of an outdoor cinema screen with clapperboard and simple sand dune, text \"SANDY SPORTS FILM CLUB\". Empty bag, no props inside.",
+      "path": "assets/store-demo/film-club-tote.webp",
+      "reference": null
+    },
+    {
+      "sku": "FILM-PINS",
+      "file": "enamel-pin-set",
+      "prompt": "Exactly three premium enamel lapel pins arranged neatly with space between: one black-and-cream film clapperboard, one teal-and-orange beach volleyball, one small outdoor cinema screen with a sunset image. Each pin has polished metal edging and realistic enamel texture. No text.",
+      "path": "assets/store-demo/enamel-pin-set.webp",
+      "reference": null
+    },
+    {
+      "sku": "COMM-STICKERS",
+      "file": "sticker-pack",
+      "prompt": "Exactly six distinct colourful die-cut vinyl stickers arranged separately: a teal beach volleyball, orange sunset over a dune, a simple outdoor cinema screen, a beach-club badge with text \"SANDY SPORTS\", a three-town island motif with three dots and waves, and a playful beach umbrella. Teal orange cream palette, white die-cut borders, premium printed finish, no extra items.",
+      "path": "assets/store-demo/sticker-pack.webp",
+      "reference": null
+    },
+    {
+      "sku": "COMM-POSTCARDS",
+      "file": "three-towns-postcards",
+      "prompt": "Exactly three separate premium landscape postcards arranged side by side with slight stagger. Printed photographic scenes: a Moreton Bay ferry jetty and foreshore labelled \"DUNWICH\"; calm island bay with casuarina trees labelled \"AMITY POINT\"; headland overlooking a turquoise ocean beach labelled \"POINT LOOKOUT\". Australian North Stradbroke Island coastal atmosphere. Clear separation between cards, no extra cards.",
+      "path": "assets/store-demo/three-towns-postcards.webp",
+      "reference": null
+    },
+    {
+      "sku": "DON-COURTS",
+      "file": "courts-fund",
+      "prompt": "Architectural visualisation of a proposed community beach volleyball facility on North Stradbroke Island Australia: two pristine sand courts with realistic nets, modest sports floodlight poles, accessible perimeter path, shade shelter, coastal casuarinas and pandanus. Wide three-quarter view at warm dusk, attractive feasible small community facility. No people, no buildings dominating, no text. Clearly a polished concept render rather than documentary photo.",
+      "path": "assets/store-demo/courts-fund.webp",
+      "reference": null
+    },
+    {
+      "sku": "DON-SCREEN",
+      "file": "screen-fund",
+      "prompt": "Architectural visualisation of a proposed outdoor cinema on North Stradbroke Island Australia: a large modular LED video wall safely mounted on a visible engineered scaffold truss frame with rear bracing and ballast, simple abstract orange and teal sunset on the LED panels, rows of portable chairs on grass beside sand courts, pandanus and casuarina trees, dusk. Realistic modular LED event screen, no projection beam, no inflated screen, no people, no text.",
+      "path": "assets/store-demo/screen-fund.webp",
+      "reference": null
+    },
+    {
+      "sku": "DON-CLUBHOUSE",
+      "file": "container-clubhouse-40ft-members",
+      "prompt": "Use case: precise-object-edit. Asset type: landscape 4:3 store fundraising concept image. Image 1 is the exact approved manufacturer REFERENCE and EDIT TARGET: the Wanzhi 40-foot double-wing expandable prefab shown in a factory. Keep this very same building's exterior geometry, complete roof, proportions, black structural/window frames, warm horizontal timber-look side cladding, full-height glazed front and side entrance, camera angle and recognisable factory-made details. It is the full-size 40ft unit with two expandable side wings, approximately 11.8m long by 6.3m wide when opened. Preserve its compact low roof and practical factory fittings. Change the visible fit-out from a residential display to a proposed Sandy Sports clubhouse. Keep one open kitchen/living space immediately behind the front glazing; fit it as a modest members bar/cafe with a simple service counter, coffee machine, under-counter fridge, kitchen sink and a few small cafe tables. Include a compact, clearly recognisable merchandise shop area with a short hanging rail of teal/orange tees and hoodies, caps and drink bottles on shelves and a small sales counter. At the back of the unit retain TWO separate enclosed former-bedroom-sized rooms: one lockable equipment store for sports/market/AV equipment and one office/meeting room. They may be only partly visible through the front glazing; keep their partition walls and normal internal doors, do not remove the roof or create a cutaway. The equipment room may show a few neatly stored net poles and folded chairs through an open door, while the office has a practical desk and small meeting table. Do not pack the public space with stored gear. Add a modest split-system air conditioner; show its outdoor condenser on the timber-clad side and an indoor unit if naturally visible. Set this SAME building, with the full shell unchanged, on level ground by Australian coastal casuarina trees on Minjerribah, with only a modest sand court glimpsed in the background. Replace the factory background and its window reflections accordingly. Simple accessible entry landing/ramp, no large deck, no resort landscaping, no new architectural additions or extensions. Entire building visible, 8 percent breathing room, realistic materials, normal daylight. No people, no labels, no price, no lettering, no logos and no watermark. No bedrooms or beds. No tiny narrow 20ft cabin, no generic warehouse, no roofless dollhouse, no multi-container complex. This is a photorealistic illustrated clubhouse FIT-OUT CONCEPT based on the supplied reference, not a photograph of an operating venue.",
+      "path": "assets/store-demo/container-clubhouse-40ft-members.webp",
+      "reference": "https://wanzhistruc.com/wp-content/uploads/2025/05/40ft-expandable-container-house.jpg",
+      "referencePage": "https://wanzhistruc.com/product/40ft-expandable-container-house/",
+      "referenceRole": "Owner-selected manufacturer image; exterior retained, clubhouse fit-out illustrated"
+    }
+  ]
+}
