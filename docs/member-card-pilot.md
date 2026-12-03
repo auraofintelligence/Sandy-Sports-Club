@@ -7,7 +7,7 @@ This is the first working web and printed-card pilot. Apple and Google Wallet is
 ## Trying it before a clubhouse exists
 
 1. Sign in with a joined adult member account. Open **My membership**, then **Open my Sandy card, recognition & C-hours**.
-2. Create a card. Save the PNG to the phone or print it. Each linked child has a separate card, issued by their linked guardian.
+2. Create a card. Save the PNG to the phone or print it at actual size (85.6 mm wide). Each linked child has a separate card, issued by their linked guardian.
 3. Choose separately whether this person can receive recognition points, try C-hours and appear on the public board. All three choices start off. Choose an alias if sharing publicly.
 4. At a market stall or popup, an authorised helper scans the QR with the phone's normal camera. The link opens the helper desk after sign-in. Typing or pasting the card number works too.
 5. The helper checks with the person or guardian, then records any recognition against the rules agreed for that event. No automatic points schedule or dollars-to-points conversion has been set.

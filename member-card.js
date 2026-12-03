@@ -141,7 +141,7 @@ $('card-download').addEventListener('click',e=>void busy(e.target,async()=>{
  }finally{URL.revokeObjectURL(url)}
 }));
 $('card-print').addEventListener('click',()=>{
- document.querySelector('.card-print-only')?.remove();const area=document.createElement('div');area.className='card-print-only';area.innerHTML='<div class="print-cut">'+cardArtwork(selected)+'</div><p>Keep this card for Sandy events. A Sandy helper checks its live status online. It is not proof of age, identity or event-specific permission. Replacement or revocation stops this QR.</p>';document.body.append(area);window.print();
+ document.querySelector('.card-print-only')?.remove();const area=document.createElement('div');area.className='card-print-only';area.innerHTML='<div class="print-cut">'+cardArtwork(selected)+'</div><p>Print at actual size. Card width: 85.6 mm. Keep this card for Sandy events. A Sandy helper checks its live status online. It is not proof of age, identity or event-specific permission. Replacement or revocation stops this QR.</p>';document.body.append(area);window.print();
 });
 for(const f of [$('card-issue-form'),$('recognition-form'),$('c-hour-form')])f.addEventListener('input',()=>resetId(f));
 installExitControl('card-exit-view');
