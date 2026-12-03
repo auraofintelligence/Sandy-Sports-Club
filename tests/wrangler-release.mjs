@@ -90,10 +90,26 @@ try{
  assert.equal((await jsonCall('/api/committee/families','GET',undefined,owner)).data.children.length,1);
  assert.equal((await jsonCall('/api/committee/member-profiles','GET',undefined,owner)).data.members.length,1);
  // Demo store seeds itself on real D1 and takes an order request.
- const shop=(await jsonCall('/api/store')).data;assert.ok(shop.products.length>=20);assert.equal(shop.bankAccount,false);
+ const shop=(await jsonCall('/api/store')).data;assert.equal(shop.bankAccount,false);
+ assert.ok(shop.products.some(p=>p.sku==='DON-CLUBHOUSE'),'current clubhouse campaign is available');
+ assert.ok(!shop.products.some(p=>p.sku==='DON-JUNIOR'),'archived junior-kit campaign is not offered');
  const tee=shop.products.find(p=>p.sku==='APP-TEE-FOUND');
+ assert.ok(tee,'founding merchandise is available');
  await jsonCall('/api/store/orders','POST',{collection:'Dunwich',acknowledge:true,code:'FOUNDING10',items:[{productId:tee.id,variant:'M',qty:1}]},member,201);
  assert.equal((await jsonCall('/api/committee/store/orders','GET',undefined,owner)).data.counts.requested,1);
+ // Real D1 exercises the nested consent/ownership guards and separate counters.
+ const ownCard=(await jsonCall('/api/member/cards','GET',undefined,member)).data.people.find(p=>!p.isChild);
+ const card=(await jsonCall('/api/member/cards','POST',{action:'issue',personId:ownCard.id,requestId:randomUUID(),cardPermission:true},member,201)).data.card;
+ const found=(await jsonCall('/api/cards/lookup','POST',{code:card.code},owner)).data;assert.equal(found.status,'active');assert.equal(found.member.personId,ownCard.id);
+ await jsonCall('/api/member/cards','POST',{action:'preferences',personId:ownCard.id,version:0,hoursEnabled:true,recognitionEnabled:true,leaderboardVisible:false,displayName:''},member);
+ const contribution=(await jsonCall('/api/member/c-hours','POST',{action:'propose',personId:ownCard.id,requestId:randomUUID(),activity:'Fictional runtime stall setup',beneficiary:'Fictional Sandy event',reflection:'Helped get the fictional equipment ready.',startedAt:'2026-01-05T00:00:00.000Z',endedAt:'2026-01-05T00:30:00.000Z',voluntaryHumanTime:true},member,201)).data.entry;
+ await jsonCall('/api/cards/c-hours','POST',{action:'confirm',id:contribution.id,version:contribution.version,confirmedInContext:true,reviewNote:'Hosted this fictional activity.'},owner);
+ await jsonCall('/api/cards/recognition','POST',{action:'award',personId:ownCard.id,requestId:randomUUID(),points:5,category:'fundraising',reason:'Agreed fictional event recognition.'},owner,201);
+ const counts=(await jsonCall('/api/member/cards','GET',undefined,member)).data.people.find(p=>p.id===ownCard.id).totals;
+ assert.deepEqual(counts,{confirmedMinutes:30,recognitionPoints:5,fundraisingPoints:5});
+ assert.deepEqual((await jsonCall('/api/cards/leaderboard')).data.cHours,[]);
+ await jsonCall('/api/member/cards','POST',{action:'replace',personId:ownCard.id,cardId:card.id,requestId:randomUUID(),cardPermission:true},member,201);
+ assert.deepEqual((await jsonCall('/api/cards/lookup','POST',{code:card.code},owner)).data,{status:'revoked',member:null});
  console.log('PASS: isolated actual Wrangler/workerd assets, D1 login/atomic task creation, separate showcase, encrypted binary download and founding member onboarding');
 }finally{
  if(child?.pid){try{process.kill(-child.pid,'SIGTERM')}catch{}await new Promise(r=>setTimeout(r,300));try{process.kill(-child.pid,'SIGKILL')}catch{}}
