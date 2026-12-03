@@ -1,7 +1,7 @@
 // Sandy Sports working demo store. The club has no bank account: no payment is taken, orders are requests only.
 // Treasurer and Webmaster manage products, stock, orders, CSV import and export; other officers can read reports.
 import {fail,json,now,id,dbFor,payload,field,requireRole,audit,STAFF,MEMBER_ADMIN,ACCESS_GROUPS} from './shared.mjs';
-import {DEMO_PRODUCTS,RETIRED_DEMO_SKUS,RETIRED_DEMO_TICKETS} from './store-catalogue.mjs';
+import {DEMO_PRODUCTS,RETIRED_DEMO_SKUS,RETIRED_DEMO_TICKETS,PREVIOUS_DEMO_PRICES,DEMO_IMAGES} from './store-catalogue.mjs';
 import {cleanPhoto,photoResponse} from './profiles.mjs';
 export const STORE_MANAGERS=ACCESS_GROUPS.money;
 export const STORE_NOTICE='Working demo store. Sandy Sports has no bank account yet, so no payment is taken and orders are requests only until further notice.';
@@ -61,6 +61,24 @@ export async function ensureStore(env,db){
   const at=now(),stmts=DEMO_PRODUCTS.map((p,i)=>[p,i]).filter(([p])=>ADDED_V4.includes(p.sku)).map(([p,i])=>seedProduct(db,p,i,at));
   await db.batch([...stmts,db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v4',?)").bind(at)]);
  }
+ // Refresh the original demo prices once, without changing stock, photos, custom prices or order snapshots.
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v6_fundraising_prices'").first()){
+  const at=now(),stmts=DEMO_PRODUCTS.filter(p=>PREVIOUS_DEMO_PRICES[p.sku]).map(p=>{
+   const old=PREVIOUS_DEMO_PRICES[p.sku];
+   return db.prepare('UPDATE store_products SET price_cents=?,member_price_cents=?,cost_cents=?,version=version+1,updated_utc=? WHERE sku=? AND demo=1 AND price_cents=? AND member_price_cents=? AND cost_cents=?')
+    .bind(cents(p.price),cents(p.member),cents(p.cost),at,p.sku,...old.map(cents));
+  });
+  await db.batch([...stmts,db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v6_fundraising_prices',?)").bind(at)]);
+ }
+ // Give the replacement campaign its own identity so earlier junior-kit requests retain their original purpose.
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v7_clubhouse_fund'").first()){
+  const at=now(),i=DEMO_PRODUCTS.findIndex(p=>p.sku==='DON-CLUBHOUSE');
+  await db.batch([
+   db.prepare("UPDATE store_products SET status='archived',version=version+1,updated_utc=? WHERE sku='DON-JUNIOR' AND demo=1 AND status<>'archived'").bind(at),
+   seedProduct(db,DEMO_PRODUCTS[i],i,at),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v7_clubhouse_fund',?)").bind(at)
+  ]);
+ }
  ready.add(env);
 }
 const ADDED_V4=['APP-TEE-MOZZIE'];
@@ -72,8 +90,10 @@ const variantsOf=r=>{try{return JSON.parse(r.variants_json||'[]')}catch{return [
 const unitPrice=(p,variant,member)=>variant?.price!=null?variant.price:(member&&p.member_price_cents!=null?p.member_price_cents:p.price_cents);
 const availability=s=>s==null?'in':s<=0?'out':s<=LOW_STOCK?'low':'in';
 function publicShape(r){
+ const demoImage=r.demo?DEMO_IMAGES[r.sku]:null;
  return {id:r.id,sku:r.sku,name:r.name,category:r.category,kind:r.kind,description:r.description,price:r.price_cents,memberPrice:r.member_price_cents,
-  eventDate:r.event_date,eventTime:r.event_time,venue:r.venue,demo:!!r.demo,photoUrl:r.photo?'/api/store/photo/'+r.id+'?v='+r.version:null,
+  eventDate:r.event_date,eventTime:r.event_time,venue:r.venue,demo:!!r.demo,photoUrl:r.photo?'/api/store/photo/'+r.id+'?v='+r.version:(demoImage?.src||null),
+  photoAlt:r.photo?r.name:(demoImage?.alt||r.name),photoIsDemo:!r.photo&&Boolean(demoImage),
   variants:variantsOf(r).map(x=>({label:x.label,price:x.price??null,availability:availability(x.stock),...(r.kind==='ticket'&&x.stock!=null&&x.stock<=20?{left:Math.max(0,x.stock)}:{})}))};
 }
 function adminShape(r){

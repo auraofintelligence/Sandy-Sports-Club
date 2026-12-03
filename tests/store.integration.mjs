@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './d1-fixture.mjs';
+import {ensureStore} from '../worker/store.mjs';
 const thisMonth=new Date(Date.now()+10*3600000).toISOString().slice(5,7);
 async function join(f,username,dob){
  const res=await f.request(null,'/api/join','POST',{fullName:'Fictional '+username,email:username+'@example.test',town:'Dunwich',audienceRegion:'local',username,password:'sandy77',
@@ -24,9 +25,9 @@ test('demo store: catalogue, orders, stock, reports, CSV round trip and roles',a
  const bday=await join(f,'birthday.member','1990-'+thisMonth+'-15'),plain=await join(f,'plain.member','1990-'+(thisMonth==='06'?'07':'06')+'-15');
  assert.equal((await f.call(bday,'/api/store')).me.birthdayMonth,true);
  const order=(await f.call(bday,'/api/store/orders','POST',{collection:'Dunwich',acknowledge:true,items:[{productId:tee.id,variant:'M',qty:2},{productId:cinema.id,variant:'Family (2 adults, 2 kids)',qty:1},{productId:don.id,variant:'Courts and lights',amount:50}]},201)).order;
- assert.equal(order.subtotal,2*3000+3500);assert.equal(order.discount,Math.round(9500*0.1));assert.equal(order.donation,5000);assert.equal(order.total,9500-950+5000);assert.equal(order.number,1001);
+ assert.equal(order.subtotal,2*6000+3500);assert.equal(order.discount,Math.round(15500*0.1));assert.equal(order.donation,5000);assert.equal(order.total,15500-1550+5000);assert.equal(order.number,1001);
  const plainOrder=(await f.call(plain,'/api/store/orders','POST',{collection:'Dunwich',acknowledge:true,items:[{productId:tee.id,variant:'M',qty:1}]},201)).order;
- assert.equal(plainOrder.discount,0);assert.equal(plainOrder.total,3000);assert.equal(plainOrder.number,1002);
+ assert.equal(plainOrder.discount,0);assert.equal(plainOrder.total,6000);assert.equal(plainOrder.number,1002);
  await f.call(plain,'/api/store/orders','POST',{collection:'Dunwich',acknowledge:true,items:[{productId:tee.id,variant:'M',qty:99}]},400);
  await f.call(plain,'/api/store/orders','POST',{collection:'Dunwich',acknowledge:true,items:[{productId:don.id,variant:'Courts and lights',amount:0.5}]},400);
  assert.equal((await f.call(bday,'/api/store/orders')).orders.length,1);
@@ -44,7 +45,7 @@ test('demo store: catalogue, orders, stock, reports, CSV round trip and roles',a
  await f.call('treasurer','/api/committee/store/orders','POST',{id:order.id,status:'confirmed'},409);
  await f.call('treasurer','/api/committee/store/orders','POST',{id:plainOrder.id,status:'collected'});
  const rep=await f.call('sec','/api/committee/store/report');
- assert.equal(rep.orders.byStatus.collected,1);assert.equal(rep.orders.byStatus.cancelled,1);assert.equal(rep.sales.value,3000);assert.equal(rep.sales.cost,1400);assert.ok(rep.stock.units>0);
+ assert.equal(rep.orders.byStatus.collected,1);assert.equal(rep.orders.byStatus.cancelled,1);assert.equal(rep.sales.value,6000);assert.equal(rep.sales.cost,3200);assert.ok(rep.stock.units>0);
  // CSV export, import preview with an error, then apply
  const exp=await f.request('treasurer','/api/committee/store/export?type=products');assert.equal(exp.status,200);
  const text=await exp.text();assert.match(text.split('\r\n')[0],/^sku,name,category,kind,status,price,member_price,cost,variants/);
@@ -76,13 +77,13 @@ test('checkout: collection, acknowledgement, quotes and discount codes',async t=
  await f.call(ana,'/api/store/orders','POST',{items,collection:'Dunwich'},400);
  await f.call(ana,'/api/store/orders','POST',{items,acknowledge:true,collection:'Sydney'},400);
  const q=await f.call(ana,'/api/store/quote','POST',{items,code:'founding10'});
- assert.equal(q.subtotal,3000+1500);assert.equal(q.discount,450);assert.equal(q.code,'FOUNDING10');assert.match(q.codeMessage,/applied/);
- const film=await f.call(ana,'/api/store/quote','POST',{items,code:'FILMCLUB15'});assert.equal(film.discount,Math.round(1500*0.15));
+ assert.equal(q.subtotal,6000+3000);assert.equal(q.discount,900);assert.equal(q.code,'FOUNDING10');assert.match(q.codeMessage,/applied/);
+ const film=await f.call(ana,'/api/store/quote','POST',{items,code:'FILMCLUB15'});assert.equal(film.discount,Math.round(3000*0.15));
  const bad=await f.call(ana,'/api/store/quote','POST',{items,code:'NOPE'});assert.equal(bad.discount,0);assert.match(bad.codeMessage,/not valid/);
  const small=await f.call(ana,'/api/store/quote','POST',{items:[{productId:pins.id,variant:'Set of 3',qty:1}],code:'SUMMER5'});assert.match(small.codeMessage,/Spend \$40/);
  await f.call(ana,'/api/store/orders','POST',{items,acknowledge:true,collection:'Amity Point',code:'NOPE'},400);
  const order=(await f.call(ana,'/api/store/orders','POST',{items,acknowledge:true,collection:'Amity Point',phone:'0400 111 222',code:'FOUNDING10'},201)).order;
- assert.equal(order.discount,450);assert.equal(order.code,'FOUNDING10');assert.equal(order.collection,'Amity Point');
+ assert.equal(order.discount,900);assert.equal(order.code,'FOUNDING10');assert.equal(order.collection,'Amity Point');
  const again=await f.call(ana,'/api/store/quote','POST',{items,code:'FOUNDING10'});assert.match(again.codeMessage,/already used/);
  await f.call('treasurer','/api/committee/store/orders','POST',{id:order.id,status:'cancelled'});
  assert.equal((await f.call('treasurer','/api/committee/store/discounts')).codes.find(c=>c.code==='FOUNDING10').uses,0);
@@ -126,4 +127,51 @@ test('made-up demo events already in a store are removed',async t=>{
  assert.ok(!(await f.call(null,'/api/store')).products.some(p=>p.kind==='ticket'));
  assert.equal(f.sql.prepare("SELECT count(*) AS n FROM store_products WHERE kind='ticket'").get().n,0);
  assert.ok(!(await f.call(null,'/api/calendar')).events.length);
+});
+
+test('demo price refresh preserves staff prices, stock, photos and existing order amounts',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']]});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const shop=await f.call(null,'/api/store'),tee=shop.products.find(p=>p.sku==='APP-TEE-FOUND');
+ f.sql.prepare("UPDATE store_products SET price_cents=3500,member_price_cents=3000,cost_cents=1400,photo='uploaded-photo',variants_json=? WHERE id=?").run('[{"label":"M","stock":7}]',tee.id);
+ f.sql.exec("UPDATE store_products SET price_cents=17700 WHERE sku='APP-HOODIE'; UPDATE store_products SET demo=0,price_cents=3500,member_price_cents=3000,cost_cents=1400 WHERE sku='FILM-TEE'; DELETE FROM store_settings WHERE key='demo_v6_fundraising_prices';");
+ const member=await join(f,'migration.member','1990-01-15');
+ const order=(await f.call(member,'/api/store/orders','POST',{collection:'Dunwich',acknowledge:true,items:[{productId:tee.id,variant:'M',qty:1}]},201)).order;
+ const before=f.sql.prepare('SELECT lines_json,total_cents FROM store_orders WHERE id=?').get(order.id);
+ await ensureStore({...f.env},f.env.DB);
+ const row=f.sql.prepare('SELECT * FROM store_products WHERE id=?').get(tee.id);
+ assert.equal(row.price_cents,6500);assert.equal(row.member_price_cents,6000);assert.equal(row.cost_cents,3200);
+ assert.equal(row.photo,'uploaded-photo');assert.deepEqual(JSON.parse(row.variants_json),[{label:'M',stock:7}]);
+ assert.equal(f.sql.prepare("SELECT price_cents FROM store_products WHERE sku='APP-HOODIE'").get().price_cents,17700);
+ assert.equal(f.sql.prepare("SELECT price_cents FROM store_products WHERE sku='FILM-TEE'").get().price_cents,3500);
+ assert.deepEqual(f.sql.prepare('SELECT lines_json,total_cents FROM store_orders WHERE id=?').get(order.id),before);
+ await ensureStore({...f.env},f.env.DB);
+ assert.equal(f.sql.prepare('SELECT version FROM store_products WHERE id=?').get(tee.id).version,row.version,'refresh only once');
+});
+
+test('AI concept images apply only to demo SKUs and uploaded photos win',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']]});
+ const shop=await f.call(null,'/api/store'),tee=shop.products.find(p=>p.sku==='APP-TEE-FOUND');
+ assert.ok(shop.products.every(p=>p.photoUrl?.startsWith('/assets/store-demo/')&&p.photoIsDemo));
+ f.sql.prepare("UPDATE store_products SET photo='uploaded-photo' WHERE id=?").run(tee.id);
+ f.sql.exec("UPDATE store_products SET demo=0 WHERE sku='APP-HOODIE'");
+ const products=(await f.call(null,'/api/store')).products;
+ assert.equal(products.find(p=>p.id===tee.id).photoIsDemo,false);
+ assert.match(products.find(p=>p.id===tee.id).photoUrl,/^\/api\/store\/photo\//);
+ assert.equal(products.find(p=>p.sku==='APP-HOODIE').photoUrl,null);
+});
+
+test('the clubhouse campaign replaces the public junior fund without relabelling earlier requests',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']]});await f.call(null,'/api/store');
+ f.sql.exec("DELETE FROM store_settings WHERE key='demo_v7_clubhouse_fund'; DELETE FROM store_products WHERE sku='DON-CLUBHOUSE';");
+ f.sql.prepare("INSERT INTO store_products(id,sku,name,kind,category,status,demo,variants_json,created_utc,updated_utc) VALUES('original-junior','DON-JUNIOR','Donate to the junior kit fund','donation','Donations','active',1,?,'x','x')").run('[{"label":"Junior kit","stock":null}]');
+ f.sql.prepare("INSERT INTO store_orders(id,number,lines_json,created_utc,updated_utc) VALUES('old-request',1001,?,'x','x')").run('[{"productId":"original-junior","name":"Donate to the junior kit fund","variant":"Junior kit","kind":"donation","line":2500}]');
+ const before=f.sql.prepare("SELECT lines_json FROM store_orders WHERE id='old-request'").get().lines_json;
+ await ensureStore({...f.env},f.env.DB);
+ const products=(await f.call(null,'/api/store')).products;
+ assert.ok(!products.some(p=>p.sku==='DON-JUNIOR'));
+ const fund=products.find(p=>p.sku==='DON-CLUBHOUSE');assert.match(fund.name,/A\/C.*clubhouse/);assert.match(fund.photoUrl,/container-clubhouse/);
+ assert.equal(f.sql.prepare("SELECT status FROM store_products WHERE id='original-junior'").get().status,'archived');
+ assert.equal(f.sql.prepare("SELECT lines_json FROM store_orders WHERE id='old-request'").get().lines_json,before);
+ await ensureStore({...f.env},f.env.DB);
+ assert.equal(f.sql.prepare("SELECT count(*) AS n FROM store_products WHERE sku='DON-CLUBHOUSE'").get().n,1);
 });

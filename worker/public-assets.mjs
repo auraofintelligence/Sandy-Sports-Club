@@ -1,6 +1,26 @@
 // Exact reviewed public file paths. Kept in sync with .assetsignore by tests.
 // Private source code, fixtures, SQL, backups and credentials are never assets.
 export const PUBLIC_FILES=Object.freeze([
+ "assets/store-demo/founding-tee.webp",
+ "assets/store-demo/adult-rash-vest.webp",
+ "assets/store-demo/kids-rash-vest.webp",
+ "assets/store-demo/training-singlet.webp",
+ "assets/store-demo/sandy-hoodie.webp",
+ "assets/store-demo/mozzie-tee.webp",
+ "assets/store-demo/bucket-hat.webp",
+ "assets/store-demo/trucker-cap.webp",
+ "assets/store-demo/court-visor.webp",
+ "assets/store-demo/drink-bottle.webp",
+ "assets/store-demo/beach-towel.webp",
+ "assets/store-demo/film-club-tee.webp",
+ "assets/store-demo/film-club-tote.webp",
+ "assets/store-demo/enamel-pin-set.webp",
+ "assets/store-demo/sticker-pack.webp",
+ "assets/store-demo/three-towns-postcards.webp",
+ "assets/store-demo/courts-fund.webp",
+ "assets/store-demo/screen-fund.webp",
+ "assets/store-demo/container-clubhouse-fund.webp",
+
  "assets/rules-mixed-beach-volleyball-1.webp",
  "assets/rules-mixed-beach-volleyball-2.webp",
  "assets/rules-mixed-beach-volleyball-3.webp",

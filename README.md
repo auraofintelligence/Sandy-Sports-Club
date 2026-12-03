@@ -160,6 +160,12 @@ Do not enable real membership, sensitive records, invitations to prospective off
 
 ## Technical architecture
 
+### Store demo and founding-supporter planning
+
+The [store demo update](docs/2026-12-03-store-demo.md) records the 3 December fundraising price/cost allowances and 19 separately generated, labelled AI concept images. Existing demo prices receive a guarded one-time refresh; custom prices, stock, uploaded images and order snapshots are preserved. The junior-kit campaign is replaced publicly by the proposed prefab A/C shipping-container clubhouse component fund, with earlier requests retaining their original purpose. No payment is taken.
+
+The [member cards and C-hour brief](docs/2026-12-03-member-cards-c-hours.md) records recognition-first points, web/printed QR cards and later Apple/Google Wallet, distinct verified volunteer time with no monetary equivalent, and guardian-controlled child content permissions. These card, points, C-hour and guardian-publication changes remain planned, not implemented by the store update.
+
 | Component | Implementation |
 | --- | --- |
 | Public pages | Standalone HTML, CSS, browser JavaScript and local assets |
