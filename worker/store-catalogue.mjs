@@ -28,7 +28,7 @@ export const DEMO_PRODUCTS=[
  // Donations
  {sku:'DON-COURTS',name:'Donate to the courts and lights fund',category:'Donations',kind:'donation',price:20,member:null,cost:null,variants:[{label:'Courts and lights',stock:null}],description:'Help build lit sand courts across the three towns.'},
  {sku:'DON-SCREEN',name:'Donate to the outdoor screen fund',category:'Donations',kind:'donation',price:20,member:null,cost:null,variants:[{label:'Outdoor screen',stock:null}],description:'Help buy modular LED panels for cinema nights and live sport.'},
- {sku:'DON-CLUBHOUSE',name:'Prefab A/C shipping-container clubhouse component fund',category:'Donations',kind:'donation',price:25,member:null,cost:null,variants:[{label:'Prefab A/C clubhouse',stock:null}],description:'Help fund a prefabricated, insulated shipping-container clubhouse component with air conditioning. Proposed only; design, site, supplier quotes and installation are still to be confirmed.'}
+ {sku:'DON-CLUBHOUSE',name:'40ft expandable A/C clubhouse component fund',category:'Donations',kind:'donation',price:25,member:null,cost:null,variants:[{label:'40ft expandable clubhouse',stock:null}],description:'Help fund a China-made 40ft double-wing expandable prefab with air conditioning. Fit-out: one equipment store, one office/meeting room, plus a members bar/café and merch shop in the kitchen/living area. Proposed only; supplier, site, final design and landed cost are to be confirmed.'}
 ];
 // Sports equipment removed from the demo store on 28 Nov 2026 so the club does not compete with local stockists.
 export const RETIRED_DEMO_TICKETS=['TIX-CINEMA-1','TIX-SUNSET-VB','TIX-COME-TRY'];
@@ -193,7 +193,7 @@ export const DEMO_IMAGES=Object.freeze({
   "alt": "AI demo concept: screen fund"
  },
  "DON-CLUBHOUSE": {
-  "src": "/assets/store-demo/container-clubhouse-fund.webp",
-  "alt": "AI demo concept: prefab shipping-container clubhouse component with air conditioning"
+  "src": "/assets/store-demo/container-clubhouse-40ft-members.webp",
+  "alt": "AI fit-out concept based on the selected 40ft expandable prefab: members bar/café, merch shop, equipment store and office/meeting room"
  }
 });

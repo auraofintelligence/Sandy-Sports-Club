@@ -19,7 +19,7 @@ export const PUBLIC_FILES=Object.freeze([
  "assets/store-demo/three-towns-postcards.webp",
  "assets/store-demo/courts-fund.webp",
  "assets/store-demo/screen-fund.webp",
- "assets/store-demo/container-clubhouse-fund.webp",
+ "assets/store-demo/container-clubhouse-40ft-members.webp",
 
  "assets/rules-mixed-beach-volleyball-1.webp",
  "assets/rules-mixed-beach-volleyball-2.webp",
