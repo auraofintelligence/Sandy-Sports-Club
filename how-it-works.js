@@ -1,5 +1,6 @@
 // How the club works: site map, access table and processes, all drawn from the site's own data:
-// the menus in site.js, the committee desks, studio/sandy-access.js and studio/sandy-processes.js.
+// the shared page metadata, committee desks, access schedule and process catalogue.
+import {SITE_PAGES} from './site-map-data.js';
 import {OFFICES,ACCESS_GROUPS,ACCESS_SCHEDULE} from './studio/sandy-access.js';
 import {ACTORS,MEMBER_TABS,WORKFLOWS} from './studio/sandy-processes.js';
 import {DESKS} from './committee-desks.js';
@@ -14,7 +15,7 @@ export function actor(who){
  return who==='officers'?{label:'Any officer',kind:'officer',detail:''}:{label:s.title,kind:'group',detail:offices(who)};
 }
 function siteMap(){
- const map=window.SANDY_SITE_MAP,primary=(map?.primary||[]).filter(([u])=>!['club-admin.html','club-login.html'].includes(u));
+ const primary=[['site-map.html','Whole Sandy system'],['alt-home.html','Visual home'],...SITE_PAGES.filter(p=>['index','sports','calendar','join','film-club','facilities'].includes(p.key)).map(p=>[p.url,p.title])];
  const groups=[...new Set(DESKS.map(d=>d.group))];
  return '<div class="hw-door hw-member-kind"><h3>Public site</h3><p>Anyone, no sign-in</p><ul>'+primary.map(([u,l])=>'<li><a href="/'+esc(u)+'">'+esc(l)+'</a></li>').join('')+'</ul></div>'+
   '<div class="hw-door hw-member-kind"><h3>My Membership</h3><p>Signed-in members</p><ul>'+MEMBER_TABS.map(([k,l,h])=>'<li><strong>'+esc(l)+'</strong> <span>'+esc(h)+'</span></li>').join('')+'</ul></div>'+

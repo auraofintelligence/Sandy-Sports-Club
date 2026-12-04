@@ -1,6 +1,14 @@
 // Exact reviewed public file paths. Kept in sync with .assetsignore by tests.
 // Private source code, fixtures, SQL, backups and credentials are never assets.
 export const PUBLIC_FILES=Object.freeze([
+ "assets/navigation/sandy-nav-art-v2.webp",
+ "alt-home.html",
+ "site-map.html",
+ "site-map.js",
+ "site-map-data.js",
+ "site-map-view.js",
+ "site-map.css",
+
  "member-card.html",
  "member-card.js",
  "member-card.css",

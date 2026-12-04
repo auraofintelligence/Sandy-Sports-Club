@@ -160,6 +160,10 @@ Do not enable real membership, sensitive records, invitations to prospective off
 
 ## Technical architecture
 
+### Visual home and system map
+
+[Visual home](https://sandysportsclub.com/alt-home.html) is an alternative picture-led front door; the original [vision page](https://sandysportsclub.com/index.html) now welcomes visitors with Mozzie at the top. The [whole system map](https://sandysportsclub.com/site-map.html) covers all 74 destinations with responsive image cards, search, proposed roles and jobs, plus 16 role briefs and 29 workspace topics. Shared navigation offers related pages and a whole-system view. See the [navigation maintenance notes](docs/2026-12-04-visual-navigation.md) before adding pages or changing the map. Existing account access and privacy controls are preserved.
+
 ### Store demo and founding-supporter planning
 
 The [store demo update](docs/2026-12-03-store-demo.md) records the 3 December fundraising price/cost allowances and 19 separately generated, labelled AI concept images. Existing demo prices receive a guarded one-time refresh; custom prices, stock, uploaded images and order snapshots are preserved. The junior-kit campaign is replaced publicly by the proposed 40ft expandable A/C clubhouse component fund, with earlier requests retaining their original purpose. The [selected clubhouse fit-out](docs/40ft-expandable-clubhouse-brief.md) uses the Wanzhi-style double-wing prefab: equipment storage, an office/meeting room, and the kitchen/living space as a members bar/café and merch shop. No payment is taken.

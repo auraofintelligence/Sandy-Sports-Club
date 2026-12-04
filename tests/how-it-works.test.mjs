@@ -20,7 +20,7 @@ test('committee desks have unique keys, so one desk can never hide another',()=>
 test('How the club works is linked and drawn from the site data',()=>{
  const page=read('how-it-works.html'),js=read('how-it-works.js');
  for(const s of ['data-hw-map','data-hw-access','data-hw-flows','/how-it-works.js'])assert.ok(page.includes(s),s);
- for(const s of ['SANDY_SITE_MAP','committee-desks.js','sandy-processes.js','accessTableHtml'])assert.ok(js.includes(s),s);
- assert.match(read('site.js'),/route\('how-it-works','How the club works'\)/);
+ for(const s of ['site-map-data.js','committee-desks.js','sandy-processes.js','accessTableHtml'])assert.ok(js.includes(s),s);
+ assert.match(read('site-map-data.js'),/P\('how-it-works','How the club works'/);
  assert.match(read('constitution.html'),/how-it-works\.html/);assert.match(read('club-admin.html'),/how-it-works\.html#processes/);
 });
