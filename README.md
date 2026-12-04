@@ -37,7 +37,7 @@ This establishes the intended shared backend and a reported successful initial l
 | [What’s on](https://sandysportsclub.com/calendar.html) | Month calendar with club events plus QLD and NSW school holidays (every day kids are off), public holidays including the Redlands Coast show day, full and new moons, solstices, equinoxes and NSW clock changes. Subscribe or download as .ics |
 | [Hire the club](https://sandysportsclub.com/venue-hire.html) | Proposed rooms, functions and conference bookings; the enquiry form is switched off until the club exists |
 | [Island news and live](https://sandysportsclub.com/news.html) | Local stories and live broadcasts |
-| [How the club would work](https://sandysportsclub.com/how-it-works.html) | Every workflow step by step with who acts, plus the site map, drawn from `studio/sandy-processes.js` |
+| [How the club would work](https://sandysportsclub.com/how-it-works.html) | 21 illustrated processes, 16 role briefs and club areas; one process step at a time on phones, drawn from `studio/sandy-processes.js` |
 | [Programme](https://sandysportsclub.com/programme.html) | Proposed activities and programme development |
 | [Places](https://sandysportsclub.com/places.html) | Three-town and location context, including the Point Lookout tennis club and the proposed pickleball club |
 | [Facilities](https://sandysportsclub.com/facilities.html) and [space planner](https://sandysportsclub.com/space-planner.html) | Proposed shared facilities, sports spaces and modular outdoor cinema |
@@ -162,7 +162,7 @@ Do not enable real membership, sensitive records, invitations to prospective off
 
 ### Visual home and system map
 
-[The home page](https://sandysportsclub.com/) serves the compact visual front door from `alt-home.html`, with a large animated Mozzie and the Wildlife Rescue Minjerribah app link; the original [vision page](https://sandysportsclub.com/index.html) now welcomes visitors with Mozzie at the top. The [whole system map](https://sandysportsclub.com/site-map.html) covers all 74 destinations with responsive image cards, search, proposed roles and jobs, plus 16 role briefs and 29 workspace topics. Shared navigation offers related pages and a whole-system view. See the [navigation maintenance notes](docs/2026-12-04-visual-navigation.md) before adding pages or changing the map. Existing account access and privacy controls are preserved.
+[The home page](https://sandysportsclub.com/) serves the compact visual front door from `alt-home.html`, with eight title-only visual entrances, a large animated Mozzie, a compact pop-up session link and the Wildlife Rescue Minjerribah app link; the original [vision page](https://sandysportsclub.com/index.html) now welcomes visitors with Mozzie at the top. The [whole system map](https://sandysportsclub.com/site-map.html) opens with the same eight areas and keeps all 74 destinations available through area, search and role filters, plus 16 role briefs and 29 workspace topics. Shared navigation offers related links and a collapsed area chooser. The visual How the club works guide replaces the mobile table with selectable processes, roles and jobs. See the [navigation maintenance notes](docs/2026-12-04-visual-navigation.md) before adding pages or changing the map. Existing account access and privacy controls are preserved.
 
 ### Store demo and founding-supporter planning
 

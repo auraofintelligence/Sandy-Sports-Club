@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {SITE_PAGES,ALIASES,ROLE_LABELS,ROLE_CARDS} from '../site-map-data.js';
+import {SITE_PAGES,ALIASES,ROLE_LABELS,ROLE_CARDS,DOORS} from '../site-map-data.js';
+import {nextPublicSession,sessionLine} from '../home-next.js';
 import {PUBLIC_FILES,publicPath} from '../worker/public-assets.mjs';
 const root=new URL('..',import.meta.url);
 const read=f=>readFileSync(new URL(f,root),'utf8');
@@ -37,4 +38,25 @@ test('navigation replaces the unrelated previous-next queue and retains private 
  assert.match(read('site-map.html'),/not member profiles or private records/);
  assert.match(read('site-map-data.js'),/Never confirm your own or your child/);
  assert.match(read('site-map-data.js'),/Each child’s choices are separate/);
+});
+test('every destination belongs to a home area, with film and pop-ups directly reachable',()=>{
+ assert.equal(DOORS.length,8);
+ assert.equal(new Set(DOORS.map(d=>d.key)).size,DOORS.length);
+ for(const p of SITE_PAGES)assert.ok(DOORS.some(d=>d.key===p.area),p.url);
+ for(const d of DOORS)assert.ok(SITE_PAGES.some(p=>p.area===d.key),d.key);
+ const h=read('alt-home.html'),buttons=h.split('aria-label="Choose your way into Sandy">')[1].split('</nav>')[0];
+ assert.equal((buttons.match(/class="sandy-door"/g)||[]).length,8);
+ for(const d of DOORS){assert.ok(buttons.includes('href="/'+d.url+'"'));assert.ok(buttons.includes('<strong>'+d.title+'</strong>'))}
+ assert.ok(buttons.includes('href="/film-club.html"'));
+ assert.ok(buttons.includes('href="/calendar.html"'));
+ assert.equal((buttons.match(/class="sandy-door-copy"><strong>[^<]+<\/strong><\/span>/g)||[]).length,8,'home buttons have titles only');
+});
+test('the compact pop-up line uses released sessions and respects the existing public switch',()=>{
+ const s={date:'2026-12-12',time:'09:00',location:'Amity Point'};
+ assert.match(sessionLine(s),/Sat,? 12 Dec.*09:00.*Amity Point/);
+ for(const date of ['','2026-02-30','2026-13-01','not a date'])assert.equal(sessionLine({...s,date}),'');
+ assert.equal(nextPublicSession({public:false,sessions:[s]}),null);
+ assert.equal(nextPublicSession({sessions:[s]}),null);
+ assert.equal(nextPublicSession({public:true,sessions:[]}),null);
+ assert.deepEqual(nextPublicSession({public:true,sessions:[s]}),{text:sessionLine(s),href:'/sessions.html'});
 });

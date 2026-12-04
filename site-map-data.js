@@ -101,7 +101,8 @@ const organise=[
  P('sources','Sources & credits','Research, official references, image credits and guidance.','/assets/hero-sources.webp',[lead('Organiser','Check research and official guidance.'),web('Maintain the sources and credits.')])
 ];
 const pageArt={'alt-home':0,sports:2,calendar:4,sessions:0,'member-card':5,'member-join':5,'member-home':5,'session-volunteer':1,join:6,'committee-governance':8,'how-it-works':8,'site-map':8};
-export const SITE_PAGES=Object.freeze([['play',play],['join',join],['organise',organise]].flatMap(([section,rows])=>rows.map(p=>({...p,section,...(Object.hasOwn(pageArt,p.key)?{art:pageArt[p.key]}:{})}))));
+export const areaFor=key=>key.startsWith('sport-')||['sports','member-sports','member-training','committee-sport'].includes(key)?'play':(['calendar','programme','sessions','member-calendar','committee-events','session-builder'].includes(key)?'events':(['film-club','news','member-film','committee-film'].includes(key)?'film':(['member-join','member-home','member-card','interest','committee-members','webmaster-members','verify-members'].includes(key)?'membership':(['join','session-volunteer','member-crew','committee-requests'].includes(key)?'help':(['places','facilities','space-planner','assets','member-equipment','venue-hire','committee-assets'].includes(key)?'build':(['grants','store','sponsors','sponsor','donate','committee-funding','committee-sponsors','store-admin'].includes(key)?'fund':'run'))))));
+export const SITE_PAGES=Object.freeze([['play',play],['join',join],['organise',organise]].flatMap(([section,rows])=>rows.map(p=>({...p,section,area:areaFor(p.key),...(Object.hasOwn(pageArt,p.key)?{art:pageArt[p.key]}:{})}))));
 export const ALIASES={'flag-football.html':'sport-flag-football.html','members.html':'member-home.html','committee.html':'club-admin.html','webmaster.html':'club-admin.html','social-planner.html':'social-studio.html','social-studio-preview.html':'social-studio.html'};
 export const pageFor=url=>SITE_PAGES.find(p=>p.url===(ALIASES[url]||url));
 export const ROLE_CARDS=[
@@ -123,10 +124,12 @@ export const ROLE_CARDS=[
  ['worker','Staff / appointed work',['See your own shifts and offer for open shifts.','Record your completed shift hours.'],'Paid work and voluntary C-hours use separate records.']
 ].map(([id,type,jobs,note])=>({id,title:ROLE_LABELS[id],type,jobs,note}));
 export const DOORS=[
- {key:'play',art:3,title:'Play & learn',description:'Get playing, build skills and try new games.',url:'sports.html',image:'/assets/card-msports-mixed.webp',icon:'play'},
- {key:'events',art:4,title:'What’s on',description:'Sport sessions, film nights and community events.',url:'calendar.html',image:'/assets/led-cinema-film-club.webp',icon:'calendar'},
- {key:'membership',art:5,title:'My membership',description:'Join free or open your own member space.',url:'member-home.html',image:'/assets/card-index-members.webp',icon:'member'},
- {key:'help',art:6,title:'Help & contribute',description:'Volunteer, share a skill or lend a hand.',url:'join.html',image:'/assets/card-mcrew-court.webp',icon:'help'},
- {key:'build',title:'Build & fund',description:'Explore the clubhouse, gear and ways to help.',url:'facilities.html',image:'/assets/store-demo/container-clubhouse-40ft-members.webp',icon:'build'},
- {key:'run',art:8,title:'Run the club',description:'See the roles, jobs and decisions behind Sandy.',url:'how-it-works.html',image:'/assets/hero-committee-governance.webp',icon:'run'}
+ {key:'play',art:3,title:'Play & learn',description:'Sports, rules, coaching and skills.',url:'sports.html',image:'/assets/card-msports-mixed.webp',icon:'play'},
+ {key:'events',art:0,title:'Pop-ups & events',description:'Sessions, dates, markets and festivals.',url:'calendar.html',image:'/assets/hero-sports.webp',icon:'calendar'},
+ {key:'film',art:4,title:'Film Club',description:'Screenings, making films, crew and island stories.',url:'film-club.html',image:'/assets/led-cinema-film-club.webp',icon:'play'},
+ {key:'membership',art:5,title:'Membership',description:'Join, manage your profile, family and Sandy card.',url:'member-home.html',image:'/assets/card-index-members.webp',icon:'member'},
+ {key:'help',art:6,title:'Volunteer',description:'Help at a session, share a skill or join a crew.',url:'session-volunteer.html',image:'/assets/card-mcrew-court.webp',icon:'help'},
+ {key:'build',title:'Clubhouse & gear',description:'Facilities, island sites, shared equipment and future hire.',url:'facilities.html',image:'/assets/store-demo/container-clubhouse-40ft-members.webp',icon:'build'},
+ {key:'fund',title:'Store & fundraising',description:'Merchandise, donations, grants and sponsors.',url:'store.html',image:'/assets/store-demo/founding-tee.webp',icon:'build'},
+ {key:'run',art:8,title:'How we run it',description:'Roles, jobs, decisions and the working club tools.',url:'how-it-works.html',image:'/assets/hero-committee-governance.webp',icon:'run'}
 ];

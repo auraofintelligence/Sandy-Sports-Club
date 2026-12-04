@@ -759,3 +759,6 @@ node_modules/
 !/assets/navigation/
 /assets/navigation/*
 !/assets/navigation/sandy-nav-art-v2.webp
+
+!/home-next.js
+!/how-it-works.css

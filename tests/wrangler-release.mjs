@@ -45,7 +45,7 @@ try{
  assert.ok(ready,'Local Worker did not start. '+logs.slice(-1500));
  const health=(await jsonCall('/api/health')).data;assert.equal(health.operationalApprovals,false);
  const anon=(await jsonCall('/api/session')).data;assert.equal(anon.authenticated,false);
- const home=await go('/?from=home-check');assert.equal(home.status,200);const homeHtml=await home.text();assert.match(homeHtml,/sandy-minimal-home/);assert.match(homeHtml,/mozzie-buzz\.webp/);assert.equal((homeHtml.match(/class="sandy-door"/g)||[]).length,6);
+ const home=await go('/?from=home-check');assert.equal(home.status,200);const homeHtml=await home.text();assert.match(homeHtml,/sandy-minimal-home/);assert.match(homeHtml,/mozzie-buzz\.webp/);assert.equal((homeHtml.match(/class="sandy-door"/g)||[]).length,8);
  const homeHead=await go('/','HEAD');assert.equal(homeHead.status,200);assert.equal(await homeHead.text(),'');
  const vision=await go('/index.html');assert.equal(vision.status,200);assert.match(await vision.text(),/THE CLUB WE COULD BUILD/);
 
