@@ -162,7 +162,7 @@ Do not enable real membership, sensitive records, invitations to prospective off
 
 ### Visual home and system map
 
-[Visual home](https://sandysportsclub.com/alt-home.html) is an alternative picture-led front door; the original [vision page](https://sandysportsclub.com/index.html) now welcomes visitors with Mozzie at the top. The [whole system map](https://sandysportsclub.com/site-map.html) covers all 74 destinations with responsive image cards, search, proposed roles and jobs, plus 16 role briefs and 29 workspace topics. Shared navigation offers related pages and a whole-system view. See the [navigation maintenance notes](docs/2026-12-04-visual-navigation.md) before adding pages or changing the map. Existing account access and privacy controls are preserved.
+[The home page](https://sandysportsclub.com/) serves the compact visual front door from `alt-home.html`, with a large animated Mozzie and the Wildlife Rescue Minjerribah app link; the original [vision page](https://sandysportsclub.com/index.html) now welcomes visitors with Mozzie at the top. The [whole system map](https://sandysportsclub.com/site-map.html) covers all 74 destinations with responsive image cards, search, proposed roles and jobs, plus 16 role briefs and 29 workspace topics. Shared navigation offers related pages and a whole-system view. See the [navigation maintenance notes](docs/2026-12-04-visual-navigation.md) before adding pages or changing the map. Existing account access and privacy controls are preserved.
 
 ### Store demo and founding-supporter planning
 

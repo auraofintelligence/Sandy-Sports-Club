@@ -1,6 +1,6 @@
 import {SITE_PAGES,SECTIONS,ROLE_LABELS,pageFor} from './site-map-data.js';
 import {doorCards,relatedCard,esc} from './site-map-view.js';
-const here=(location.pathname.split('/').filter(Boolean).pop()||'index.html').replace(/^(?!.*\.).+$/,s=>s+'.html');
+const here=(location.pathname.split('/').filter(Boolean).pop()||'alt-home.html').replace(/^(?!.*\.).+$/,s=>s+'.html');
 const current=pageFor(here);
 // Public metadata only. The Worker remains responsible for access to working records.
 window.SANDY_SITE_MAP={primary:[['alt-home.html','Visual home'],['site-map.html','Whole Sandy system'],['sports.html','All sand sports'],['calendar.html','What’s on'],['join.html','Get involved']],groups:SECTIONS.map(s=>[s.title,SITE_PAGES.filter(p=>p.section===s.id).map(p=>[p.url,p.title])])};

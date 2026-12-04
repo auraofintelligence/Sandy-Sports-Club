@@ -45,6 +45,10 @@ try{
  assert.ok(ready,'Local Worker did not start. '+logs.slice(-1500));
  const health=(await jsonCall('/api/health')).data;assert.equal(health.operationalApprovals,false);
  const anon=(await jsonCall('/api/session')).data;assert.equal(anon.authenticated,false);
+ const home=await go('/?from=home-check');assert.equal(home.status,200);const homeHtml=await home.text();assert.match(homeHtml,/sandy-minimal-home/);assert.match(homeHtml,/mozzie-buzz\.webp/);assert.equal((homeHtml.match(/class="sandy-door"/g)||[]).length,6);
+ const homeHead=await go('/','HEAD');assert.equal(homeHead.status,200);assert.equal(await homeHead.text(),'');
+ const vision=await go('/index.html');assert.equal(vision.status,200);assert.match(await vision.text(),/THE CLUB WE COULD BUILD/);
+
  for(const path of ['/api/records','/api/library','/api/accounts','/api/audit'])await jsonCall(path,'GET',undefined,'',401);
  for(const path of ['/backend/RECOVERY.md','/backend/recovery/owner-recovery.mjs','/worker/auth.mjs','/tests/wrangler-release.mjs','/studio/backend/schema.sql','/assets/unreviewed-private-fixture.txt','/studio/unreviewed-private-fixture.js','/'+configPath.split('/').at(-1),'/.env','/wrangler.jsonc','/backend%2frecovery%2fowner-recovery.mjs']){
   const r=await go(path);assert.equal(r.status,404,path);assert.ok(!(await r.text()).includes(marker),path);

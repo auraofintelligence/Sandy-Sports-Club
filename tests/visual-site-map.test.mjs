@@ -33,7 +33,7 @@ test('all page cards remain readable and navigable without client JavaScript',()
 });
 test('navigation replaces the unrelated previous-next queue and retains private account boundaries',()=>{
  const s=read('site.js');assert.ok(s.includes("import('/site-map.js')"));assert.ok(!s.includes('class="page-cycle"'));
- assert.match(s,/href="\/site-map.html">Whole system/);
+ assert.ok(!s.includes('class="sandy-top-map"'));
  assert.match(read('site-map.html'),/not member profiles or private records/);
  assert.match(read('site-map-data.js'),/Never confirm your own or your child/);
  assert.match(read('site-map-data.js'),/Each child’s choices are separate/);
