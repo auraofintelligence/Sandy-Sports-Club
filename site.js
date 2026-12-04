@@ -8,9 +8,9 @@ const pages = [
   ['clubhouse.html','Clubhouse'],['member-home.html','My membership'],['club-admin.html','My Clubhouse'],
   ['webmaster-members.html','Members & onboarding'],['constitution.html','Constitution'],['sources.html','Sources']
 ];
-// The full page directory stays in the footer; the top navigation remains compact.
+// Visual entry points lead to the complete responsive page and responsibility map.
 const primaryPages = [
-  ['index.html','Vision'],['sports.html','Sports'],['places.html','Three towns'],
+  ['alt-home.html','Visual home'],['site-map.html','Whole system map'],['index.html','Vision'],['sports.html','Sports'],['places.html','Three towns'],
   ['facilities.html','Facilities'],['venue-hire.html','Hire the club'],['programme.html','Events'],['film-club.html','Film Club'],['news.html','News & live'],
   ['calendar.html','What’s on'],['grants.html','Funding'],['store.html','Store'],['image-gallery.html','Gallery'],['clubhouse.html','Club proposal'],['club-admin.html','My Clubhouse'],['club-login.html','Sign in']
 ];
@@ -41,6 +41,7 @@ const sportMenu=[
 const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
 const mainSectionFor = page => {
   if(page==='index.html')return 'index.html';
+  if(['alt-home.html','site-map.html'].includes(page))return page;
   if(page==='sports.html'||page.startsWith('sport-'))return 'sports.html';
   if(page==='places.html')return 'places.html';
   if(page==='image-gallery.html')return 'image-gallery.html';
@@ -55,7 +56,7 @@ const mainSectionFor = page => {
 };
 const navLink=(url,label)=>`<a href="/${url}" ${here===url?'aria-current="page"':mainSectionFor(here)===url?'data-section-active="true"':''}>${label}</a>`;
 const nav = primaryPages.map(([url,label])=>url==='sports.html'?`<div class="nav-group">${navLink(url,label)}<button type="button" class="nav-sub-toggle" aria-expanded="false" aria-controls="nav-sports" aria-label="Show the sports menu"></button>${sportsSub}</div>`:navLink(url,label)).join('');
-document.querySelector('[data-site-header]')?.insertAdjacentHTML('afterbegin',`<a class="skip" href="#main">Skip to content</a><div class="proposal-strip"><strong>CLUB PROPOSAL</strong><span>We're just getting started. Venues and events here are ideas until we say they're on.</span></div><header class="site-header"><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>MINJERRIBAH · STRADDIE</small></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main navigation">${nav}</nav><a class="header-signin" id="club-header-account" href="/club-login.html" ${here==='club-login.html'?'aria-current="page"':''}>Sign in</a><a class="header-cta" href="/member-join.html" ${here==='member-join.html'?'aria-current="page"':''}>Join free</a></header>`);
+document.querySelector('[data-site-header]')?.insertAdjacentHTML('afterbegin',`<a class="skip" href="#main">Skip to content</a><div class="proposal-strip"><strong>CLUB PROPOSAL</strong><span>We're just getting started. Venues and events here are ideas until we say they're on.</span></div><header class="site-header"><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>MINJERRIBAH · STRADDIE</small></span></a><a class="sandy-top-map" href="/site-map.html">Whole system</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main navigation">${nav}</nav><a class="header-signin" id="club-header-account" href="/club-login.html" ${here==='club-login.html'?'aria-current="page"':''}>Sign in</a><a class="header-cta" href="/member-join.html" ${here==='member-join.html'?'aria-current="page"':''}>Join free</a></header>`);
 // Signed-in clubhouse entry: show the member or committee button when a real session exists.
 // The server decides (HttpOnly session cookie). To stop the header flicking from "Sign in" to
 // "My Membership" on every page, this tab remembers which button it last showed (just the word
@@ -99,69 +100,15 @@ const footerSections = [
 ];
 const footerNav = footerSections.map(([title,items])=>`<nav aria-label="${title}"><strong>${title}</strong>${items.map(([url,label])=>`<a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`).join('');
 document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<footer><div class="footer-top"><div><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>CLUB PROPOSAL</small></span></a><p>A club idea for sand sport, film nights and good times right across Straddie. We're not incorporated and nothing's built yet, but we're working on it.</p><a class="footer-social" href="https://www.facebook.com/StraddieSandySports" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><span>Follow us on Facebook</span></a></div>${footerNav}</div><div class="footer-bottom"><span>Still a proposal · Not an incorporated club yet, and no site is locked in.</span><span>Quandamooka Country · Minjerribah / North Stradbroke Island</span></div></footer><button class="guide-button" id="guide-button" aria-expanded="false" aria-controls="guide-panel"><img src="/assets/mozzie.webp" alt=""><span>Ask Mozzie</span></button><aside class="guide-panel" id="guide-panel" hidden><button class="guide-close" id="guide-close" aria-label="Close guide">×</button><img src="/assets/mozzie.webp" alt="Mozzie, Sandy Sports mascot"><h2>G'day, I'm Mozzie.</h2><p>Have a look at the sports and the three towns, or tell us what you reckon.</p><a href="/sports.html">Sports catalogue</a><a href="/places.html">Three towns</a><a href="/film-club.html">Film club</a><a href="/clubhouse.html">Clubhouse</a><a href="/join.html">Get involved</a></aside>`);
-const route=(name,label)=>[name+'.html',label];
-const sportGuide=[
-  route('sport-beach-tennis-and-net-games','Beach tennis'),
-  route('sport-pickleball','Pickleball'),
-  route('sport-airbadminton','AirBadminton'),
-  route('sport-roundnet','Roundnet'),
-  route('sport-flag-football','Flag football'),
-  route('sport-touch-football','Touch football'),
-  route('sport-beach-football','Beach football'),
-  route('sport-beach-rugby-league','Beach rugby league'),
-  route('sport-beach-5s-rugby','Beach 5s rugby'),
-  route('sport-afl-crossover','AFL crossover'),
-  route('sport-beach-handball','Beach handball'),
-  route('sport-netball-crossover','Netball crossover'),
-  route('sport-ultimate-and-flying-disc','Ultimate frisbee / flying disc'),
-  route('sport-beach-cricket','Beach cricket'),
-  route('sport-beach-bocce','Beach bocce'),
-  route('sport-sand-trap-chip-a-thon','Sand-trap chip-a-thon'),
-  route('sport-beach-flags-and-sprints','Beach flags and sprints'),
-  route('sport-tug-of-war','Tug of war'),
-  route('sport-sumo-and-beach-wrestling','Sumo and beach wrestling'),
-  route('sport-island-made-formats','Your sport on sand')
-];
-const memberGuide=[
-  route('member-sports','My sports'),route('member-training','Skills training'),route('member-calendar','Calendar'),
-  route('member-equipment','Equipment'),route('member-film','Film membership'),route('member-crew','Event crew')
-];
-const committeeGuide=[
-  route('committee-governance','Governance'),route('committee-sport','Sport operations'),
-  route('committee-events','Events desk'),route('committee-film','Film governance'),
-  route('committee-funding','Funding desk'),route('committee-assets','Asset desk'),
-  route('committee-members','Membership'),route('verify-members','Who to verify'),route('committee-requests','Wishes from members'),route('committee-sponsors','Sponsorship desk'),route('store-admin','Store admin'),route('committee-publishing','Publishing'),route('social-studio','Social Studio')
-];
-// Reading order follows a visitor's journey and includes each actual HTML page once.
-const pageGroups = [
-  ['Vision and sports',[route('index','Vision'),route('sports','All sand sports'),route('sport-mixed-beach-volleyball','Beach volleyball'),...sportGuide]],
-  ['Places and facilities',[route('places','Three towns'),route('facilities','Facilities & assets'),route('venue-hire','Hire the club'),route('space-planner','Space planner'),route('assets','Equipment wish list')]],
-  ['Events, film and backing',[route('calendar','What’s on'),route('programme','Events'),route('film-club','Film club'),route('news','Island news and live'),route('grants','Grants & funding'),route('store','Store'),route('sponsors','Sponsors'),route('donate','Donate & screen'),route('interest','Express interest')]],
-  ['Member clubhouse',[route('join','Get involved'),route('member-join','Join free'),route('clubhouse','Club proposal'),route('member-home','My membership'),...memberGuide]],
-  ['Committee and governance',[route('club-login','Secure sign-in'),route('club-admin','My Clubhouse'),route('how-it-works','How the club works'),...committeeGuide,route('webmaster-members','Members & onboarding'),route('constitution','Constitution'),route('sources','Sources and credits'),route('image-gallery','Image gallery')]]
-];
-const allPages = pageGroups.flatMap(([,items])=>items);
-// Read by the How the club works page, so its site map is drawn from the same menus.
-window.SANDY_SITE_MAP = {primary:primaryPages,groups:pageGroups};
-const pageLink = ([url,label])=>`<a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a>`;
-const pageGroupFor = url => pageGroups.find(([,items])=>items.some(([candidate])=>candidate===url))?.[0]||'Other pages';
-const currentIndex = allPages.findIndex(([url])=>url===here);
-const previous = currentIndex>0?allPages[currentIndex-1]:null;
-const next = currentIndex>=0&&currentIndex<allPages.length-1?allPages[currentIndex+1]:null;
-const footer=document.querySelector('footer');
-if(currentIndex>=0&&!['club-admin.html','club-login.html','member-home.html','social-studio.html'].includes(here)){
-  const cycleSide = (page,direction)=>{
-    const group=pageGroupFor(page[0]);
-    const sameGroup=group===pageGroupFor(here);
-    const cue=direction==='prev'?'← Previous page':'Next page →';
-    return `<a href="/${page[0]}" rel="${direction}"><span>${cue}${sameGroup?'':` · ${group}`}</span><strong>${page[1]}</strong></a>`;
-  };
-  const previousHtml=previous?cycleSide(previous,'prev'):'<span class="cycle-edge">Start of the guide</span>';
-  const nextHtml=next?cycleSide(next,'next'):'<a class="cycle-end-link" href="/index.html#page-directory"><span>End of the guide</span><strong>Browse all topics</strong></a>';
-  footer?.querySelector('.footer-top')?.insertAdjacentHTML('beforebegin',`<nav class="page-cycle" aria-label="Previous and next in the site guide">${previousHtml}<span class="cycle-count">${pageGroupFor(here)} · ${currentIndex+1} of ${allPages.length}</span>${nextHtml}</nav>`);
+// The alternative home is a short front door; its six choices lead to the full detail.
+if(here==='alt-home.html'){
+ const shortFooter=document.querySelector('footer');
+ if(shortFooter){shortFooter.className='sandy-front-footer';shortFooter.innerHTML='<span>Minjerribah / North Stradbroke Island</span><a href="/sources.html">Sources & credits</a>'}
 }
-const directory=pageGroups.map(([title,items])=>`<details><summary>${title} <small>${items.length} pages</small></summary><div class="directory-links">${items.map(pageLink).join('')}</div></details>`).join('');
-if(here==='index.html')footer?.querySelector('.footer-bottom')?.insertAdjacentHTML('beforebegin',`<section class="page-directory" id="page-directory" aria-label="All Sandy Sports pages"><h2>Explore all ${allPages.length} pages</h2><p>Pick a section to find a sport, a place, your member area or the club paperwork.</p><div class="directory-groups">${directory}</div></section>`);
+// The visual map owns page groups, role descriptions and related destinations.
+window.SANDY_SITE_MAP={primary:primaryPages,groups:[]};
+if(!document.querySelector('link[href="/site-map.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/site-map.css';document.head.append(css)}
+import('/site-map.js').catch(()=>{});
 document.querySelectorAll('.card > img').forEach(img=>{
   const label=document.createElement('small');
   label.className='image-kind';
@@ -210,10 +157,11 @@ document.addEventListener('keydown', e => {
 });
 
 const guide=document.querySelector('#guide-panel'),guideButton=document.querySelector('#guide-button');
-function guideOpen(open){guide.hidden=!open;guideButton.setAttribute('aria-expanded',String(open));if(open){document.querySelector('#guide-close').focus();import('/mozzie-search.js').catch(()=>{})}else guideButton.focus()}
+let guideReturnFocus=guideButton;
+function guideOpen(open){if(open)guideReturnFocus=document.activeElement;guide.hidden=!open;guideButton.setAttribute('aria-expanded',String(open));if(open){document.querySelector('#guide-close').focus();import('/mozzie-search.js').catch(()=>{})}else(guideReturnFocus?.isConnected?guideReturnFocus:guideButton)?.focus()}
 guideButton?.addEventListener('click',()=>guideOpen(guide.hidden));document.querySelector('#guide-close')?.addEventListener('click',()=>guideOpen(false));
 guide?.addEventListener('click',e=>{if(e.target.closest('a')&&!e.target.closest('.mozzie-hit[href^="#"]'))guideOpen(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guide&&!guide.hidden)guideOpen(false)});
-document.querySelector('.footer-bottom')?.insertAdjacentHTML('beforeend','<span><a href="/index.html#page-directory">All pages</a> · <a href="/image-gallery.html">Image gallery</a> · <a href="/sources.html">Sources & credits</a> · <a href="/LICENCE.md">Interim licence</a> · <a href="https://auraofintelligence.github.io/strange-but-true/">Strange But True</a></span>');
+document.querySelector('.footer-bottom')?.insertAdjacentHTML('beforeend','<span><a href="/site-map.html">All pages</a> · <a href="/image-gallery.html">Image gallery</a> · <a href="/sources.html">Sources & credits</a> · <a href="/LICENCE.md">Interim licence</a> · <a href="https://auraofintelligence.github.io/strange-but-true/">Strange But True</a></span>');
 document.body.insertAdjacentHTML('beforeend','<button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑<span>Top</span></button>');
 const backToTop=document.querySelector('.back-to-top');
 function updateBackToTop(){backToTop.hidden=window.scrollY<450}

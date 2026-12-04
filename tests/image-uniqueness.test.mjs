@@ -20,7 +20,10 @@ const assetImages=readdirSync(join(root,'assets')).filter(f=>IMG.test(f)).map(f=
 // The owner's review gallery shows every image on purpose, so it is exempt from the
 // one-place rule. An image shown only in the gallery is kept for the owner's comparison.
 const GALLERY='image-gallery.html';
-const textFiles=PUBLIC_FILES.filter(f=>['.html','.js','.css'].includes(extname(f))&&f!==GALLERY);
+// 4 Dec: the owner requested the visual review boards as actual site navigation.
+// Destination thumbnails are navigation chrome; the one-place rule still applies to content.
+const NAV_PREVIEWS=new Set(['alt-home.html','site-map.html','site-map-data.js','site-map-view.js']);
+const textFiles=PUBLIC_FILES.filter(f=>['.html','.js','.css'].includes(extname(f))&&f!==GALLERY&&!NAV_PREVIEWS.has(f));
 
 function placements(){
  // Map image group -> list of "file#section" places it is referenced.

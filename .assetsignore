@@ -747,3 +747,15 @@ node_modules/
 !/member-card.css
 !/card-art.js
 !/assets/vendor/qrcodegen-1.8.0.js
+
+# Responsive visual navigation and alternative front page.
+!/alt-home.html
+!/site-map.html
+!/site-map.js
+!/site-map-data.js
+!/site-map-view.js
+!/site-map.css
+
+!/assets/navigation/
+/assets/navigation/*
+!/assets/navigation/sandy-nav-art-v2.webp

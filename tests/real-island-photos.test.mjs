@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {PUBLIC_FILES} from '../worker/public-assets.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(join(root,p),'utf8');
-const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html')&&f!=='image-gallery.html');
+// Responsive navigation can preview the destination; preserve its original credited content slot.
+const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html')&&!['image-gallery.html','site-map.html','alt-home.html'].includes(f));
 const REAL={
  'real-main-beach-point-lookout':['hero-member-calendar','S. Newrick','CC BY-SA 4.0'],
  'real-amity-point-jetty':['card-const-sport-place','Pacificwizard','CC0'],

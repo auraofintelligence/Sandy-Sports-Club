@@ -17,7 +17,9 @@ const RETIRED=new Set(['balanced-15-seniors-pickleball.webp','balanced-19-senior
 // Sports page reframe, 29 Nov 2026: two replaced originals were re-homed to new slots on the
 // sports page (hero and the "Your sport on sand" card). Each is live exactly once.
 const REHOMED=new Set(['card-msports-mixed.webp','sport-island-made-formats.webp']);
-const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html')&&f!=='image-gallery.html');
+// The visual directory previews destination artwork as navigation, as the review boards did.
+// Keep the original content placements unique; navigation previews are UI chrome.
+const pages=PUBLIC_FILES.filter(f=>f.endsWith('.html')&&!['image-gallery.html','site-map.html','alt-home.html'].includes(f));
 const gallery=read('image-gallery.html');
 const block=(html,title)=>{
  for(const m of html.matchAll(/<article class="card[^"]*">((?:(?!<\/?article).)*?)<\/article>/gs)){
