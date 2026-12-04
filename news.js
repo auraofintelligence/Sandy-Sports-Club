@@ -13,7 +13,7 @@ function story(s){
 const cast=(b,label)=>'<div class="news-row">'+icon(label==='Replay'?'play':'live','fc-icon fc-icon-lg')+'<div><strong>'+esc(b.title)+'</strong><span>'+esc(when(b.startsAt)+' · '+b.place)+'</span>'+(b.about?'<small>'+esc(b.about)+'</small>':'')+'</div>'+(label==='Replay'?watch(b.replayUrl,b.streamHost,'Replay'):b.streamUrl?'<a class="button outline" href="'+esc(b.streamUrl)+'" target="_blank" rel="noopener">Stream link</a>':'')+'</div>';
 fetch('/api/news',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
  if(d.live.length){q('#live').hidden=false;q('[data-news-live]').innerHTML=d.live.map(b=>'<div class="news-live-card"><span class="live-dot" aria-hidden="true"></span><div><h2>'+esc(b.title)+'</h2><p>'+esc(b.place)+(b.about?' · '+esc(b.about):'')+'</p></div>'+watch(b.streamUrl,b.streamHost,'Watch live')+'</div>').join('')}
- q('[data-news-stories]').innerHTML=d.stories.length?d.stories.map(story).join(''):'<p>No stories yet. The first ones arrive with the summer season, and yours could be one of them.</p>';
- q('[data-news-upcoming]').innerHTML=d.upcoming.length?d.upcoming.map(b=>cast(b,'Upcoming')).join(''):'<p>No broadcasts scheduled yet. Check back during the summer season.</p>';
+ q('[data-news-stories]').innerHTML=d.stories.length?d.stories.map(story).join(''):'<p>No stories published yet.</p>';
+ q('[data-news-upcoming]').innerHTML=d.upcoming.length?d.upcoming.map(b=>cast(b,'Upcoming')).join(''):'<p>No broadcasts scheduled yet.</p>';
  q('[data-news-replays]').innerHTML=d.replays.length?d.replays.map(b=>cast(b,'Replay')).join(''):'<p>Replays will show here after each broadcast.</p>';
 }).catch(()=>{q('[data-news-stories]').innerHTML='<p>News is not available right now.</p>'});
