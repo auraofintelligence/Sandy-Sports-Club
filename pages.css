@@ -184,6 +184,251 @@ body:after{content:"";display:block;height:155px;background:#102d40}.back-to-top
 .fc-tile a{color:inherit}
 .fc-note{display:flex;gap:.5rem;align-items:flex-start;max-width:52rem;color:#3f5a5f}
 .fc-links{font-weight:700}
+
+/* Film Club front page */
+.film-sprite {
+  position: absolute;
+  pointer-events: none;
+}
+.film-page {
+  max-width: 1100px;
+  padding-bottom: 1.5rem;
+}
+.film-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-areas: "intro image" "actions image";
+  gap: .6rem 1.2rem;
+  align-items: center;
+  margin-bottom: .9rem;
+}
+.film-intro {
+  grid-area: intro;
+  align-self: end;
+}
+.film-intro h1 {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+  margin: 0 0 .35rem;
+}
+.film-intro p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.film-welcome figure {
+  grid-area: image;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.film-welcome img {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 16vw, 185px);
+  object-fit: cover;
+}
+.film-welcome figcaption {
+  position: absolute;
+  bottom: .3rem;
+  right: .3rem;
+  padding: .15rem .4rem;
+  border-radius: 4px;
+  color: #fff;
+  background: #102d40;
+  font-size: .75rem;
+}
+.film-actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.film-page .button {
+  min-height: 44px;
+  padding: .45rem .75rem;
+  font-size: 1rem;
+}
+.film-fund {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: .45rem 1rem;
+  align-items: center;
+  padding: .9rem 1rem;
+  background: #fff0c5;
+  border: 1px solid #d7aa46;
+  border-radius: 14px;
+}
+.film-fund h2, .film-ways-title {
+  margin: 0 0 .3rem;
+  font-size: clamp(1.25rem, 2.6vw, 1.8rem);
+  line-height: 1.15;
+}
+.film-fund p, .film-detail-body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.film-fund .button {
+  justify-self: start;
+}
+.film-screen-sizes {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 0;
+  padding: 0;
+}
+.film-screen-sizes li {
+  display: grid;
+  align-content: start;
+  gap: .15rem;
+  border: 1px solid #e1c776;
+  border-radius: 8px;
+  padding: .45rem .3rem;
+  text-align: center;
+  background: #fff9e8;
+  line-height: 1.2;
+}
+/* The same panel motif grows across the three proposed setups. */
+.film-screen-shape {
+  width: 1.9rem;
+  height: 1.15rem;
+  justify-self: center;
+  margin-bottom: .15rem;
+  border: 2px solid #163a4b;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #157786 0 .85rem, #9ad4d2 .85rem .95rem);
+}
+.film-screen-sizes li:nth-child(2) .film-screen-shape {
+  width: 2.85rem;
+}
+.film-screen-sizes li:nth-child(3) .film-screen-shape {
+  width: 3.8rem;
+}
+.film-screen-sizes strong {
+  display: block;
+  font-size: 1rem;
+}
+.film-screen-sizes span {
+  font-size: .875rem;
+}
+.film-ways-title {
+  margin-top: 1rem;
+  margin-bottom: .55rem;
+}
+.film-ways {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .5rem;
+  align-items: start;
+}
+.film-resources {
+  display: grid;
+  gap: .45rem;
+  margin-top: .7rem;
+}
+.film-detail {
+  min-width: 0;
+  border: 1px solid #a9c9c5;
+  border-radius: 10px;
+  background: #fff;
+}
+.film-detail > summary {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 48px;
+  padding: .4rem .7rem;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.2;
+  list-style: none;
+}
+.film-detail > summary::-webkit-details-marker {
+  display: none;
+}
+.film-detail > summary::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  margin-left: auto;
+  border-right: 2px solid #14616e;
+  border-bottom: 2px solid #14616e;
+  transform: rotate(45deg);
+  flex: none;
+}
+.film-detail[open] > summary::after {
+  transform: rotate(225deg);
+}
+.film-ways .film-detail {
+  background: #e6f3ef;
+}
+.film-ways .fc-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.film-detail-body {
+  padding: .25rem .75rem .9rem;
+  overflow-wrap: anywhere;
+}
+.film-detail-body h3 {
+  font-size: 1.15rem;
+  margin: .65rem 0 .3rem;
+}
+.film-detail-body p {
+  margin: 0 0 .65rem;
+}
+.film-detail-body ul {
+  padding-left: 1.2rem;
+}
+.film-detail-body a {
+  color: #0b6572;
+  font-weight: 750;
+  text-underline-offset: .15em;
+}
+.film-club-page .sandy-breadcrumbs {
+  max-width: 1100px;
+  margin-block: .25rem;
+}
+.film-club-page [data-site-footer] {
+  display: flex;
+  flex-direction: column;
+}
+.film-club-page .guide-button {
+  position: static;
+  order: -1;
+  align-self: center;
+  margin: 0 0 .8rem;
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .film-welcome {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "intro image" "actions actions";
+    gap: .55rem .65rem;
+  }
+  .film-intro {
+    align-self: center;
+  }
+  .film-welcome figcaption {
+    font-size: .7rem;
+    text-align: right;
+  }
+  .film-fund {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    padding: .7rem;
+  }
+  .film-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .link-row .button.light{color:#fff;border-color:rgba(255,255,255,.8)}
 /* Island news and live */
 .news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-top:1rem}
