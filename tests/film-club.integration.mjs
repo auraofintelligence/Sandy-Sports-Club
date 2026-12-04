@@ -52,14 +52,18 @@ test('Film Club: join by lane, list kit, share it, borrow it and give it back',a
 });
 test('Film Club page: sprite icons, calendar, kit and island network links',()=>{
  const page=readFileSync(root+'film-club.html','utf8'),sprite=readFileSync(root+'assets/film-icons.svg','utf8');
- const used=[...page.matchAll(/film-icons\.svg#(fc-[a-z]+)/g)].map(m=>m[1]);
- assert.ok(used.length>12);for(const u of new Set(used))assert.ok(sprite.includes('id="'+u+'"'),u+' missing from the sprite');
+ const used=[...page.matchAll(/<use href="#(fc-[a-z]+)"/g)].map(m=>m[1]);
+ assert.ok(used.length>=4);for(const u of new Set(used)){
+  assert.ok(sprite.includes('id="'+u+'"'),u+' missing from the source sprite');
+  assert.ok(page.includes('<symbol id="'+u+'"'),u+' missing from the page sprite');
+ }
  const memberJs=readFileSync(root+'member-film.js','utf8')+readFileSync(root+'worker/film.mjs','utf8');
  for(const k of ['phone','camera','mic','light','tripod','gimbal','drone','edit','storage','screen','sound','other','watch','live','learn','kit','share','calendar','clapper'])assert.ok(sprite.includes('id="fc-'+k+'"'),'fc-'+k);
  assert.match(page,/href="\/calendar\.html">What’s on/);
  assert.doesNotMatch(page,/fc-weeks|PROPOSED SUMMER SEASON|Saturday 5 December|Friday 29 January/);
+ assert.match(page,/href="\/donate\.html">Screen fundraising plan/);
  for(const s of ['minjerribah-screen-media-network','straddie-noticeboard-cloudflare','ready-setco','film-club-documentary-builders','straddie-content-assets-kit','davinci-resolve-automations'])assert.ok(page.includes(s),s);
- assert.match(page,/invited in/);assert.doesNotMatch(page,/require the relevant people to lead and approve/);
+ assert.match(page,/invited to make, screen, teach and lead/);assert.doesNotMatch(page,/require the relevant people to lead and approve/);
  assert.match(readFileSync(root+'site.js','utf8'),/\['film-club\.html','Film Club'\]/);
  assert.ok(memberJs.includes("'with_me'"));
 });
