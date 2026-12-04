@@ -46,3 +46,12 @@ test('Worker denies private assets and encoded variants before reaching the asse
  assert.equal(config.vars.SANDY_CLUB_APPROVALS,'disabled');assert.equal(config.vars.SANDY_INVITES_ENABLED,'enabled');assert.equal(config.vars.SANDY_PRIVATE_LIBRARY_ENABLED,'disabled');
  for(const p of ['/api/*','/backend*','/worker*','/tests*','/studio/backend*','/club-admin*','/member-home*','/member-card*','/sessions*','/session-builder*'])assert.ok(config.assets.run_worker_first.includes(p));
 });
+
+test('the main address serves the compact home while the full vision keeps its own URL',async()=>{
+ const seen=[];
+ const env={ASSETS:{async fetch(req){seen.push({path:new URL(req.url).pathname,query:new URL(req.url).search,method:req.method});return new Response(req.method==='HEAD'?null:'synthetic home',{headers:{'Content-Type':'text/html'}})}}};
+ for(const [path,method]of [['/?source=shared','GET'],['/','HEAD'],['/index.html','GET']])assert.equal((await worker.fetch(new Request('https://sandy-home.test'+path,{method}),env)).status,200);
+ assert.deepEqual(seen,[{path:'/alt-home.html',query:'?source=shared',method:'GET'},{path:'/alt-home.html',query:'',method:'HEAD'},{path:'/index.html',query:'',method:'GET'}]);
+ const config=JSON.parse(readFileSync(join(root,'wrangler.jsonc'),'utf8'));
+ assert.ok(config.assets.run_worker_first.includes('/'),'Cloudflare must run the home mapping before index assets');
+});

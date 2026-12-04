@@ -1,29 +1,39 @@
-# Visual home and system navigation
+# Visual home and club navigation
 
-The owner's 4 December reference is a picture-led Sandy Sports front page and navigation system. The alternative front page is `/alt-home.html`, a compact welcome with six visual choices and a link to the full system map; `/index.html` remains the original vision page, with its existing animated Mozzie welcome moved to the start of the main content.
+The main `/` address serves `alt-home.html`, the compact picture-led home. Eight title-only buttons link to Play & learn, Pop-ups & events, Film Club, Membership, Volunteer, Clubhouse & gear, Store & fundraising and How we run it. The same areas organise shared menus, breadcrumbs and the directory. `/index.html` remains the full vision page, with the existing animated Mozzie welcome at its start.
 
-`/site-map.html` turns the three reviewed boards into readable HTML: Play & explore; Join, help & build; Organise & govern. It covers 74 destinations, with the six earlier redirect routes represented by their current destination. Cards include descriptions, existing concept imagery, proposed jobs and the people involved. The page has search, a role/job filter, a 16-role overview and the 29 internal workspace topics. It contains public metadata only.
+The home uses four columns on wider screens and two on phones, with no directory footer or repeated content sections. A prominent animated Mozzie includes pause and reduced-motion support. A single next-session line reads the existing public sessions endpoint and respects its public-listing switch. It never invents an event or enables the switch. The footer links to Wildlife Rescue Minjerribah, using the same app as PLFC: https://wildlife-rescue-minjerribah.auraofintelligence.workers.dev/.
 
-The shared footer offers related destinations and six visual ways into the system instead of a single previous/next reading queue. Every shared header links to the whole system. Cards reflow for phones, tablets and desktops, and remain ordinary links with live text. The complete directory and role descriptions are present in HTML even without JavaScript. Search/role state can be shared in the query string.
+`site-map.html` covers all 74 destinations, with six older redirect routes represented by their current destination. Its initial view shows eight illustrated areas. Choose an area, search a job or filter by role to reveal the matching page cards. Show every page is an explicit option. The original three board groups remain within the results: Play & explore; Join, help & build; Organise & govern. Every card describes the destination and proposed jobs. Optional sections retain all 16 role briefs and 29 internal workspace topics. The entire directory remains in HTML for browsing without JavaScript.
+
+The shared footer offers related text links and a collapsed visual area chooser. Further club links are also collapsed. The main menu retains the image gallery and sports submenu. This replaces the previous/next reading queue without turning every topic page into another long directory.
+
+## How the club works
+
+The mobile access table is replaced by three views: Processes, Roles & jobs and Club areas. All 21 source workflows remain available in a grouped process selector. Phones show one illustrated step at a time with Previous/Next controls; wider screens show the selected workflow as a card grid. An optional overview lists the complete selected process. Each step names its actor; shared office groups can be expanded to see the offices involved.
+
+The role selector retains all 16 role briefs and lists applicable office access in collapsed function cards. Jobs and access are distinct: permission to open a function does not assign every job to that person. The area view retains links to the eight areas, member tabs and committee desk groups. Existing illustrated session sprites are reused rather than replacing the approved imagery.
 
 ## Maintaining it
 
-- `site-map-data.js`: destinations, descriptions, actors, role briefs, image paths and related pages. The existing officer access schedule remains the source for office groups.
-- `site-map-view.js`: shared card rendering.
-- `site-map.js`: breadcrumbs, shared footer, search and role filtering. It does not change authentication or fetch any member records.
-- `site-map.css`: responsive layouts and focus states.
-- `scripts/build-site-map.mjs`: writes `alt-home.html` and `site-map.html`. Run `node scripts/build-site-map.mjs` after editing the metadata, templates or renderer.
+- `site-map-data.js`: every destination, its area, description, proposed actors, role briefs, imagery and related pages.
+- `site-map-view.js`: shared picture and card rendering.
+- `site-map.js`: breadcrumbs, footer, area/search/role filters and home session module loading. It does not change authentication or retrieve member records.
+- `site-map.css`: responsive map, home and shared navigation layouts.
+- `home-next.js`: the compact public pop-up session line.
+- `how-it-works.js` and `how-it-works.css`: the interactive visual process and role guide. Source data remains `studio/sandy-processes.js`, `studio/sandy-access.js`, `site-map-data.js` and `committee-desks.js`.
+- `scripts/build-site-map.mjs`: generates `alt-home.html` and `site-map.html`. Run `node scripts/build-site-map.mjs` after changing the metadata, templates or card renderer.
 
-New public assets are explicitly allowlisted in `.assetsignore` and `worker/public-assets.mjs`. The tests require the directory to cover every served destination once, making omissions visible when pages are added.
+Public assets are explicitly allowlisted in `.assetsignore` and `worker/public-assets.mjs`. Tests require the directory to cover every served destination once and assign it to a known home area. The root route is explicitly included in Wrangler's `run_worker_first` setting so the Worker serves the compact page. Brand and Home links return to `/`.
 
-## Responsibility and access
+## Responsibility and privacy
 
-Roles describe draft workflows; shared access is separate from owning a job. A programme, event, grant or asset still needs a named lead or custodian. Future managers are labelled as future appointments. Guardians manage their own linked children's content and sharing choices; operational safety checks remain separate club work. The existing safety desk's narrower office list is shown as a review item rather than silently changed.
+Roles describe draft workflows. A programme, event, grant or asset still needs a named lead or custodian. Future managers are labelled as appointments. Guardians manage their own linked children's content and sharing choices; operational safety checks remain separate club work. The existing safety desk's narrower office list remains identified for review.
 
-This change does not activate the previously discussed open-access phase, change member profile privacy, appoint anyone, enable payments or change contribution confirmation rules. The main Worker configuration and database bindings are unchanged.
+This revision preserves account access, private member profiles, contribution confirmation rules, database bindings and operating switches. It does not activate the previously discussed open-access phase, appoint anyone or enable payments.
 
-## Approved navigation artwork
+## Approved artwork
 
-The bright beach, volunteer stall, sports equipment, membership card, net setup and club-plan imagery follows the owner’s selected reference. The cinema panel uses a rigid modular LED screen on a scaffold/truss structure. The Build & fund door retains the existing approved 40ft expandable clubhouse image, unchanged. `assets/navigation/sandy-nav-art-v2.webp` is the generated navigation art sheet; `site-map-view.js` selects its individual panels with SVG viewports, keeping headings and descriptions as readable HTML. No wheelbarrow or generic construction imagery is used in the new entry cards. Navigation thumbnails can preview destination images; the original content image placement and uniqueness checks remain intact.
+The beach court, volunteer stall, sports gear, membership card, net setup and club-plan imagery follows the selected reference. The cinema panel is a rigid modular LED screen on scaffold/truss. The Clubhouse & gear entrance keeps the approved 40ft expandable clubhouse asset unchanged: `assets/store-demo/container-clubhouse-40ft-members.webp`. The store entrance reuses the existing fundraising shirt image.
 
-The owner specifically rejected a long scrolling front page. The alternative home has no large hero, repeated card sections or long directory footer. Its six illustrated choices stay in two columns on phones and three on wider screens. Detailed explanations remain on the vision and topic pages.
+`assets/navigation/sandy-nav-art-v2.webp` contains the approved navigation artwork. `site-map-view.js` selects panels with SVG viewports; all titles remain readable HTML. Navigation thumbnails may preview destination images, while original content placement and uniqueness checks remain intact.

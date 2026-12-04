@@ -73,10 +73,11 @@ test('Social Media Hub, constitution builder and officer invites live inside San
  assert.ok(login.includes('openPrivateInvitation()'));
 });
 
-test('public proposal and real clubhouse have distinct prominent navigation',()=>{
+test('the public club guide and signed-in clubhouse remain distinct in shared navigation',()=>{
  const site=read('../site.js'),proposal=read('../clubhouse.html');
  const admin=read('../club-admin.html'),script=read('../club-admin.js'),css=read('../club-system.css');
- assert.ok(site.includes("['clubhouse.html','Club proposal']"));
+ assert.ok(site.includes("['how-it-works.html','How we run it']"));
+ assert.ok(site.includes("['clubhouse.html','Club proposal (illustrated)']"));
  assert.ok(site.includes("['club-admin.html','My Clubhouse']"));
  assert.ok(site.includes("entry.href='/club-admin.html'"));
  assert.ok(proposal.includes('class="clubhouse-entry"'));

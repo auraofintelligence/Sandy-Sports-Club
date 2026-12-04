@@ -1,6 +1,8 @@
 // Exact reviewed public file paths. Kept in sync with .assetsignore by tests.
 // Private source code, fixtures, SQL, backups and credentials are never assets.
 export const PUBLIC_FILES=Object.freeze([
+ "home-next.js",
+ "how-it-works.css",
  "assets/navigation/sandy-nav-art-v2.webp",
  "alt-home.html",
  "site-map.html",
@@ -734,7 +736,7 @@ const privateShells=new Set(['/club-admin','/club-login','/member-home','/member
 export function publicPath(raw){
  let p;try{p=decodeURIComponent(raw)}catch{return null}
  if(/[\\%\u0000-\u001f\u007f]/.test(p)||p.split('/').some(x=>x==='.'||x==='..'))return null;
- if(p==='/')return '/index.html';
+ if(p==='/')return '/alt-home.html';
  if(allowed.has(p))return p;
  const clean=p.endsWith('/')?p.slice(0,-1):p;
  return html.has(clean)?clean+'.html':null;

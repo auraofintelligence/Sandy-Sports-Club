@@ -1,4 +1,4 @@
-const slug = (location.pathname.split('/').pop() || 'index.html');
+const slug = (location.pathname.split('/').pop() || 'alt-home.html');
 const here = slug.includes('.') ? slug : slug + '.html';
 const pages = [
   ['index.html','Vision'],['sport-mixed-beach-volleyball.html','Beach volleyball'],['sports.html','All sand sports'],
@@ -10,9 +10,9 @@ const pages = [
 ];
 // Visual entry points lead to the complete responsive page and responsibility map.
 const primaryPages = [
-  ['alt-home.html','Visual home'],['site-map.html','Whole system map'],['index.html','Vision'],['sports.html','Sports'],['places.html','Three towns'],
-  ['facilities.html','Facilities'],['venue-hire.html','Hire the club'],['programme.html','Events'],['film-club.html','Film Club'],['news.html','News & live'],
-  ['calendar.html','What’s on'],['grants.html','Funding'],['store.html','Store'],['image-gallery.html','Gallery'],['clubhouse.html','Club proposal'],['club-admin.html','My Clubhouse'],['club-login.html','Sign in']
+ ['alt-home.html','Home'],['sports.html','Play & learn'],['calendar.html','Pop-ups & events'],
+ ['film-club.html','Film Club'],['member-home.html','Membership'],['session-volunteer.html','Volunteer'],
+ ['facilities.html','Clubhouse & gear'],['store.html','Store & fundraising'],['how-it-works.html','How we run it'],['site-map.html','All pages'],['image-gallery.html','Gallery']
 ];
 // Sports menu: every sport page, with a direct link to its rules and equipment.
 const sportMenu=[
@@ -40,23 +40,19 @@ const sportMenu=[
 ];
 const sportsSub=`<div class="nav-sub" id="nav-sports" hidden><div class="nav-sub-head"><a href="/sports.html" ${here==='sports.html'?'aria-current="page"':''}>All sports</a><a href="/sports.html#survey">Sports survey</a></div><p class="nav-sub-title">Each sport: about, rules and equipment</p><ul class="nav-sport-list">${sportMenu.map(([url,label])=>`<li><a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a><a class="nav-rules" href="/${url}#how-its-played" aria-label="${label}: rules and equipment">Rules and equipment</a></li>`).join('')}</ul></div>`;
 const mainSectionFor = page => {
-  if(page==='index.html')return 'index.html';
-  if(['alt-home.html','site-map.html'].includes(page))return page;
-  if(page==='sports.html'||page.startsWith('sport-'))return 'sports.html';
-  if(page==='places.html')return 'places.html';
-  if(page==='image-gallery.html')return 'image-gallery.html';
-  if(['facilities.html','space-planner.html','assets.html'].includes(page))return 'facilities.html';
-  if(page==='film-club.html')return 'film-club.html';
-  if(page==='news.html')return 'news.html';
-  if(page==='programme.html')return 'programme.html';
-  if(['grants.html','donate.html'].includes(page))return 'grants.html';
-  if(page==='join.html')return 'join.html';
-  if(['club-admin.html','club-login.html','member-home.html','social-studio.html'].includes(page))return 'club-admin.html';
-  return 'clubhouse.html';
+ if(page==='alt-home.html')return page;
+ if(page.startsWith('sport-')||['sports.html','member-sports.html','member-training.html','committee-sport.html'].includes(page))return 'sports.html';
+ if(['calendar.html','programme.html','sessions.html','member-calendar.html','committee-events.html','session-builder.html'].includes(page))return 'calendar.html';
+ if(['film-club.html','news.html','member-film.html','committee-film.html'].includes(page))return 'film-club.html';
+ if(['member-join.html','member-home.html','member-card.html','interest.html','committee-members.html','webmaster-members.html','verify-members.html'].includes(page))return 'member-home.html';
+ if(['join.html','session-volunteer.html','member-crew.html','committee-requests.html'].includes(page))return 'session-volunteer.html';
+ if(['places.html','facilities.html','space-planner.html','assets.html','member-equipment.html','venue-hire.html','committee-assets.html'].includes(page))return 'facilities.html';
+ if(['grants.html','store.html','sponsors.html','sponsor.html','donate.html','committee-funding.html','committee-sponsors.html','store-admin.html'].includes(page))return 'store.html';
+ return 'how-it-works.html';
 };
 const navLink=(url,label)=>`<a href="/${url}" ${here===url?'aria-current="page"':mainSectionFor(here)===url?'data-section-active="true"':''}>${label}</a>`;
 const nav = primaryPages.map(([url,label])=>url==='sports.html'?`<div class="nav-group">${navLink(url,label)}<button type="button" class="nav-sub-toggle" aria-expanded="false" aria-controls="nav-sports" aria-label="Show the sports menu"></button>${sportsSub}</div>`:navLink(url,label)).join('');
-document.querySelector('[data-site-header]')?.insertAdjacentHTML('afterbegin',`<a class="skip" href="#main">Skip to content</a><div class="proposal-strip"><strong>CLUB PROPOSAL</strong><span>We're just getting started. Venues and events here are ideas until we say they're on.</span></div><header class="site-header"><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>MINJERRIBAH · STRADDIE</small></span></a><a class="sandy-top-map" href="/site-map.html">Whole system</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main navigation">${nav}</nav><a class="header-signin" id="club-header-account" href="/club-login.html" ${here==='club-login.html'?'aria-current="page"':''}>Sign in</a><a class="header-cta" href="/member-join.html" ${here==='member-join.html'?'aria-current="page"':''}>Join free</a></header>`);
+document.querySelector('[data-site-header]')?.insertAdjacentHTML('afterbegin',`<a class="skip" href="#main">Skip to content</a><div class="proposal-strip"><strong>CLUB PROPOSAL</strong><span>We're just getting started. Venues and events here are ideas until we say they're on.</span></div><header class="site-header"><a class="brand" href="/"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>MINJERRIBAH · STRADDIE</small></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main navigation">${nav}</nav><a class="header-signin" id="club-header-account" href="/club-login.html" ${here==='club-login.html'?'aria-current="page"':''}>Sign in</a><a class="header-cta" href="/member-join.html" ${here==='member-join.html'?'aria-current="page"':''}>Join free</a></header>`);
 // Signed-in clubhouse entry: show the member or committee button when a real session exists.
 // The server decides (HttpOnly session cookie). To stop the header flicking from "Sign in" to
 // "My Membership" on every page, this tab remembers which button it last showed (just the word
@@ -98,12 +94,13 @@ const footerSections = [
   ['Build & back',[['member-join.html','Join free'],['join.html','Get involved'],['interest.html','Express interest'],['grants.html','Grants & funding'],['sponsors.html','Sponsors'],['assets.html','Equipment wish list'],['donate.html','Donate & screen'],['constitution.html','Draft constitution']]],
   ['Clubhouse & tools',[['clubhouse.html','Club proposal (illustrated)'],['how-it-works.html','How the club would work'],['member-home.html','My membership'],['club-admin.html','My Clubhouse (working dashboard)'],['club-login.html','Secure sign-in'],['social-studio.html','Social Studio'],['sources.html','Sources and credits']]]
 ];
-const footerNav = footerSections.map(([title,items])=>`<nav aria-label="${title}"><strong>${title}</strong>${items.map(([url,label])=>`<a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`).join('');
-document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<footer><div class="footer-top"><div><a class="brand" href="/index.html"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>CLUB PROPOSAL</small></span></a><p>A club idea for sand sport, film nights and good times right across Straddie. We're not incorporated and nothing's built yet, but we're working on it.</p><a class="footer-social" href="https://www.facebook.com/StraddieSandySports" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><span>Follow us on Facebook</span></a></div>${footerNav}</div><div class="footer-bottom"><span>Still a proposal · Not an incorporated club yet, and no site is locked in.</span><span>Quandamooka Country · Minjerribah / North Stradbroke Island</span></div></footer><button class="guide-button" id="guide-button" aria-expanded="false" aria-controls="guide-panel"><img src="/assets/mozzie.webp" alt=""><span>Ask Mozzie</span></button><aside class="guide-panel" id="guide-panel" hidden><button class="guide-close" id="guide-close" aria-label="Close guide">×</button><img src="/assets/mozzie.webp" alt="Mozzie, Sandy Sports mascot"><h2>G'day, I'm Mozzie.</h2><p>Have a look at the sports and the three towns, or tell us what you reckon.</p><a href="/sports.html">Sports catalogue</a><a href="/places.html">Three towns</a><a href="/film-club.html">Film club</a><a href="/clubhouse.html">Clubhouse</a><a href="/join.html">Get involved</a></aside>`);
-// The alternative home is a short front door; its six choices lead to the full detail.
+const footerNavItems = footerSections.map(([title,items])=>`<nav aria-label="${title}"><strong>${title}</strong>${items.map(([url,label])=>`<a href="/${url}" ${here===url?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`).join('');
+const footerNav='<details class="footer-links"><summary>More club links</summary><div class="footer-links-grid">'+footerNavItems+'</div></details>';
+document.querySelector('[data-site-footer]')?.insertAdjacentHTML('afterbegin',`<footer><div class="footer-top"><div><a class="brand" href="/"><img class="brand-mark" src="/assets/sandy-original-logo.png" alt=""><span>SANDY SPORTS<small>CLUB PROPOSAL</small></span></a><p>A proposed community club for sand sport, film and good times on Straddie.</p><a class="footer-social" href="https://www.facebook.com/StraddieSandySports" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><span>Follow us on Facebook</span></a></div>${footerNav}</div><div class="footer-bottom"><span>Still a proposal · Not an incorporated club yet, and no site is locked in.</span><span>Quandamooka Country · Minjerribah / North Stradbroke Island</span></div></footer><button class="guide-button" id="guide-button" aria-expanded="false" aria-controls="guide-panel"><img src="/assets/mozzie.webp" alt=""><span>Ask Mozzie</span></button><aside class="guide-panel" id="guide-panel" hidden><button class="guide-close" id="guide-close" aria-label="Close guide">×</button><img src="/assets/mozzie.webp" alt="Mozzie, Sandy Sports mascot"><h2>G'day, I'm Mozzie.</h2><p>Have a look at the sports and the three towns, or tell us what you reckon.</p><a href="/sports.html">Sports catalogue</a><a href="/places.html">Three towns</a><a href="/film-club.html">Film club</a><a href="/clubhouse.html">Clubhouse</a><a href="/join.html">Get involved</a></aside>`);
+// The compact home keeps the full catalogue behind eight visual entry points.
 if(here==='alt-home.html'){
  const shortFooter=document.querySelector('footer');
- if(shortFooter){shortFooter.className='sandy-front-footer';shortFooter.innerHTML='<span>Minjerribah / North Stradbroke Island</span><a href="/sources.html">Sources & credits</a>'}
+ if(shortFooter){shortFooter.className='sandy-front-footer';shortFooter.innerHTML='<a class="wildlife-home-link" href="https://wildlife-rescue-minjerribah.auraofintelligence.workers.dev/" target="_blank" rel="noopener">Wildlife Rescue Minjerribah</a><a href="/sources.html">Sources & credits</a>'}
 }
 // The visual map owns page groups, role descriptions and related destinations.
 window.SANDY_SITE_MAP={primary:primaryPages,groups:[]};
