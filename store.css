@@ -39,3 +39,5 @@
 #view-done h2{margin-top:0}
 .store-cart .link-button{background:none!important;color:#0a7481!important;border:0!important;min-height:0!important;padding:0 .2rem!important;box-shadow:none!important}
 #cart-send:disabled,#cart-checkout:disabled{opacity:.45;cursor:not-allowed}
+
+.store-donations{grid-column:1/-1;min-width:0;border-top:2px solid #c9dcd9;padding-top:1rem;margin-top:.5rem}.store-donations>h2{margin:0 0 1rem}

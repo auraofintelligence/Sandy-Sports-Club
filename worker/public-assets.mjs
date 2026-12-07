@@ -158,6 +158,7 @@ export const PUBLIC_FILES=Object.freeze([
  "assets/card-asset-mobile-panels.webp",
  "assets/card-asset-modular-clubhouse.webp",
  "assets/card-asset-resilience-mixed.webp",
+ "assets/card-asset-resilience-packdown.webp",
  "assets/card-asset-resilience.webp",
  "assets/card-asset-shade-spectators.webp",
  "assets/card-asset-showers-private.webp",

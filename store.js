@@ -33,8 +33,9 @@ function card(p){
 }
 function drawGrid(){
  const cat=$('store-category').value,q=$('store-q').value.trim().toLowerCase();
- const list=shop.products.filter(p=>(!cat||p.category===cat)&&(!q||(p.name+' '+p.description).toLowerCase().includes(q)));
- $('store-grid').innerHTML=list.map(card).join('')||'<p>No products match.</p>';
+ const list=shop.products.filter(p=>(!cat||(cat==='Donations'?p.kind==='donation':p.category===cat))&&(!q||(p.name+' '+p.description).toLowerCase().includes(q)));
+ const goods=list.filter(p=>p.kind!=='donation'),donations=list.filter(p=>p.kind==='donation');
+ $('store-grid').innerHTML=goods.map(card).join('')+(donations.length?'<section class="store-donations" aria-labelledby="store-donations-title"><h2 id="store-donations-title">Donations &amp; fundraising</h2><div class="store-grid">'+donations.map(card).join('')+'</div></section>':'')||'<p>No products match.</p>';
 }
 function view(name){for(const v of ['cart','checkout','done'])$('view-'+v).hidden=v!==name}
 function drawCart(){
