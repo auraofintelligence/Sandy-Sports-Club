@@ -41,3 +41,5 @@
 #cart-send:disabled,#cart-checkout:disabled{opacity:.45;cursor:not-allowed}
 
 .store-donations{grid-column:1/-1;min-width:0;border-top:2px solid #c9dcd9;padding-top:1rem;margin-top:.5rem}.store-donations>h2{margin:0 0 1rem}
+
+#store-donations{scroll-margin-top:6rem}

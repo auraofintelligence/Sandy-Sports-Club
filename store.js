@@ -35,8 +35,14 @@ function drawGrid(){
  const cat=$('store-category').value,q=$('store-q').value.trim().toLowerCase();
  const list=shop.products.filter(p=>(!cat||(cat==='Donations'?p.kind==='donation':p.category===cat))&&(!q||(p.name+' '+p.description).toLowerCase().includes(q)));
  const goods=list.filter(p=>p.kind!=='donation'),donations=list.filter(p=>p.kind==='donation');
- $('store-grid').innerHTML=goods.map(card).join('')+(donations.length?'<section class="store-donations" aria-labelledby="store-donations-title"><h2 id="store-donations-title">Donations &amp; fundraising</h2><div class="store-grid">'+donations.map(card).join('')+'</div></section>':'')||'<p>No products match.</p>';
+ $('store-grid').innerHTML=goods.map(card).join('')+(donations.length?'<section id="store-donations" class="store-donations" aria-labelledby="store-donations-title"><h2 id="store-donations-title" tabindex="-1">Donations &amp; fundraising</h2><div class="store-grid">'+donations.map(card).join('')+'</div></section>':'')||'<p>No products match.</p>';
 }
+function jumpDonations(){
+ if(!shop)return;
+ $('store-category').value='';$('store-q').value='';drawGrid();
+ const target=$('store-donations-title');if(target){target.focus({preventScroll:true});$('store-donations').scrollIntoView({block:'start'})}
+}
+$('store-jump-donations').addEventListener('click',()=>{if(shop)requestAnimationFrame(jumpDonations)});
 function view(name){for(const v of ['cart','checkout','done'])$('view-'+v).hidden=v!==name}
 function drawCart(){
  cart=cart.filter(l=>shop.products.some(p=>p.id===l.productId));keep();
@@ -124,6 +130,7 @@ async function loadOrders(){
   $('store-state').innerHTML=shop.me.signedIn?(shop.me.member?'Member prices applied.'+(shop.me.birthdayMonth?' Happy birthday month: '+shop.birthdayPercent+'% off merch and tickets at checkout.':''):'Signed in.')
    :'Browse freely. To check out, <a href="/member-join.html">join free</a> or <a href="/club-login.html?next=/store.html%23checkout">sign in</a>.';
   drawGrid();drawCart();loadOrders();
+  if(location.hash==='#store-donations')requestAnimationFrame(jumpDonations);
   loadStockists();
   if(location.hash==='#checkout'&&cart.length)openCheckout();
  }catch(error){$('store-state').textContent=error.message;$('store-state').className='club-status bad'}
