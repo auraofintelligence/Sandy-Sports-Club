@@ -762,3 +762,19 @@ node_modules/
 
 !/home-next.js
 !/how-it-works.css
+
+# Casual merchandise design vote assets
+!/design-vote-sets.js
+!/design-votes.js
+!/design-votes.css
+!/design-vote-results.html
+!/design-vote-results.js
+!/assets/design-votes/
+/assets/design-votes/*
+!/assets/design-votes/love-sports.webp
+!/assets/design-votes/sports-supporters.webp
+!/assets/design-votes/volleyball.webp
+!/assets/design-votes/love-film.webp
+!/assets/design-votes/film-supporters.webp
+!/assets/design-votes/cinema.webp
+!/assets/design-votes/mozzie.webp

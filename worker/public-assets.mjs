@@ -1,6 +1,19 @@
 // Exact reviewed public file paths. Kept in sync with .assetsignore by tests.
 // Private source code, fixtures, SQL, backups and credentials are never assets.
 export const PUBLIC_FILES=Object.freeze([
+ 'design-vote-sets.js',
+ 'design-votes.js',
+ 'design-votes.css',
+ 'design-vote-results.html',
+ 'design-vote-results.js',
+ 'assets/design-votes/love-sports.webp',
+ 'assets/design-votes/sports-supporters.webp',
+ 'assets/design-votes/volleyball.webp',
+ 'assets/design-votes/love-film.webp',
+ 'assets/design-votes/film-supporters.webp',
+ 'assets/design-votes/cinema.webp',
+ 'assets/design-votes/mozzie.webp',
+
  "home-next.js",
  "how-it-works.css",
  "assets/navigation/sandy-nav-art-v2.webp",

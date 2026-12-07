@@ -20,6 +20,7 @@ import {applicationsEndpoint} from './applications.mjs';
 import {financeEndpoint} from './finance.mjs';
 import {nominationsEndpoint,dailyDigest} from './nominations.mjs';
 import {surveyEndpoint} from './survey.mjs';
+import {designVotesEndpoint} from './design-votes.mjs';
 import {joinEndpoint,joinOpen} from './join.mjs';
 import {familyEndpoint} from './family.mjs';
 import {profilesEndpoint} from './profiles.mjs';
@@ -108,6 +109,7 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/session'||path.startsWith('/api/auth/')||path==='/api/accounts'||
   path.startsWith('/api/accounts/')||path==='/api/demo')
   return authEndpoint(req,env,path,identity);
+ if(['/api/design-votes','/api/committee/design-votes','/api/committee/design-votes.csv'].includes(path))return designVotesEndpoint(req,env,path,identity);
  if(path==='/api/join')return joinEndpoint(req,env,path,identity);
  if(path==='/api/sponsors'||path.startsWith('/api/sponsors/')||path==='/api/sponsor-portal'||path==='/api/committee/sponsors')return sponsorsEndpoint(req,env,path,identity);
  if(path==='/api/store'||path.startsWith('/api/store/')||path.startsWith('/api/committee/store/'))return storeEndpoint(req,env,path,identity);
