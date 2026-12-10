@@ -53,8 +53,17 @@
     "SANDY_PRIVATE_LIBRARY_ENABLED": "disabled",
     "SANDY_NOMINATIONS_ENABLED": "disabled",
     "SANDY_SURVEY_ENABLED": "enabled",
-    "SANDY_VENUE_ENQUIRIES": "disabled"
+    "SANDY_VENUE_ENQUIRIES": "disabled",
+    "SANDY_MAIL_PROVIDER": "cloudflare",
+    "SANDY_MAIL_FROM": "alerts@sandysportsclub.com",
+    "SANDY_OWNER_ALERT_TEST": "send"
   },
+  "send_email": [
+    {
+      "name": "SANDY_ALERT_EMAIL",
+      "destination_address": "sbt4183@gmail.com"
+    }
+  ],
   "triggers": {
     "crons": ["0 0 * * *", "*/15 * * * *"]
   }

@@ -7,6 +7,7 @@ import {fail,json,now,id,dbFor,field,bool,requireRole,audit,withDeputies} from '
 import {stableId} from './meetings.mjs';
 import {verifyTurnstile} from './people.mjs';
 import {sendAlert,mailConfigured} from './mailer.mjs';
+import {joinsInWindow} from './join-alerts.mjs';
 
 export const PATHWAYS=['Founding member interest','Committee nomination','Sport working group','Film club / media crew','Partner club conversation','Sponsor or in-kind supporter'];
 export const TOWNS=['Dunwich (Goompi)','Amity Point (Pulan)','Point Lookout (Mulumba)','Elsewhere'];
@@ -169,25 +170,29 @@ const when=ms=>brisbane(ms).slice(0,16).replace('T',' ')+' AEST';
 // Daily 10:00 AM Australia/Brisbane digest (cron 0 0 * * * UTC). Lists the last 24 hours
 // of genuine nominations and quarantined items with reasons and counts, as links only.
 export async function dailyDigest(env,ms=Date.now()){
- if(!nominationsOpen(env))return {skipped:'switched_off'};
- if(!mailConfigured(env))return {skipped:'mail_not_configured'};
+ const nominationsWereOn=nominationsOpen(env);
+ if(!mailConfigured(env))return {skipped:nominationsWereOn?'mail_not_configured':'switched_off'};
  const db=dbFor(env),day=brisbane(ms).slice(0,10),since=iso(ms-864e5);
  if(await db.prepare('SELECT 1 FROM club_alert_digests WHERE digest_date=? AND state=\'sent\'').bind(day).first())return {skipped:'already_sent'};
- await purge(db,ms);
- const genuine=(await db.prepare('SELECT id,created_utc,pathway,town,origin FROM club_nominations WHERE created_utc>=? ORDER BY created_utc').bind(since).all()).results||[];
- const caught=(await db.prepare('SELECT id,created_utc,reason FROM club_spam_quarantine WHERE created_utc>=? ORDER BY created_utc').bind(since).all()).results||[];
+ if(nominationsWereOn)await purge(db,ms);
+ // Instant joins (online founding members) are listed whether or not the separate nomination form is on.
+ const joins=await joinsInWindow(db,since);
+ const genuine=nominationsWereOn?(await db.prepare('SELECT id,created_utc,pathway,town,origin FROM club_nominations WHERE created_utc>=? ORDER BY created_utc').bind(since).all()).results||[]:[];
+ const caught=nominationsWereOn?(await db.prepare('SELECT id,created_utc,reason FROM club_spam_quarantine WHERE created_utc>=? ORDER BY created_utc').bind(since).all()).results||[]:[];
  const overflow=(await db.prepare('SELECT COALESCE(SUM(dropped),0) AS n FROM club_spam_overflow WHERE hour_utc>=?').bind(hourKey(ms-864e5)).first())?.n||0;
- if(!genuine.length&&!caught.length&&!overflow)return {skipped:'nothing_to_report'};
+ if(!genuine.length&&!caught.length&&!overflow&&!joins.length)return {skipped:nominationsWereOn?'nothing_to_report':'switched_off'};
  const counts={};for(const c of caught)counts[c.reason]=(counts[c.reason]||0)+1;
  const lines=['Sandy Sports daily summary for the 24 hours to '+when(ms),'',
-  'Genuine nominations: '+genuine.length,
+  'New founding members who joined online: '+joins.length,
+  ...joins.map(j=>'  '+when(Date.parse(j.created_utc))+'  '+(j.place||'Place not recorded')+(j.pathway?', also: '+j.pathway:'')),
+  ...(nominationsWereOn?['','Genuine nominations: '+genuine.length]:[]),
   ...genuine.map(n=>'  '+when(Date.parse(n.created_utc))+'  '+summary(n).replace('New nomination: ','')+(n.origin==='released_from_spam'?' (released from spam)':'')+'\n    '+adminLink(env,'nomination',n.id)),
-  '','Caught by spam protection: '+caught.length+(overflow?' stored, plus '+overflow+' more counted but not stored (hourly cap)':''),
+  ...(nominationsWereOn?['','Caught by spam protection: '+caught.length+(overflow?' stored, plus '+overflow+' more counted but not stored (hourly cap)':'')]:[]),
   ...Object.entries(counts).map(([r,n])=>'  '+REASONS[r]+': '+n),
   ...caught.slice(0,50).map(c=>'  '+when(Date.parse(c.created_utc))+'  '+REASONS[c.reason]+'\n    '+adminLink(env,'spam',c.id)),
   ...(caught.length>50?['  and '+(caught.length-50)+' more in the admin area']:[]),
-  '','Review everything: '+adminLink(env),'Personal details are kept in the admin area only.'];
- const sent=await sendAlert(env,{subject:'Sandy Sports daily summary: '+genuine.length+' new, '+(caught.length+overflow)+' caught',text:lines.join('\n')});
+  '',nominationsWereOn?'Review everything: '+adminLink(env):'See the members list (sign in required): '+siteOrigin(env)+'/club-admin.html#people','Personal details are kept in the admin area only.'];
+ const sent=await sendAlert(env,{subject:'Sandy Sports daily summary: '+(joins.length?joins.length+' new founding member'+(joins.length===1?'':'s'):'')+(nominationsWereOn?(joins.length?', ':'')+genuine.length+' new, '+(caught.length+overflow)+' caught':''),text:lines.join('\n')});
  const state=sent.state==='sent'?'sent':'failed';
  await db.prepare('INSERT INTO club_alert_digests(digest_date,sent_utc,genuine,quarantined,overflow,state) VALUES(?,?,?,?,?,?) ON CONFLICT(digest_date) DO UPDATE SET sent_utc=excluded.sent_utc,genuine=excluded.genuine,quarantined=excluded.quarantined,overflow=excluded.overflow,state=excluded.state')
   .bind(day,now(),genuine.length,caught.length,overflow,state).run();

@@ -8,6 +8,7 @@ import {TERMS,TERMS_VERSION} from './member-safeguards.mjs';
 import {ensureProfileTables} from './profiles.mjs';
 import {GENDERS,validDob,ageOn} from '../avatars.js';
 import {PATHWAYS,recordJoinNomination} from './nominations.mjs';
+import {alertNewJoin} from './join-alerts.mjs';
 const enc=new TextEncoder(),COOKIE='__Host-sandy_session',SESSION_HOURS=8;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const random=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -71,5 +72,6 @@ export async function joinEndpoint(req,env,path,identity){
  }
  if(!results[0].meta.changes)fail(409,'That username is taken. Try another.','username_taken');
  if(also){try{await recordJoinNomination(db,{personId,pathway:also,town:field(b.town,60),interests:field(b.alsoInterests,600),offer:field(b.alsoOffer,1500),recordingConsent:also==='Committee nomination'})}catch{/* the membership stands even if the extra note cannot be saved */}}
+ try{await alertNewJoin(env,{personId,town,region,pathway:also})}catch{/* a failed owner alert never blocks a join */}
  return json({ok:true,username,alsoRecorded:Boolean(also),next:'/member-home.html'},201,{'Set-Cookie':COOKIE+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+SESSION_HOURS*3600});
 }

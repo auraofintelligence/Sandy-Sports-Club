@@ -156,7 +156,9 @@ test('alert mail headers cannot be injected and wrangler keeps the separate nomi
  const {readFileSync}=await import('node:fs');
  const cfg=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
  assert.equal(cfg.vars.SANDY_NOMINATIONS_ENABLED,'disabled');assert.deepEqual(cfg.triggers.crons,['0 0 * * *','*/15 * * * *']);
- assert.ok(!('SANDY_RESEND_API_KEY' in cfg.vars)&&!cfg.send_email,'no mail secret or binding in config');
+ assert.ok(!('SANDY_RESEND_API_KEY' in cfg.vars),'no Resend secret in config');
+ assert.deepEqual(cfg.send_email,[{name:'SANDY_ALERT_EMAIL',destination_address:'sbt4183@gmail.com'}],'owner alert binding only, locked to the owner address');
+ assert.equal(cfg.vars.SANDY_MAIL_PROVIDER,'cloudflare');assert.equal(cfg.vars.SANDY_MAIL_FROM,'alerts@sandysportsclub.com');assert.ok(!cfg.send_email.some(b=>b.name==='SANDY_NOTIFY_EMAIL'),'no member email binding');
 });
 
 test('standing for office requires agreeing to meeting recording (draft constitution rule 4B)',async t=>{

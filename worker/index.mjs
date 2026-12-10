@@ -27,6 +27,7 @@ import {profilesEndpoint} from './profiles.mjs';
 import {announcementsEndpoint} from './announcements.mjs';
 import {calendarEndpoint} from './calendar.mjs';
 import {notifyPrefsEndpoint,processNotifications} from './notify.mjs';
+import {sendOwnerTestAlert} from './join-alerts.mjs';
 import {filmEndpoint} from './film.mjs';
 import {publicNewsEndpoint,memberNewsEndpoint,committeeNewsEndpoint} from './news.mjs';
 import {requestsEndpoint} from './requests.mjs';
@@ -159,12 +160,14 @@ async function route(req,env,path,effectiveIdentity){
  throw new ApiError(404,'No club service exists at this address.','not_found');
 }
 export default {
- // Daily 10:00 AM Australia/Brisbane alert digest (cron "0 0 * * *" UTC). It does
- // nothing unless nominations and a mail provider are switched on by the owner.
+ // It lists online founding member joins, and nominations and caught spam when that form is on,
+ // but only when a mail provider is configured.
  // Every 15 minutes ("*/15 * * * *"): batch member notification emails by each member's chosen frequency.
  async scheduled(event,env,ctx){
   const ms=event?.scheduledTime||Date.now();
-  const run=event?.cron==='*/15 * * * *'?processNotifications(env,ms).catch(()=>({state:'failed'})):dailyDigest(env,ms).catch(()=>({state:'failed'}));
+  const quiet=p=>p.catch(()=>({state:'failed'}));
+  const run=event?.cron==='*/15 * * * *'?quiet(processNotifications(env,ms)).then(r=>env.SANDY_OWNER_ALERT_TEST==='send'?quiet(sendOwnerTestAlert(env)).then(t=>[r,t]):r)
+   :quiet(dailyDigest(env,ms));
   if(ctx?.waitUntil)ctx.waitUntil(run);else await run;
  },
  async fetch(req,env,ctx){
