@@ -150,12 +150,12 @@ test('retention purge removes expired quarantine and old source hashes',async t=
  assert.equal(f.count('club_spam_quarantine'),0);
 });
 
-test('alert mail headers cannot be injected and wrangler has nominations enabled with no mail binding and a daily cron',async()=>{
+test('alert mail headers cannot be injected and wrangler keeps the separate nomination endpoint off, with no mail binding and a daily cron',async()=>{
  const raw=mimeMessage({from:'a@sandy.test',to:'b@sandy.test',subject:'Hi\r\nBcc: x@evil.example',text:'Body',messageId:'m@sandy.test'});
  assert.ok(!/\r\nBcc:/i.test(raw));
  const {readFileSync}=await import('node:fs');
  const cfg=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
- assert.equal(cfg.vars.SANDY_NOMINATIONS_ENABLED,'enabled');assert.deepEqual(cfg.triggers.crons,['0 0 * * *','*/15 * * * *']);
+ assert.equal(cfg.vars.SANDY_NOMINATIONS_ENABLED,'disabled');assert.deepEqual(cfg.triggers.crons,['0 0 * * *','*/15 * * * *']);
  assert.ok(!('SANDY_RESEND_API_KEY' in cfg.vars)&&!cfg.send_email,'no mail secret or binding in config');
 });
 

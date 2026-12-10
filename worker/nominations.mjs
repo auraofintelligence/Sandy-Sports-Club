@@ -58,6 +58,14 @@ async function ensureRecordingColumn(db){
  const cols=new Set(((await db.prepare('PRAGMA table_info(club_nominations)').all()).results||[]).map(c=>c.name));
  if(!cols.has('recording_consent_utc'))await db.prepare('ALTER TABLE club_nominations ADD COLUMN recording_consent_utc TEXT').run();
 }
+// Instant join can also record an optional "I'd also like to help" pathway for a brand new
+// member. It is stored beside the membership for officers to see; it never blocks the join.
+export async function recordJoinNomination(db,{personId,pathway,town,interests,offer,recordingConsent}){
+ await ensureRecordingColumn(db);
+ const at=now(),nominationId=await stableId('join-nomination/'+personId);
+ await db.prepare("INSERT INTO club_nominations(id,person_id,created_utc,pathway,town,interests,offer,origin,ip_hash,alert_state,recording_consent_utc) VALUES(?,?,?,?,?,?,?,'form','','not_configured',?) ON CONFLICT(id) DO NOTHING")
+  .bind(nominationId,personId,at,pathway,town,interests,offer,recordingConsent?at:null).run();
+}
 async function register(db,env,data,{nominationId,origin,ipHash}){
  const at=now(),email=data.email.toLowerCase();
  const known=await db.prepare('SELECT id FROM club_people WHERE lower(email)=? LIMIT 1').bind(email).first();

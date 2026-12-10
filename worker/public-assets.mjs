@@ -560,7 +560,6 @@ export const PUBLIC_FILES=Object.freeze([
  "interest.html",
  "interest.js",
  "join.html",
- "join.js",
  "member-join.html",
  "member-join.js",
  "member-family.js",

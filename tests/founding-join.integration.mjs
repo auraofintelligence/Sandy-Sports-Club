@@ -55,3 +55,33 @@ test('joining checks Turnstile when it is configured',async t=>{
  verdict=true;await f.call(null,'/api/join','POST',person({turnstileToken:'good'}),201);
  assert.equal((await f.call(null,'/api/public-config')).turnstileSiteKey,'y');
 });
+test('join.html flow: joining creates an active member, signs them in, and can also record a committee pathway',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']],nominations:true});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const res=await f.request(null,'/api/join','POST',person({alsoPathway:'Committee nomination',recordingConsent:true,alsoInterests:'Volleyball',alsoOffer:'Fictional offer'}));
+ assert.equal(res.status,201,await res.clone().text());
+ const body=await res.json();assert.equal(body.next,'/member-home.html');assert.equal(body.alsoRecorded,true);
+ const token=tokenOf(res);assert.ok(token,'signed in straight away');
+ assert.equal((await f.call(token,'/api/session')).authenticated,true);
+ const ws=await f.call(token,'/api/member/workspace');assert.equal(ws.active,true);assert.equal(ws.profile.membership_class,'founding');
+ assert.equal(f.count('club_people',"status='active' AND source='online-join'"),1);
+ assert.equal(f.count('club_nominations',"pathway='Committee nomination' AND recording_consent_utc IS NOT NULL"),1);
+ assert.equal(f.count('club_accounts',"role='member' AND state='active'"),1);
+});
+test('standing for committee through join needs the recording agreement; other pathways are checked',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']],nominations:true});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ await f.call(null,'/api/join','POST',person({alsoPathway:'Committee nomination'}),400);
+ await f.call(null,'/api/join','POST',person({alsoPathway:'Not a real pathway'}),400);
+ assert.equal(f.count('club_accounts',"role='member'"),0);
+ await f.call(null,'/api/join','POST',person({alsoPathway:'Sport working group'}),201);
+ assert.equal(f.count('club_nominations'),1);
+});
+test('a plain join records no nomination and still works',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']],nominations:true});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const res=await f.request(null,'/api/join','POST',person());assert.equal(res.status,201);
+ assert.equal((await res.json()).alsoRecorded,false);assert.equal(f.count('club_nominations'),0);
+});
+test('the membership stands even if the optional pathway cannot be saved',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']]});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const res=await f.request(null,'/api/join','POST',person({alsoPathway:'Sport working group'}));
+ assert.equal(res.status,201);assert.ok(tokenOf(res));assert.equal(f.count('club_accounts',"role='member'"),1);
+});

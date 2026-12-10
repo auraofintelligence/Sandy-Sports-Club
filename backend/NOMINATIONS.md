@@ -1,17 +1,29 @@
-# Online join form nominations (switched on, alerts not yet connected)
+# Join form and optional pathways (instant join is live)
 
-Status, 10 December 2026: the owner approved opening the form. The migration tables were
-already in the database, the Turnstile secret and widget (covering the workers.dev address,
-sandysportsclub.com and www.sandysportsclub.com) are in place, and SANDY_NOMINATIONS_ENABLED
-is "enabled". Owner alert email is not connected yet: Cloudflare Email Routing is enabled on
-sandysportsclub.com and sbt4183@gmail.com is added as a destination, but it must be verified
-from the email Cloudflare sent before a send_email binding can be added. Until then
-nominations are stored and visible in the Clubhouse admin, and alerts are skipped.
+Status, 10 December 2026 (later): the owner wants the join form to join people straight
+away, so join.html now uses the instant founding member flow, not the nomination inbox.
 
-The join.html form used to prepare an email in the visitor's own mail app while online
-nominations were off. The notes below are the original switch-on plan.
+- join.html posts to `POST /api/join` (the same endpoint as member-join.html). It checks
+  Cloudflare Turnstile, the hidden honeypot field and the rate limit, then creates an active
+  founding member (`club_people` source `online-join`, class `founding`, status `active`)
+  with a member login, signs them in and sends them to `/member-home.html`.
+  No email is sent and none is needed. SANDY_CLUB_APPROVALS stays disabled.
+- The password is hashed with the server pepper. It is never stored or logged in plain text.
+- The optional "also put your hand up" choice (committee nomination, sport working group,
+  film club or media crew, partner club, sponsor or in-kind supporter) is recorded as a
+  `club_nominations` row linked to the new member, so officers see it in the admin view
+  "Nominations & spam caught". The committee choice needs the meeting recording agreement
+  (draft constitution rule 4B). If saving that row ever fails the membership still stands.
+- SANDY_NOMINATIONS_ENABLED is "disabled" again: the separate `POST /api/nominate` endpoint
+  (visitor interest without joining) is off and no page uses it.
+- Owner alert email is not connected: Cloudflare Email Routing is enabled on
+  sandysportsclub.com and sbt4183@gmail.com is added as a destination, but it must be
+  verified before a send_email binding can be added.
 
-## What happens when it is on
+The notes below describe the separate `/api/nominate` endpoint, which stays available if
+it is switched on again.
+
+## What happens when /api/nominate is on
 
 - The form posts to `POST /api/nominate` with a Cloudflare Turnstile token.
 - Genuine nominations go to the private people register (`club_people`, status

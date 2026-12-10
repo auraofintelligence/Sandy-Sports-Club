@@ -7,6 +7,7 @@ import {publicFormAllowed,verifyTurnstile} from './people.mjs';
 import {TERMS,TERMS_VERSION} from './member-safeguards.mjs';
 import {ensureProfileTables} from './profiles.mjs';
 import {GENDERS,validDob,ageOn} from '../avatars.js';
+import {PATHWAYS,recordJoinNomination} from './nominations.mjs';
 const enc=new TextEncoder(),COOKIE='__Host-sandy_session',SESSION_HOURS=8;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const random=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -34,6 +35,10 @@ export async function joinEndpoint(req,env,path,identity){
  if(!validDob(dob)||ageOn(dob)>110)fail(400,'Enter your date of birth.','invalid_dob');
  if(ageOn(dob)<18)fail(400,'You need to be 18 or over to join yourself. A parent or guardian can join and add you from their member area.','adult_required');
  if(b.termsAccepted!==true||b.termsVersion!==TERMS_VERSION)fail(400,'Read and accept the participation terms.','terms_required');
+ // Optional extra: also put a hand up for committee, a working group, film club, partner club or sponsor support.
+ const also=field(b.alsoPathway,60);
+ if(also&&(also==='Founding member interest'||!PATHWAYS.includes(also)))fail(400,'Choose one of the listed ways to help, or leave it blank.','invalid_join');
+ if(also==='Committee nomination'&&b.recordingConsent!==true)fail(400,'Standing for committee includes agreeing to every meeting being recorded on video and audio and archived for members (draft constitution rule 4B). Tick that box or choose another option.','recording_consent_required');
  if(env.SANDY_TURNSTILE_SECRET&&env.SANDY_TURNSTILE_SITE_KEY&&!await verifyTurnstile(field(b.turnstileToken,2000),req,env.SANDY_TURNSTILE_SECRET))fail(403,'Complete the verification before joining.','verification_required');
  if(!await publicFormAllowed(env,req,'join',5))fail(429,'Too many sign-ups from this connection. Please try again in 15 minutes.','rate_limited');
  const db=dbFor(env);
@@ -65,5 +70,6 @@ export async function joinEndpoint(req,env,path,identity){
   throw error;
  }
  if(!results[0].meta.changes)fail(409,'That username is taken. Try another.','username_taken');
- return json({ok:true,username,next:'/member-home.html'},201,{'Set-Cookie':COOKIE+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+SESSION_HOURS*3600});
+ if(also){try{await recordJoinNomination(db,{personId,pathway:also,town:field(b.town,60),interests:field(b.alsoInterests,600),offer:field(b.alsoOffer,1500),recordingConsent:also==='Committee nomination'})}catch{/* the membership stands even if the extra note cannot be saved */}}
+ return json({ok:true,username,alsoRecorded:Boolean(also),next:'/member-home.html'},201,{'Set-Cookie':COOKIE+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+SESSION_HOURS*3600});
 }
