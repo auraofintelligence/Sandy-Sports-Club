@@ -1,8 +1,15 @@
-# Online join form nominations (switched off)
+# Online join form nominations (switched on, alerts not yet connected)
 
-The join.html form prepares an email in the visitor's own mail app until the owner
-switches online nominations on. Nothing below has been configured; no secret, binding,
-migration or Cloudflare setting has been changed.
+Status, 10 December 2026: the owner approved opening the form. The migration tables were
+already in the database, the Turnstile secret and widget (covering the workers.dev address,
+sandysportsclub.com and www.sandysportsclub.com) are in place, and SANDY_NOMINATIONS_ENABLED
+is "enabled". Owner alert email is not connected yet: Cloudflare Email Routing is enabled on
+sandysportsclub.com and sbt4183@gmail.com is added as a destination, but it must be verified
+from the email Cloudflare sent before a send_email binding can be added. Until then
+nominations are stored and visible in the Clubhouse admin, and alerts are skipped.
+
+The join.html form used to prepare an email in the visitor's own mail app while online
+nominations were off. The notes below are the original switch-on plan.
 
 ## What happens when it is on
 

@@ -97,12 +97,12 @@ test('site wide pass redraws are live once each and paired in the gallery',()=>{
  const news=['sport-flag-football-island','grants-capital-island','card-stat-paris-island','card-stat-adelaide-island','card-stat-rankings-island','card-stat-beach-soccer-island','card-grant-infrastructure-equal','card-grant-private-investment-equal','card-sport-beach-cricket-family','card-sport-beach-rugby-league-mixed','card-sport-island-made-formats-mixed','card-survey-afl-crossover-mixed','card-survey-beach-handball-mixed','card-survey-beach-rugby-league-mixed','card-asset-broadcast-mixed','card-asset-mobile-panels-mixed','card-asset-resilience-mixed','card-ch-facilities-mixed'];
  // Sports page reframe, 29 Nov 2026: the stat cards lost their pictures and sport 14 changed, so these
  // redraws are retired: kept in the gallery, no longer live.
- const OFF=new Set(['card-stat-paris-island','card-stat-adelaide-island','card-stat-rankings-island','card-stat-beach-soccer-island','card-sport-island-made-formats-mixed']);
+ const OFF=new Set(['card-stat-paris-island','card-stat-adelaide-island','card-stat-rankings-island','card-stat-beach-soccer-island','card-sport-island-made-formats-mixed','card-asset-resilience-mixed']);
  for(const n of news){
   const uses=pages.filter(p=>read(p).includes('/assets/'+n+'.webp'));
   assert.equal(uses.length,OFF.has(n)?0:1,n+(OFF.has(n)?' retired':' live once'));
   assert.ok(sec.includes('/assets/'+n+'.webp'),n+' paired in the gallery');
  }
- // 18 replaced images, plus the 5 redraws retired from the sports page on 29 Nov 2026.
+ // 18 replaced images, plus the redraws retired since (sports page 29 Nov 2026, resilience card replaced later).
  assert.equal((sec.match(/Previously used/g)||[]).length,18+OFF.size);
 });

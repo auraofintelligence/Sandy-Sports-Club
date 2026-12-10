@@ -171,6 +171,10 @@
   "dhash": "0e03810195b4a4a6",
   "sha256": "d68a934114c5e25e6049c68f9b72ba396bc678c081898435049e1eb68e906fd6"
  },
+ "assets/card-asset-resilience-packdown.webp": {
+  "dhash": "7ef85adada4eedce",
+  "sha256": "9d01e75c1dc27ab53f9822f2f928b38b43f906b1a74140415a9228598d807d2d"
+ },
  "assets/card-asset-resilience.webp": {
   "dhash": "33078faededf4b8e",
   "sha256": "e6fd0867a861fed884f9492c3d7832bcdaec64525873434fcd6995eab9121022"
