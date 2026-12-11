@@ -85,6 +85,14 @@ try{
  // Founding membership on real workerd/D1: join, members area, profile, family, announcement RSVP (tables created on first use).
  const joined=await jsonCall('/api/join','POST',{fullName:'Fictional Wrangler Founder',email:'founder@example.test',town:'Amity Point',audienceRegion:'local',username:'fictional-founder',password:'sandy77',adult:true,contactConsent:false,termsAccepted:true,termsVersion:'sandy-participation-v1',gender:'female',dob:'1990-06-15'},'',201);
  const member=cookie(joined,'__Host-sandy_session');assert.ok(member,'join issues a session');
+ // Role cheat sheet on the real runtime: the static file must not bypass the Worker's role check.
+ assert.equal((await go('/cheat-sheet-webmaster.html')).status,404);
+ assert.equal((await go('/cheat-sheet-webmaster','GET',undefined,member)).status,404);
+ const sheet=await go('/cheat-sheet-webmaster.html','GET',undefined,owner);assert.equal(sheet.status,200);assert.match(sheet.headers.get('Cache-Control')||'',/no-store/);assert.match(await sheet.text(),/Run a pop-up session/);
+ assert.equal((await go('/cheat-sheet.css')).status,200);
+ assert.equal((await jsonCall('/api/cheat-sheets','GET',undefined,owner)).data.sheets.length,1);
+ assert.equal((await jsonCall('/api/cheat-sheets','GET',undefined,member)).data.sheets.length,0);
+ await jsonCall('/api/cheat-sheets','GET',undefined,'',401);
  assert.equal((await jsonCall('/api/member/workspace','GET',undefined,member)).data.active,true);
  await jsonCall('/api/member/picture','POST',{avatarId:'angler-03'},member);
  await jsonCall('/api/member/profile','POST',{version:1,bio:'Fictional',sports:['Mixed beach volleyball'],skillLevel:'social',availability:[],filmMember:true,crewSkills:['Camera'],helping:[],directoryVisible:true,showTown:false,shareContact:false},member);

@@ -529,3 +529,8 @@ h3 .fc-icon{margin-right:.25rem}
 .fc-add summary{cursor:pointer;font-weight:800}
 .fc-msg:empty{display:none}.fc-msg{font-weight:700;color:#0e5a3c}
 .fc-req em.nd-live{color:#c62828}
+/* Role cheat sheet links in the Clubhouse menu (listed by /api/cheat-sheets, so only the right offices see them). */
+.club-tabs a.club-tab-link{display:inline-flex;align-items:center;border:1px solid #d7e5e4;background:#fff7e6;color:#244e56;border-radius:9px;padding:.65rem .8rem;font-weight:800;font-size:.84rem;text-decoration:none;line-height:1.3}
+.clubhouse-menu .club-tabs a.club-tab-link{min-height:48px;padding:.75rem .85rem;font-size:.88rem;border-color:#e8d3a3}
+.club-tabs a.club-tab-link:hover,.club-tabs a.club-tab-link:focus-visible{background:#ffedbf;border-color:#c99a2e}
+@media(max-width:650px){.club-tabs a.club-tab-link{white-space:nowrap;flex:0 0 auto;font-size:.77rem}}

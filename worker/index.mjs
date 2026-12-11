@@ -42,6 +42,7 @@ import {sessionsEndpoint,sessionsPublic} from './sessions.mjs';
 import {conditionsEndpoint} from './beach-conditions.mjs';
 import {outreachEndpoint} from './outreach.mjs';
 import {dbFor} from './shared.mjs';
+import {sheetAt,canSeeSheet,sheetMenu} from './cheat-sheets.mjs';
 
 const defaults={
  'Cache-Control':'no-store, private',
@@ -73,12 +74,15 @@ async function handle(req,env){
   if(!asset||!['GET','HEAD'].includes(req.method))throw new ApiError(404,'No public file exists at this address.','not_found');
     // The Session builder is Webmaster-only; the visitor Sessions page opens once the builder's switch (or SANDY_SESSIONS_PUBLIC) makes it public.
   if((asset==='/session-builder.html'||(asset==='/sessions.html'&&!await sessionsPublic(env,dbFor(env))))&&(await identityFor(req,env))?.role!=='webmaster')throw new ApiError(404,'No public file exists at this address.','not_found');
+  // Role cheat sheets are private to the offices listed in cheat-sheets.mjs (the Webmaster sees all).
+  const sheet=sheetAt(asset);
+  if(sheet&&!canSeeSheet((await identityFor(req,env))?.role,sheet))throw new ApiError(404,'No public file exists at this address.','not_found');
   if(!env.ASSETS?.fetch)return new Response('Static assets not configured.',{status:503,headers:defaults});
   // html_handling is "none" so /page.html is served without a redirect; clean paths like /page
   // and / reach the Worker, which serves the matching .html file.
   const url=new URL(req.url),target=asset===url.pathname?req:new Request(new URL(asset+url.search,url),req);
   const response=await env.ASSETS.fetch(target);
-  if(!privateShell(asset))return response;
+  if(!sheet&&!privateShell(asset))return response;
   const headers=new Headers(response.headers);
   for(const [name,value] of Object.entries(defaults))headers.set(name,value);
   // These shells are deliberately embedded by the same-origin clubhouse.
@@ -117,6 +121,10 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/requests'||path==='/api/committee/requests')return requestsEndpoint(req,env,path,identity);
  if(path==='/api/member/announcements'||path==='/api/committee/announcements')return announcementsEndpoint(req,env,path,identity);
  if(path==='/api/conditions')return conditionsEndpoint(req,env);
+ if(path==='/api/cheat-sheets'&&req.method==='GET'){
+  if(!identity)throw new ApiError(401,'Sign in to see your cheat sheets.','login_required');
+  return respond({sheets:sheetMenu(identity.role)});
+ }
  if(path==='/api/committee/outreach')return outreachEndpoint(req,env,identity);
  if(path==='/api/sessions'||path==='/api/member/sessions'||path==='/api/committee/sessions')return sessionsEndpoint(req,env,path,identity);
  if(path==='/api/member/notifications')return notifyPrefsEndpoint(req,env,identity);
