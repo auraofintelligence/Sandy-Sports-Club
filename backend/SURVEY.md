@@ -5,7 +5,13 @@ club to start with, rank them if they like, and say for each one whether they wa
 play, regular training or to compete in regional competitions. Age group, town (Dunwich,
 Amity, Point Lookout, visitor or other) and how often they would play are optional.
 
-It asks for no names, emails or contact details. It sends no emails.
+Name, phone and email are optional. If a visitor fills in any of them they must tick a consent box
+first ("Sandy Sports can keep these details and get in touch about the club. This doesn't sign me up to
+the club or to any mailing list."); the server enforces that, and checks the email and phone when given.
+The details go in a separate table, `club_survey_contacts` (migration 0013, additive), with the consent time.
+Only the Webmaster and Secretary (and the Secretary's deputy) can read them, in the Sports survey results
+tab (`GET /api/committee/survey/contacts`). They are not in the tallies or the CSV, and they never reach the
+spam quarantine. The survey sends no emails, and nobody is added to a mailing list by answering it.
 
 ## Current state
 

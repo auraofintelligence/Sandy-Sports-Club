@@ -25,6 +25,7 @@ const answer=(extra={})=>({submissionId:randomUUID(),choices:[{sport:'Mixed beac
  ageGroup:'30 to 49',town:'Amity',frequency:'Weekly or more',website:'',turnstileToken:'pass-fictional',...extra});
 const ip=n=>({'cf-connecting-ip':'198.51.100.'+n,'user-agent':'FictionalBrowser/2.0'});
 const opts={nominations:true,survey:true};
+const withContacts={nominations:true,survey:'contacts'};
 
 test('the Worker refuses submissions when the survey is turned off and the live setting is enabled',async t=>{
  const f=fixture(t,opts);mockNetwork(t);
@@ -159,4 +160,124 @@ test('every current survey choice can be ranked in a single response',async t=>{
  const rows=f.sql.prepare('SELECT sport,rank FROM club_survey_choices ORDER BY rank,rowid').all();
  assert.deepEqual(rows.map(r=>r.sport),SPORTS);
  assert.equal(rows.at(-1).rank,Math.min(SPORTS.length,20));
+});
+
+// Optional contact details: name, phone and email are never required, need the consent tick when any is given,
+// are stored in a side table with the consent time, and are readable only by the Webmaster and Secretary.
+const CONSENT="Sandy Sports can keep these details and get in touch about the club. This doesn't sign me up to the club or to any mailing list.";
+const post=(f,b,n)=>f.request(null,'/api/survey','POST',answer(b),'https://sandy.test',ip(n));
+
+test('contact details are optional: a response with none stores no contact row',async t=>{
+ const f=fixture(t,withContacts),calls=mockNetwork(t);switchOn(f.env);
+ assert.equal((await post(f,{},1)).status,202);
+ assert.equal((await post(f,{name:'',phone:'  ',email:'',contactConsent:false},2)).status,202);
+ assert.equal((await post(f,{contactConsent:true},3)).status,202,'ticking the box with nothing to keep is harmless');
+ assert.equal(f.count('club_survey_responses'),3);assert.equal(f.count('club_survey_contacts'),0);
+ assert.ok(calls.every(u=>u.startsWith('https://challenges.cloudflare.com/')),'no email or other network call');
+});
+
+test('any contact detail needs the consent tick, enforced by the server',async t=>{
+ const f=fixture(t,withContacts);mockNetwork(t);switchOn(f.env);
+ let n=0;
+ for(const c of [{name:'Pat Fictional'},{phone:'0412 345 678'},{email:'pat@example.test'},{name:'Pat',phone:'0412 345 678',email:'pat@example.test'},{name:'Pat',contactConsent:'true'},{name:'Pat',contactConsent:1},{name:'Pat',contactConsent:false}]){
+  const res=await post(f,c,++n);
+  assert.equal(res.status,400,JSON.stringify(c));assert.match((await res.json()).error,/Tick the box/);
+ }
+ assert.equal(f.count('club_survey_responses'),0);assert.equal(f.count('club_survey_contacts'),0);
+ assert.equal((await post(f,{name:'Pat Fictional',contactConsent:true},++n)).status,202);
+ assert.equal(f.count('club_survey_contacts'),1);
+});
+
+test('email and phone are checked when given; phone is lenient about formatting',async t=>{
+ const f=fixture(t,withContacts);mockNetwork(t);switchOn(f.env);
+ let n=0;
+ const bad=async c=>{const res=await post(f,{contactConsent:true,...c},++n);assert.equal(res.status,400,JSON.stringify(c));return (await res.json()).error};
+ for(const email of ['nope','a@b','a@@b.com','a b@example.test','a@example.','pat@exa mple.test','<x>@example.test','a@b..com','x'.repeat(250)+'@example.test'])assert.match(await bad({email}),/email/i,email);
+ for(const phone of ['abc','12345','0412 345 67x','+1','041234567890123','+',"07 3409 1234 ext 5"])assert.match(await bad({phone}),/phone/i,phone);
+ assert.equal(f.count('club_survey_responses'),0,'nothing is stored for a rejected response');
+ const good=['0412 345 678','0412345678','(07) 3409 1234','07-3409-1234','+61 412 345 678','+61412345678','61412345678','3409 1234','1300 123 456','+44 20 7946 0958'];
+ for(const phone of good)assert.equal((await post(f,{phone,contactConsent:true},++n)).status,202,phone);
+ assert.equal((await post(f,{email:'Pat.Fictional+club@Example.TEST',contactConsent:true},++n)).status,202);
+ assert.ok(f.sql.prepare('SELECT 1 FROM club_survey_contacts WHERE email=?').get('pat.fictional+club@example.test'),'email is stored lowercase');
+ assert.equal(f.count('club_survey_contacts'),good.length+1);
+});
+
+test('contact details are stored with the response, the consent flag and the time, and only once per submission',async t=>{
+ const f=fixture(t,withContacts);mockNetwork(t);switchOn(f.env);
+ const body=answer({name:'  Pat   Fictional ',phone:'0412 345 678',email:'pat@example.test',contactConsent:true});
+ const before=Date.now();
+ assert.equal((await f.request(null,'/api/survey','POST',body,'https://sandy.test',ip(1))).status,202);
+ assert.equal((await f.request(null,'/api/survey','POST',body,'https://sandy.test',ip(1))).status,202,'a retry adds nothing');
+ const resp=f.sql.prepare('SELECT * FROM club_survey_responses').get(),c=f.sql.prepare('SELECT * FROM club_survey_contacts').get();
+ assert.equal(f.count('club_survey_contacts'),1);
+ assert.equal(c.response_id,resp.id);assert.equal(c.name,'Pat Fictional');assert.equal(c.phone,'0412 345 678');assert.equal(c.email,'pat@example.test');assert.equal(c.consent,1);
+ assert.ok(Date.parse(c.consent_utc)>=before-1000&&Date.parse(c.consent_utc)<=Date.now()+1000);
+ assert.ok(!JSON.stringify(resp).includes('Pat'),'the responses table itself holds no contact details');
+});
+
+test('spam protection still works and never copies contact details into the quarantine',async t=>{
+ const f=fixture(t,withContacts);mockNetwork(t);switchOn(f.env);
+ const who={name:'Spam Person',phone:'0412 345 678',email:'spam@example.test',contactConsent:true};
+ assert.equal((await post(f,{...who,website:'http://spam.example'},1)).status,202);
+ assert.equal((await post(f,{...who,turnstileToken:'bot'},2)).status,403);
+ assert.equal((await f.request(null,'/api/survey','POST',answer(who),'https://evil.example',ip(3))).status,403);
+ for(let i=0;i<SURVEY_LIMITS.perSourcePerHour;i++)await post(f,{},9);
+ assert.equal((await post(f,who,9)).status,202);
+ assert.equal(f.count('club_survey_contacts'),0,'nothing caught is kept as a contact');
+ const q=JSON.stringify(f.sql.prepare('SELECT * FROM club_spam_quarantine').all());
+ assert.ok(q.includes('honeypot')&&q.includes('turnstile_failed')&&q.includes('rate_limited'));
+ for(const secret of ['Spam Person','spam@example.test','0412 345 678'])assert.ok(!q.includes(secret),'quarantine must not hold '+secret);
+});
+
+test('only the Webmaster and Secretary (and Assistant Secretary) can read contact details',async t=>{
+ const f=fixture(t,withContacts);mockNetwork(t);switchOn(f.env);
+ await post(f,{name:'Pat Fictional',phone:'0412 345 678',email:'pat@example.test',contactConsent:true},1);
+ await post(f,{},2);
+ for(const who of ['web','sec','asst']){
+  const res=await f.call(who,'/api/committee/survey/contacts');
+  assert.equal(res.contacts.length,1,who);
+  assert.deepEqual([res.contacts[0].name,res.contacts[0].phone,res.contacts[0].email],['Pat Fictional','0412 345 678','pat@example.test']);
+  assert.ok(res.contacts[0].consentUtc);assert.match(res.contacts[0].sports,/Mixed beach volleyball/);
+ }
+ for(const who of ['pres','vp','treasurer','other','member','demo'])assert.equal(await f.statusOf(who,'/api/committee/survey/contacts'),403,who);
+ assert.equal(await f.statusOf(null,'/api/committee/survey/contacts'),401);
+ assert.equal((await f.request('sec','/api/committee/survey/contacts','POST',{})).status,404,'read only');
+ // The tallies and the existing CSV carry no contact details.
+ const tallies=JSON.stringify(await f.call('sec','/api/committee/survey')),csv=await (await f.request('sec','/api/committee/survey.csv')).text();
+ for(const secret of ['Pat Fictional','pat@example.test','0412 345 678']){assert.ok(!tallies.includes(secret));assert.ok(!csv.includes(secret))}
+ assert.equal(f.count('club_survey_responses'),2);
+});
+
+test('before migration 0013 a submission with contact details still works and officers see an empty list',async t=>{
+ const f=fixture(t,opts);mockNetwork(t);switchOn(f.env);
+ assert.deepEqual(await f.call('sec','/api/committee/survey/contacts'),{contacts:[]});
+ assert.equal((await post(f,{email:'pat@example.test',contactConsent:true},1)).status,202);
+ assert.equal((await f.call('sec','/api/committee/survey/contacts')).contacts[0].email,'pat@example.test');
+});
+
+test('the survey form, script, admin screen and migration carry the optional contact feature',async t=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const interest=read('interest.html');
+ assert.ok(interest.includes(CONSENT),'wording matches interest.html');
+ const pages=['sports.html'];
+ const page=read('sports.html');
+ for(const p of pages){assert.ok(page.includes(CONSENT));assert.match(page,/name="name"[^>]*><\/label>/);assert.match(page,/name="phone" type="tel"/);assert.match(page,/name="email" type="email"/)}
+ assert.doesNotMatch(page,/name="(name|phone|email)"[^>]*required/,'none of the contact fields is required');
+ assert.doesNotMatch(page,/name="contactConsent"[^>]*required/,'consent is enforced by the script and server, only when contact is given');
+ assert.match(page,/name="website" tabindex="-1"/,'honeypot kept');
+ assert.match(page,/id="survey-status" role="status">Name, phone and email are optional\.</);
+ const js=read('survey.js'),admin=read('club-survey-ui.js'),adminHtml=read('club-admin.html');
+ assert.match(js,/contactConsent:consent/);assert.match(js,/turnstileToken:token/);assert.match(js,/Name, phone and email are optional\./);
+ assert.match(admin,/\/api\/committee\/survey\/contacts/);assert.match(admin,/mayReadSurveyContacts/);
+ assert.match(adminHtml,/id="survey-contacts" hidden/);
+ const mig=read('backend/migrations/0013_survey_contacts.sql');
+ assert.match(mig,/CREATE TABLE IF NOT EXISTS club_survey_contacts/);
+ assert.doesNotMatch(mig.replace(/^--.*$/gm,'').replace(/ON DELETE CASCADE/g,''),/\b(ALTER|DROP|DELETE|UPDATE|INSERT)\b/i,'additive only');
+ // The old claim is gone everywhere it appeared.
+ const {readdirSync}=await import('node:fs');
+ for(const file of readdirSync(new URL('../',import.meta.url)).filter(x=>/\.(html|js|py)$/.test(x))){
+  const text=read(file);
+  assert.doesNotMatch(text,/We do not ask for your name, email or contact details/,file);
+  assert.doesNotMatch(text,/No names or emails\./,file);
+ }
 });

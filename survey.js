@@ -1,6 +1,6 @@
 // Sports interest survey on sports.html. Answers go to /api/survey with a Turnstile check.
 // Visitors can also name other sports they would love to play on a sand arena.
-// No names, emails or contact details are collected.
+// Name, phone and email are optional; if any is given the visitor ticks a consent box first.
 const form=document.querySelector('#survey-form'),fields=document.querySelector('#survey-fields'),status=document.querySelector('#survey-status'),state=document.querySelector('#survey-state');
 let widget=null,sports=[];
 function uuid(){return crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))}
@@ -17,7 +17,7 @@ async function open(siteKey){
  box.hidden=false;widget=window.turnstile.render(box,{sitekey:siteKey,retry:'never','error-callback':()=>{status.textContent='The anti-spam check couldn’t load. Please refresh the page, or try again a bit later.';return true}});
  fields.disabled=false;state.hidden=true;
  document.querySelector('#survey-submit').textContent='Send my answers';
- status.textContent='Your answers go to the club organisers as anonymous totals. We do not ask for your name, email or contact details.';
+ status.textContent='Name, phone and email are optional.';
 }
 async function send(){
  const list=choices();
@@ -25,9 +25,11 @@ async function send(){
  if(!list.length&&!other&&!fitness){status.textContent='Choose what you want for at least one sport, or tell us another sport or activity you would love.';return}
  const token=window.turnstile?.getResponse(widget)||'';
  if(!token){status.textContent='Complete the verification check, then send.';return}
- const d=new FormData(form),button=document.querySelector('#survey-submit');button.disabled=true;status.textContent='Sending...';
+ const d=new FormData(form),contact={name:(d.get('name')||'').toString().trim(),phone:(d.get('phone')||'').toString().trim(),email:(d.get('email')||'').toString().trim()},consent=d.get('contactConsent')==='on';
+ if((contact.name||contact.phone||contact.email)&&!consent){status.textContent='Tick the box to say Sandy Sports can keep your details, or clear your name, phone and email.';return}
+ const button=document.querySelector('#survey-submit');button.disabled=true;status.textContent='Sending...';
  try{
-  const r=await fetch('/api/survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionId,choices:list,ageGroup:d.get('ageGroup')||'',town:d.get('town')||'',frequency:d.get('frequency')||'',otherSports:other,otherFitness:fitness,website:d.get('website')||'',turnstileToken:token})});
+  const r=await fetch('/api/survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionId,choices:list,ageGroup:d.get('ageGroup')||'',town:d.get('town')||'',frequency:d.get('frequency')||'',otherSports:other,otherFitness:fitness,name:contact.name,phone:contact.phone,email:contact.email,contactConsent:consent,website:d.get('website')||'',turnstileToken:token})});
   const body=await r.json().catch(()=>({}));
   if(r.ok){form.outerHTML='<div class="nomination-done" role="status" tabindex="-1" id="survey-done"><h3>Thanks, your answers are in.</h3><p>They help the organisers plan which sports to start with. They are not a booking or a membership.</p></div>';document.querySelector('#survey-done')?.focus();return}
   status.textContent=body.error||'Your answers could not be sent. Please try again.';

@@ -149,7 +149,7 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/committee/meetings'||path.startsWith('/api/committee/meetings/')||path.startsWith('/api/committee/minutes/')||path.startsWith('/api/committee/agm/')||path==='/api/committee/reminders')
   return meetingsEndpoint(req,env,path,identity);
  if(path==='/api/nominate'||path==='/api/committee/nominations'||path==='/api/committee/spam'||path.startsWith('/api/committee/spam/'))return nominationsEndpoint(req,env,path,identity);
- if(path==='/api/survey'||path==='/api/committee/survey'||path==='/api/committee/survey.csv')return surveyEndpoint(req,env,path,identity);
+ if(path==='/api/survey'||path==='/api/committee/survey'||path==='/api/committee/survey.csv'||path==='/api/committee/survey/contacts')return surveyEndpoint(req,env,path,identity);
  if(path==='/api/apply'||path==='/api/committee/applications'||path.startsWith('/api/committee/applications/'))return applicationsEndpoint(req,env,path,identity);
  if(path.startsWith('/api/committee/finance/')||path.startsWith('/api/committee/equipment/'))return financeEndpoint(req,env,path,identity);
  if(path.startsWith('/api/committee/events/'))return runSheetEndpoint(req,env,path,identity);

@@ -12,6 +12,7 @@ export function fixture(t,{actors:list=ROLE_ACTORS,library=false,nominations=fal
  if(library)sql.exec(readFileSync(new URL('../backend/migrations/0002_private_library.sql',import.meta.url),'utf8'));
  if(nominations)sql.exec(readFileSync(new URL('../backend/migrations/0003_nominations.sql',import.meta.url),'utf8'));
  if(survey)sql.exec(readFileSync(new URL('../backend/migrations/0004_survey.sql',import.meta.url),'utf8'));
+ if(survey==='contacts')sql.exec(readFileSync(new URL('../backend/migrations/0013_survey_contacts.sql',import.meta.url),'utf8'));
  let pending=Promise.resolve();
  const DB={prepare(query){
   const q=sql.prepare(query),bind=(...args)=>({first:async()=>q.get(...args)||null,all:async()=>({results:q.all(...args)}),run:async()=>{if(/\bRETURNING\b/i.test(query)){const results=q.all(...args);return {results,meta:{changes:results.length}}}return {meta:{changes:Number(q.run(...args).changes)}}}});
