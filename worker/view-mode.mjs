@@ -34,11 +34,22 @@ function fictionalIdentity(role){
 }
 // Only the fixture DB can reach handlers. Even a future GET handler cannot
 // obtain a writable statement, batch, production credentials or service binding.
-function readOnlyDB(db){
+// Schema-ensure statements (CREATE TABLE/INDEX IF NOT EXISTS) are acknowledged without being run,
+// so desks that make sure their tables exist can still load. They never touch the database.
+const ENSURE=/^\s*CREATE\s+(?:UNIQUE\s+)?(?:TABLE|INDEX)\s+IF\s+NOT\s+EXISTS\b/i;
+// Reads: SELECT, and PRAGMA table_info(name), which only lists a table's columns.
+const READ=/^\s*(?:SELECT\b|PRAGMA\s+table_info\(\s*[A-Za-z_][A-Za-z0-9_]*\s*\)\s*;?\s*$)/i;
+export function readOnlyDB(db){
  return {withSession(){return this},prepare(query){
-  if(!/^\s*SELECT\b/i.test(query)||/;\s*\S/.test(query))fail(403,'View-only database permits reads only.','view_read_only');
+  const blocked=()=>fail(403,'View-only database permits reads only.','view_read_only');
+  if(/;\s*\S/.test(query))blocked();
+  if(ENSURE.test(query)){
+   const noop={first:blocked,all:blocked,run:async()=>({success:true,results:[],meta:{changes:0}})};
+   return {...noop,bind:()=>noop};
+  }
+  if(!READ.test(query))blocked();
   const q=db.prepare(query);
-  const wrap=s=>({first:(...args)=>s.first(...args),all:()=>s.all(),run:()=>fail(403,'View-only database permits reads only.','view_read_only')});
+  const wrap=s=>({first:(...args)=>s.first(...args),all:()=>s.all(),run:blocked});
   return {...wrap(q),bind:(...args)=>wrap(q.bind(...args))};
  },batch(){fail(403,'View-only database permits reads only.','view_read_only')}};
 }

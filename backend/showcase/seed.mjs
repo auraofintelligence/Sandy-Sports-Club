@@ -290,7 +290,12 @@ export function showcaseSql(){
  // Fail at the first existing table. No DROP, DELETE, session, invite or credential data.
  const schema=readFileSync(new URL('../migrations/0001_club.sql',import.meta.url),'utf8').replaceAll('CREATE TABLE IF NOT EXISTS','CREATE TABLE');
  const librarySchema=readFileSync(new URL('../migrations/0002_private_library.sql',import.meta.url),'utf8').replaceAll('CREATE TABLE IF NOT EXISTS','CREATE TABLE');
- const out=[schema,librarySchema],owner=fixtureId(1);
+ // The worker adds these columns and tables on first use (worker/announcements.mjs and notify.mjs). The showcase import allows no ALTER, so the columns are part of the table here. Empty.
+ const withNoticeColumns=sql=>sql.replace(/archived_utc TEXT\n\);/,"archived_utc TEXT,\n public_calendar INTEGER NOT NULL DEFAULT 0,\n source_id TEXT NOT NULL DEFAULT '',\n target_json TEXT NOT NULL DEFAULT '',\n pinned INTEGER NOT NULL DEFAULT 0,\n urgent INTEGER NOT NULL DEFAULT 0,\n reach INTEGER NOT NULL DEFAULT 0\n);");
+ // Empty tables the members desks read, so those desks open in the view-only showcase. No rows are added.
+ const memberSchema=['0005_guardians','0006_member_profiles','0007_announcements'].map(n=>{const sql=readFileSync(new URL('../migrations/'+n+'.sql',import.meta.url),'utf8').replaceAll('CREATE TABLE IF NOT EXISTS','CREATE TABLE');return n==='0007_announcements'?withNoticeColumns(sql):sql});
+ const noticeSchema="CREATE TABLE club_announcement_reads(announcement_id TEXT NOT NULL,account_id TEXT NOT NULL,read_utc TEXT NOT NULL,PRIMARY KEY(announcement_id,account_id));";
+ const out=[schema,librarySchema,...memberSchema,noticeSchema],owner=fixtureId(1);
  let sequence=100;
  const next=()=>fixtureId(sequence++);
  const record=(kind,title,body,eventDate=null,actor=owner,role='webmaster')=>{
