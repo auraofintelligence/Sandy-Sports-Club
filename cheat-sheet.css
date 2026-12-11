@@ -38,12 +38,12 @@
  .sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm}
  .sheet-col h2{font-size:12pt;margin:0}
  .sheet-sub{font-size:8pt;margin:0 0 1.5mm}
- .sheet-list{gap:1.8mm}
- .sheet-card{break-inside:avoid;padding:1.9mm 2.4mm;gap:2.4mm;border-radius:2.5mm;box-shadow:none;border:.3mm solid #8fb8b4;transition:none;transform:none}
+ .sheet-list{gap:1.5mm}
+ .sheet-card{break-inside:avoid;padding:1.6mm 2.4mm;gap:2.4mm;border-radius:2.5mm;box-shadow:none;border:.3mm solid #8fb8b4;transition:none;transform:none}
  .sheet-no{min-width:6mm;height:6mm;font-size:7.5pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .sheet-body{gap:.3mm}
  .sheet-body strong{font-size:9.8pt}
- .sheet-text{font-size:8.3pt;line-height:1.3}
+ .sheet-text{font-size:8pt;line-height:1.28}
  .sheet-to{font-size:6.8pt}
  .sheet-foot{margin-top:3mm;padding:2mm 3mm;font-size:8pt;border-radius:2.5mm;background:#eef6f4!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .sheet-foot p{margin:0 0 1mm}

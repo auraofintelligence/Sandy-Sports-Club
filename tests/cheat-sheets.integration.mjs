@@ -37,31 +37,33 @@ test('the Webmaster sheet opens for the Webmaster only, enforced by the Worker',
  }
  assert.equal(reads.length,before,'the page is never even fetched for anyone else');
  assert.equal((await f.request('web',PAGE,'POST',{})).status,404);
- assert.equal((await f.request('web','/cheat-sheet-secretary.html')).status,404,'a sheet that does not exist yet is not served');
+ assert.equal((await f.request('web','/cheat-sheet-nobody.html')).status,404,'a sheet that is not registered is not served');
 });
 
 test('the Clubhouse menu lists only the sheets the signed-in office may open',async t=>{
  const f=fixture(t);
  assert.equal(await f.statusOf(null,'/api/cheat-sheets'),401);
- assert.deepEqual((await f.call('web','/api/cheat-sheets')).sheets,[{key:'webmaster',title:'Webmaster cheat sheet',href:PAGE}]);
- for(const who of ['pres','vp','sec','asst','treasurer','other','member','demo'])assert.deepEqual((await f.call(who,'/api/cheat-sheets')).sheets,[],who);
+ const mine=key=>({key,title:key[0].toUpperCase()+key.slice(1)+' cheat sheet',href:'/cheat-sheet-'+key+'.html'});
+ assert.deepEqual((await f.call('web','/api/cheat-sheets')).sheets,['webmaster','secretary','treasurer','president'].map(mine),'the Webmaster sees all four');
+ const expected={pres:['president'],vp:['president'],sec:['secretary'],asst:['secretary'],treasurer:['treasurer'],other:[],member:[],demo:[]};
+ for(const [who,keys] of Object.entries(expected))assert.deepEqual((await f.call(who,'/api/cheat-sheets')).sheets,keys.map(mine),who);
  const menuScript=read('cheat-sheets.js'),admin=read('club-admin.html');
  assert.match(menuScript,/\/api\/cheat-sheets/);assert.match(menuScript,/nav\.club-tabs/);
  assert.match(admin,/<script defer src="\/cheat-sheets\.js"><\/script>/);
  assert.match(admin,/<nav class="club-tabs" aria-label="Club administration sections">/,'the menu the links are added to');
 });
 
-test('the sheet mechanism lets the other three offices slot in later, with the Webmaster seeing all',()=>{
- assert.deepEqual(CHEAT_SHEETS.map(s=>s.key),['webmaster']);
- const later={key:'secretary',title:'Secretary cheat sheet',path:'/cheat-sheet-secretary.html',roles:['secretary']};
+test('the sheet mechanism lets further sheets slot in later, with the Webmaster seeing all',()=>{
+ assert.deepEqual(CHEAT_SHEETS.map(s=>s.key),['webmaster','secretary','treasurer','president']);
+ const later={key:'committee',title:'Committee cheat sheet',path:'/cheat-sheet-committee.html',roles:['committee']};
  assert.ok(canSeeSheet('webmaster',later),'the Webmaster sees every sheet');
- assert.ok(canSeeSheet('secretary',later));
- for(const role of ['treasurer','president','committee','member','webmaster_demo',undefined])assert.ok(!canSeeSheet(role,later),String(role));
+ assert.ok(canSeeSheet('committee',later));
+ for(const role of ['treasurer','president','secretary','member','webmaster_demo',undefined])assert.ok(!canSeeSheet(role,later),String(role));
  assert.ok(!canSeeSheet('secretary',CHEAT_SHEETS[0]),'the Webmaster sheet is not for the Secretary');
  assert.ok(!canSeeSheet('webmaster',null));
- assert.deepEqual(sheetsFor('webmaster'),CHEAT_SHEETS);assert.deepEqual(sheetsFor('secretary'),[]);
+ assert.deepEqual(sheetsFor('webmaster'),CHEAT_SHEETS);assert.deepEqual(sheetsFor('committee'),[]);
  assert.equal(sheetAt(PAGE),CHEAT_SHEETS[0]);assert.equal(sheetAt('/club-admin.html'),null);
- assert.deepEqual(sheetMenu('webmaster'),[{key:'webmaster',title:'Webmaster cheat sheet',href:PAGE}]);
+ assert.deepEqual(sheetMenu('webmaster').map(s=>s.key),['webmaster','secretary','treasurer','president']);
  const wrangler=JSON.parse(read('wrangler.jsonc'));
  assert.ok(wrangler.assets.run_worker_first.includes('/cheat-sheet*'),'the Worker must run before the static asset is served');
  const ignore=read('.assetsignore');

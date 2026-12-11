@@ -90,7 +90,8 @@ try{
  assert.equal((await go('/cheat-sheet-webmaster','GET',undefined,member)).status,404);
  const sheet=await go('/cheat-sheet-webmaster.html','GET',undefined,owner);assert.equal(sheet.status,200);assert.match(sheet.headers.get('Cache-Control')||'',/no-store/);assert.match(await sheet.text(),/Run a pop-up session/);
  assert.equal((await go('/cheat-sheet.css')).status,200);
- assert.equal((await jsonCall('/api/cheat-sheets','GET',undefined,owner)).data.sheets.length,1);
+ assert.deepEqual((await jsonCall('/api/cheat-sheets','GET',undefined,owner)).data.sheets.map(s=>s.key),['webmaster','secretary','treasurer','president']);
+ for(const key of ['secretary','treasurer','president']){assert.equal((await go('/cheat-sheet-'+key+'.html')).status,404,key);assert.equal((await go('/cheat-sheet-'+key+'.html','GET',undefined,member)).status,404,key);assert.equal((await go('/cheat-sheet-'+key+'.html','GET',undefined,owner)).status,200,key)}
  assert.equal((await jsonCall('/api/cheat-sheets','GET',undefined,member)).data.sheets.length,0);
  await jsonCall('/api/cheat-sheets','GET',undefined,'',401);
  assert.equal((await jsonCall('/api/member/workspace','GET',undefined,member)).data.active,true);
