@@ -7,7 +7,7 @@ from html import escape, unescape
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from sport_rules import SPORT_RULES
-from sport_content import render_rules, render_juniors
+from sport_content import render_rules, render_juniors, render_size_sources
 
 
 def refresh():
@@ -36,7 +36,17 @@ def refresh():
         if html != before:
             page.write_text(html, encoding='utf-8')
             changed.append(page.name)
-    print(f'Refreshed {len(changed)} sport pages')
+    sources = ROOT / 'sources.html'
+    before = sources.read_text(encoding='utf-8')
+    block = render_size_sources()
+    if '<section class="page-section" id="sport-sizes">' in before:
+        html = re.sub(r'<section class="page-section" id="sport-sizes">.*?</section>', lambda m: block, before, count=1, flags=re.S)
+    else:
+        html = before.replace('</main>', block + '</main>', 1)
+    if html != before:
+        sources.write_text(html, encoding='utf-8')
+        changed.append(sources.name)
+    print(f'Refreshed {len(changed)} pages')
 
 
 if __name__ == '__main__':
