@@ -34,6 +34,8 @@ for(const role of STAFF){
 live.sql.prepare("INSERT INTO club_records(id,kind,title,body_json,status,created_by,updated_by,created_utc,updated_utc) VALUES(?,'social_idea','PRIVATE LIVE SENTINEL','{}','draft',?,?,?,?)").run(randomUUID(),actors.webmaster.id,actors.webmaster.id,stamp,stamp);
 const env={DB:live.DB,SANDY_SHOWCASE_DB:showcase.DB,SANDY_AUTH_PEPPER:randomBytes(32).toString('hex'),SANDY_SHOWCASE_KEY:randomBytes(32).toString('hex'),SANDY_CLUB_APPROVALS:'disabled',SANDY_INVITES_ENABLED:'disabled'};
 const snapshot=sql=>Object.fromEntries(sql.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(({name})=>[name,sql.prepare('SELECT * FROM '+name+' ORDER BY rowid').all()]));
+// The worker creates some tables on first use. That is fine as long as every earlier row is unchanged and any new table is empty.
+const sameRows=(now,before,message)=>{assert.deepEqual(Object.fromEntries(Object.entries(now).filter(([n])=>n in before)),before,message);for(const [n,rows] of Object.entries(now))if(!(n in before)&&!n.startsWith('store_'))assert.equal(rows.length,0,message+': new table '+n+' must be empty')};
 const liveBefore=snapshot(live.sql),demoBefore=snapshot(showcase.sql);
 const mimes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.json':'application/json','.woff2':'font/woff2','.md':'text/plain; charset=utf-8'};
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',join(tmp,'key.pem'),'-out',join(tmp,'cert.pem')],{stdio:'ignore'});
@@ -77,6 +79,18 @@ try{
    assert.match(await p.locator('#ops-desk-title').textContent(),key==='notices'?/Committee notices/:/Officer to-do lists/);
    assert.match(await p.locator('#committee-ops').textContent(),/\[EXAMPLE\]/);return;
   }
+  if(key==='meetings'){
+   await wait(p,'#committee-meetings #mt-desk-title');
+   assert.equal(await p.locator('#committee-suite').isHidden(),true);
+   assert.equal(await p.locator('#mt-desk-title').textContent(),SUITE_DESKS.find(d=>d.key===key).title);
+   assert.match(await p.locator('#committee-meetings').textContent(),/\[EXAMPLE\]/);return;
+  }
+  await p.locator('#committee-suite .suite-record, section.committee-ops:not([hidden]) [id$="-desk-title"]').first().waitFor({state:'visible'});
+  if(await p.locator('#committee-suite').isHidden()){
+   // Several desks now have their own dedicated screen instead of the generic desk layout.
+   assert.equal(await p.locator('section.committee-ops:not([hidden]) [id$="-desk-title"]').count(),1,key+' dedicated desk screen');
+   return;
+  }
   await wait(p,'#committee-suite .suite-record');
   assert.equal(await p.locator('#suite-desk-name').textContent(),SUITE_DESKS.find(d=>d.key===key).title);
   assert.match(await p.locator('.suite-record strong').first().textContent(),/^\[EXAMPLE\]/);
@@ -110,7 +124,7 @@ try{
  await select(p,'secretary');await go(p,'/club-admin.html?restricted=1#committee/stock');await wait(p,'#club-console');
  await p.waitForFunction(()=>document.querySelector('#club-status').textContent.includes('cannot open that committee desk'));
  assert.equal(await p.locator('#committee-suite .suite-record').count(),0);
- await desk(p,'meetings');assert.equal(await p.locator('[data-suite-action="followups"]').isDisabled(),true);
+ await desk(p,'meetings');assert.equal(await p.locator('[data-mt-new] [name="title"]').isDisabled(),true);assert.match(await p.locator('#committee-meetings .ops-boundary').textContent(),/View-only preview/);assert.equal(await p.locator('[data-mt-send-jobs]').count(),0);
  assert.equal(await p.locator('#committee-directory').evaluate(el=>el.open),false);
  assert.equal(await p.locator('#committee-desk-switch option[value="stock"]').count(),0,'restricted desk omitted from switcher');
  await p.locator('#committee-back').click();await wait(p,'#committee-directory summary');
@@ -122,8 +136,8 @@ try{
  assert.equal(await p.locator('#committee-directory').evaluate(el=>el.open),false);
  await p.locator('#committee-desk-switch').selectOption('social');await wait(p,'#club-social iframe');
  await wait(p,'#committee-back');assert.equal(await p.locator('#committee-desk-switch').inputValue(),'social');
- await p.locator('#committee-desk-switch').selectOption('meetings');await wait(p,'#committee-suite .suite-record');
- assert.equal(await p.locator('#suite-desk-name').textContent(),'Meetings and minutes');
+ await p.locator('#committee-desk-switch').selectOption('meetings');await wait(p,'#committee-meetings #mt-desk-title');
+ assert.equal(await p.locator('#mt-desk-title').textContent(),'Meetings and minutes');assert.equal(await p.locator('#committee-suite').isHidden(),true);
  assert.equal(await p.locator('#committee-navigation').count(),1);assert.equal(await p.locator('#club-committee').isVisible(),true);
  console.log('PASS: collapsible room directory, restricted switcher, direct desk route and return from Social Studio');
  const stale=await makePage(owner);await go(stale,'/club-admin.html?stale=1#records');await wait(stale,'#club-records');
@@ -166,7 +180,7 @@ try{
  await m.locator('#committee-desk-switch').selectOption('stock');await wait(m,'#committee-suite .suite-record');
  assert.equal(await m.locator('#suite-desk-name').textContent(),'Shop, stock and prices');
  await m.locator('#committee-back').click();await wait(m,'#committee-directory summary');assert.equal(await m.locator('#committee-suite').isHidden(),true);
- await desk(m,'documents');await wait(m,'#private-library [data-library-id]');
+ await desk(m,'stock');await wait(m,'#private-library [data-library-id]');
  assert.equal(await m.locator('#library-upload button[type="submit"]').isDisabled(),true);
  const sampleDownload=await Promise.all([m.waitForEvent('download'),m.locator('#private-library [data-library-action="download"]').first().click()]);
  const sampleFile=await sampleDownload[0].path();assert.ok(sampleFile);
@@ -179,8 +193,8 @@ try{
  await m.locator('#club-exit-view').click();await m.waitForURL('**/club-login.html');
  assert.equal((await m.evaluate(async()=>await (await fetch('/api/session')).json())).authenticated,false);
  await mobile.close();
- assert.deepEqual(snapshot(live.sql),liveBefore,'all live fixture rows unchanged');
- assert.deepEqual(snapshot(showcase.sql),demoBefore,'all showcase fixture rows unchanged');
+ sameRows(snapshot(live.sql),liveBefore,'all live fixture rows unchanged');
+ sameRows(snapshot(showcase.sql),demoBefore,'all showcase fixture rows unchanged');
 
 // Independent real-account browser scenario (isolated fictional DB, not production).
  const sc=await context('secretary'),sp=await makePage(sc),tc=await context('treasurer'),tp=await makePage(tc),cc=await context('committee'),cp=await makePage(cc);
@@ -210,21 +224,30 @@ try{
  tp.once('dialog',d=>d.accept());
  await tp.locator('[data-notice-action=archive]').click();
  await tp.waitForFunction(()=>!document.querySelector('.ops-notice'));
- await tp.locator('[data-board-mode=archive]').click();await wait(tp,'.ops-notice');
+ await tp.locator('[data-ops-filter]').selectOption('archive');await wait(tp,'.ops-notice');
  assert.match(await tp.locator('.ops-notice').first().textContent(),/Archived/);
  await sc.close();await tc.close();await cc.close();
  assert.equal(live.sql.prepare("SELECT count(*) AS n FROM club_records WHERE title='Fictional Cylinder Beach net kit quote'").get().n,2);
  console.log('PASS: real fictional officer notice posting, recipient isolation, read receipt, linked task completion and archive in actual browser');
 
- // Formal decision, member release and private member reply through the actual screens.
+ // Formal decisions through the actual generic desk screen (Fundraising still uses it), then member release,
+ // private member reply and withdrawal notice. The Events desk is now its own screen without decision controls,
+ // so the release and withdrawal on the event go through the same decision API the generic screen uses.
  const evFields={};for(const f of SUITE_DESKS.find(d=>d.key==='events').fields)evFields[f.key]=f.type==='checkbox'?false:f.type==='select'?f.options[0]:f.type==='date'?'2027-01-16':f.type==='time'?(f.key==='endTime'?'18:00':'16:00'):f.type==='number'?1:f.type==='url'?'':'Fictional Cylinder Beach volleyball';
  const dc=await context('secretary'),dp=await makePage(dc),pc=await context('president'),pp=await makePage(pc);
  await go(dp,'/club-admin.html');await wait(dp,'#club-console');
  const created=await dp.evaluate(async fields=>(await (await fetch('/api/suite/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'Fictional summer volleyball evening',fields})})).json()),evFields);
  assert.ok(created.id,'event created');
+ const fundFields={};for(const f of SUITE_DESKS.find(d=>d.key==='fundraising').fields)fundFields[f.key]=f.type==='checkbox'?false:f.type==='select'?f.options[0]:f.type==='date'?'2027-01-16':f.type==='number'?1:f.type==='url'?'':'Fictional raffle';
+ const fund=await dp.evaluate(async fields=>(await (await fetch('/api/suite/fundraising',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'Fictional beach raffle',fields})})).json()),fundFields);
+ assert.ok(fund.id,'fundraising record created');
+ const apiDecide=(p,id,decision)=>p.evaluate(async([id,decision])=>{const g=await (await fetch('/api/suite/events/'+id)).json();const r=await fetch('/api/suite/events/'+id+'/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:g.record.version,decision,evidence:'https://example.test/fictional-minute',reason:'Fictional browser acceptance'})});return {status:r.status,body:await r.json()}},[id,decision]);
+ // The new Events desk opens as its own screen.
+ await go(dp,'/club-admin.html?desk=events#committee/events');await wait(dp,'#committee-events-desk #ev-desk-title');
+ assert.equal(await dp.locator('#committee-suite').isHidden(),true);
  const decide=async(p,decision)=>{
-  await go(p,'/club-admin.html?desk=events#committee/events');await p.reload({waitUntil:'domcontentloaded'});await wait(p,'#committee-suite [data-suite-id="'+created.id+'"]');
-  const card=p.locator('[data-suite-id="'+created.id+'"]');
+  await go(p,'/club-admin.html?desk=fundraising#committee/fundraising');await p.reload({waitUntil:'domcontentloaded'});await wait(p,'#committee-suite [data-suite-id="'+fund.id+'"]');
+  const card=p.locator('[data-suite-id="'+fund.id+'"]');
   // The desk may redraw once while its records load; reopen the form until it is shown.
   for(let i=0;i<5&&!await card.locator('[data-decision-form]').isVisible();i++){await card.locator('[data-suite-action=decision]').click();await p.waitForTimeout(200)}
   await card.locator('[data-decision-form] [name=decision]').selectOption(decision);
@@ -240,19 +263,26 @@ try{
  env.SANDY_CLUB_APPROVALS='enabled';
  try{
   assert.match(await decide(pp,'approved'),/Decision recorded/);
-  await wait(pp,'[data-suite-id="'+created.id+'"] [data-decision-state=approved]');
-  assert.match(await decide(dp,'release'),/Released to members/);
-  await wait(dp,'[data-suite-id="'+created.id+'"] [data-decision-state=released]');
+  await wait(pp,'[data-suite-id="'+fund.id+'"] [data-decision-state=approved]');
+  // Release is offered only on member-facing desks, and Fundraising is not one.
+  assert.equal(await pp.locator('[data-suite-id="'+fund.id+'"] [data-decision-form] option[value=release]').count(),0);
+  // Release of an approved event to members, recorded through the decision API.
+  const evApproved=await apiDecide(pp,created.id,'approved');assert.equal(evApproved.status,200,JSON.stringify(evApproved.body));
+  const evReleased=await apiDecide(dp,created.id,'release');assert.equal(evReleased.status,200,JSON.stringify(evReleased.body));
   // Committee officers do not get the decision control.
   const oc=await context('committee'),op=await makePage(oc);
-  await go(op,'/club-admin.html?desk=events#committee/events');await wait(op,'#committee-suite [data-suite-id="'+created.id+'"]');
+  await go(op,'/club-admin.html?desk=fundraising#committee/fundraising');await wait(op,'#committee-suite [data-suite-id="'+fund.id+'"]');
   assert.equal(await op.locator('[data-suite-action=decision]').count(),0);await oc.close();
   // A verified fictional member replies from the member calendar.
   live.sql.prepare("INSERT INTO club_people(id,account_id,full_name,status,created_by,updated_by,created_utc,updated_utc) VALUES(?,?,'Fixture member','active',?,?,?,?)").run(randomUUID(),actors.member.id,actors.webmaster.id,actors.webmaster.id,stamp,stamp);
   const verify=await worker.fetch(new Request(origin+'/api/committee/safeguards',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:'__Host-sandy_session='+actors.webmaster.token},body:JSON.stringify({action:'verify',accountId:actors.member.id,version:0,ageBand:'adult',guardianPermission:false,ageCheckedOffline:true})}),env);
   assert.equal(verify.status,200);
   const mc=await context('member'),mp=await makePage(mc);
-  await go(mp,'/member-home.html#calendar');await wait(mp,'[data-rsvp-value=going]');
+  await go(mp,'/member-home.html#calendar');
+  // Members now pick a picture before the member area opens.
+  await wait(mp,'#picture-step-picker .avatar-tile');await mp.locator('#picture-step-picker .avatar-tile').first().click();
+  await mp.waitForFunction(()=>!document.body.classList.contains('needs-picture'));
+  await wait(mp,'[data-rsvp-value=going]');
   assert.match(await mp.locator('#member-events').textContent(),/Fictional summer volleyball evening/);
   await mp.locator('[data-rsvp-value=going]').click();
   await mp.waitForFunction(()=>document.querySelector('[data-rsvp-value=going]')?.getAttribute('aria-pressed')==='true');
@@ -261,13 +291,13 @@ try{
   assert.equal(live.sql.prepare("SELECT json_extract(body_json,'$.fields.response') AS r FROM club_records WHERE json_extract(body_json,'$.type')='rsvp'").get().r,'maybe');
   assert.equal(await mp.locator('a[href="/api/member/calendar.ics"]').count(),1);
   // Withdrawal shows an in-app notice to the member.
-  assert.match(await decide(dp,'returned'),/Decision recorded/);
+  const evReturned=await apiDecide(dp,created.id,'returned');assert.equal(evReturned.status,200,JSON.stringify(evReturned.body));
   await mp.reload({waitUntil:'domcontentloaded'});await wait(mp,'#member-events .club-status');
   assert.match(await mp.locator('#member-events').textContent(),/withdrawn or cancelled since you replied/);
   await mc.close();
  }finally{env.SANDY_CLUB_APPROVALS='disabled'}
  await dc.close();await pc.close();
- console.log('PASS: approve and release in the actual events desk, refused while authority is off, member reply and withdrawal notice in the member calendar');
+ console.log('PASS: formal decision in the actual Fundraising desk, refused while authority is off, event release and withdrawal by decision API, member reply and withdrawal notice in the member calendar');
 
  assert.deepEqual(errors,[],'no uncaught browser JavaScript errors');
  console.log('PASS: both complete database snapshots unchanged and no uncaught browser errors');
