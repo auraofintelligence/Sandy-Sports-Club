@@ -32,10 +32,10 @@ function example(){
  d.name='Ballow sand & screen';return d;
 }
 const key='sandy.builder.v1',maxHistory=80;
-let saved=[],customSites=[],d=example(),selected=0,group='Sport',history=[],future=[],tip=0,answer='',canSave=true;
+let saved=[],customSites=[],d=demo3d(),selected=0,group='Sport',history=[],future=[],tip=0,answer='',canSave=true;
 try{
  const raw=JSON.parse(localStorage.getItem(key)||'null');
- if(raw){d=raw.d;saved=raw.saved;customSites=raw.customSites;selected=-1}
+ if(raw){d=raw.d;saved=raw.saved;customSites=raw.customSites;selected=d.items.findIndex(t=>d.scene==='Cinema'?t.kind==='seats'&&t.use!=='Sport':Sports.is(t)&&t.use!=='Cinema');group=d.scene}
 }catch{canSave=false}
 function persist(){
  try{localStorage.setItem(key,JSON.stringify({d,saved,customSites}));canSave=true}
@@ -44,9 +44,10 @@ function persist(){
 }
 let op='',points=[],pending=null,drag=null,at=[0,0],scale=3,W=0,H=0,grid=true,aerial=true,photo=null,timer,request=0,notice='';
 const siteOptions=()=>sandySites.map((_,i)=>initialSite(i)).concat(customSites);
-const current=()=>d.items[selected], active=t=>t.use==='Both'||t.use===d.scene;
+const current=()=>d.items[selected], active=t=>t.shared||t.use==='Both'||t.use===d.scene;
 function checkpoint(){history.push(clone(d));if(history.length>maxHistory)history.shift();future=[]}
 function changed(reset=false){
+ showOriginal=false;cameraReset=reset;levelDraw=false;engine?.exit();
  tip=0;answer='';if(reset){selected=-1;op='';points=[];pending=null;fit()}
  refresh();persist();
 }
@@ -88,7 +89,7 @@ function download(s){
 }
 function valid(s){
  const num=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max, str=x=>typeof x==='string'&&x.length<160;
- return s&&[s.name,s.town,s.place,s.lot].every(str)&&num(s.lon,153.3,153.65)&&num(s.lat,-27.8,-27.3)&&Number.isInteger(s.base)&&num(s.base,-1,sandySites.length-1)&&typeof s.drawn==='boolean'&&num(s.guests,0,5000)&&['Sport','Cinema'].includes(s.scene)&&Array.isArray(s.poly)&&s.poly.length<=300&&s.poly.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>num(n,-3000,3000)))&&M.validPoly(s.poly)&&Array.isArray(s.items)&&s.items.length<=500&&s.items.every(t=>t&&str(t.name)&&typeof t.kind==='string'&&Object.hasOwn(palette,t.kind)&&['Sport','Cinema','Both'].includes(t.use)&&num(t.pad,0,50)&&num(t.cap,0,5000)&&num(t.a,-360,360)&&[t.w,t.h].every(n=>num(n,.1,500))&&[t.x,t.y].every(n=>num(n,-3000,3000)));
+ return s&&num(s.slope??0,-25,25)&&num(s.bearing??0,-180,180)&&[s.name,s.town,s.place,s.lot].every(str)&&num(s.lon,153.3,153.65)&&num(s.lat,-27.8,-27.3)&&Number.isInteger(s.base)&&num(s.base,-1,sandySites.length-1)&&typeof s.drawn==='boolean'&&num(s.guests,0,5000)&&['Sport','Cinema'].includes(s.scene)&&Array.isArray(s.poly)&&s.poly.length<=300&&s.poly.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>num(n,-3000,3000)))&&M.validPoly(s.poly)&&Array.isArray(s.items)&&s.items.length<=500&&s.items.every(t=>t&&str(t.name)&&typeof t.kind==='string'&&(Object.hasOwn(palette,t.kind)||t.kind==='grade')&&num(t.rise??0,0,1)&&num(t.lift??0,-5,5)&&num(t.space??0,0,30)&&(!t.shared||Sports.is(t)&&Object.hasOwn(Sports.rigs,t.rig))&&['Sport','Cinema','Both'].includes(t.use)&&num(t.pad,0,50)&&num(t.cap,0,5000)&&num(t.a,-360,360)&&[t.w,t.h].every(n=>num(n,.1,500))&&[t.x,t.y].every(n=>num(n,-3000,3000)));
 }
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -103,23 +104,33 @@ function displayParts(){
  const art=court?'<rect x="6" y="9" width="32" height="20" fill="none"/><path d="M22 6v26"/>'+(k==='field'?'<circle cx="22" cy="19" r="6" fill="none"/>':'<path d="M20 8v22m4-22v22" stroke-dasharray="2 2"/>'):k==='screen'?'<path stroke="white" d="M7 24h30M12 26v4m20-4v4"/>':k==='seats'?'<path d="M7 12h30M7 19h30M7 26h30" stroke-width="4" stroke-dasharray="4 2"/>':'<path d="M4 6L22 19L40 6M22 19v13"/>';
  return '<button data-add="'+i+'"><svg viewBox="0 0 44 38" stroke="#284450" aria-hidden="true"><rect x="1" y="4" width="42" height="30" rx="4" fill="'+palette[k]+'"/>'+art+'</svg><span>'+name+'<small>'+w+' × '+h+' m</small></span></button>';
  }).join('');
- $('parts').querySelectorAll('button').forEach(b=>b.onclick=()=>add(group,+b.dataset.add));
+ $('parts').querySelectorAll('button').forEach(b=>{b.onclick=()=>add(group,+b.dataset.add);trayDrag(b,+b.dataset.add)});
 }
-function add(g,i){
+function add(g,i,where){
+ if(g==='Sport'&&i>=0){
+  const pad=where?d.items.findLast(t=>Sports.is(t)&&M.inside(M.rect(t),where)):current();
+  if(Sports.is(pad)){
+   selected=d.items.indexOf(pad);
+   update(()=>{Sports.swap(pad,Sports.defaults[i]);d.scene='Sport'});
+   if(innerWidth<981)go(canvas);
+   return;
+  }
+ }
  if(d.items.length>=500)return alert('This layout holds 500 pieces. Save another layout to continue.');
- const t=piece(g,i);
+ const t=i===-1?makeShared():piece(g,i);
+ if(g==='Sport'&&i!==-1){t.shared=true;t.rig=Sports.defaults[i];t.space=0}
  checkpoint();if(t.use!=='Both')d.scene=t.use;
- const occupied=d.items.filter(active).map(x=>M.rect(x,x.pad));
+ const occupied=d.items.filter(t=>active(t)&&t.kind!=='grade'&&!(d.scene==='Cinema'&&t.shared)).map(x=>M.rect(x,x.pad));
  // Search outwards for a free position, then leave any unresolved fit visible.
  let placed=false;
  const [l,top,rgt,bottom]=bounds(d.poly);
  const centre=M.inside(d.poly,at)?at:[(l+rgt)/2,(top+bottom)/2];
- for(let r=0;r<=96&&!placed;r+=3)for(let j=0;j<=r*2;j++){
+ for(let r=0;r<=96&&!placed&&!where;r+=3)for(let j=0;j<=r*2;j++){
   t.x=round(centre[0]+r*Math.cos(j*3.8832));t.y=round(centre[1]+r*Math.sin(j*3.8832));
   const shape=M.rect(t,t.pad);
   if(M.within(d.poly,shape)&&!occupied.some(q=>M.overlaps(q,shape))){placed=true;break}
  }
- if(!placed){t.x=round(centre[0]);t.y=round(centre[1])}
+ if(!placed){t.x=Land.clamp(round((where||centre)[0]),-3000,3000);t.y=Land.clamp(round((where||centre)[1]),-3000,3000)}
  d.items.push(t);selected=d.items.length-1;stopTool();changed();reveal(t);
  if(innerWidth<981)$('surface').scrollIntoView({block:'center'});
 }
@@ -134,6 +145,10 @@ function inspector(){
  '<div class="row">'+input('x','East m',-3000,3000)+input('y','South m',-3000,3000)+'</div><div class="row"><label>Used for<select id="use"><option>Both</option><option>Sport</option><option>Cinema</option></select></label>'+(['court','field','sand'].includes(t.kind)?input('cap','Players',0,5000):'')+'</div>'+
  '<div class="row actions"><button id="spin">Turn 90°</button><button id="dup">Copy</button><button class="danger" id="del">Remove</button></div>';
  $('use').value=t.use;
+ if(t.shared||t.kind==='grade'){
+  $('use').closest('.row').hidden=true;
+  $('use').closest('.row').style.display='none';
+ }
  $('use').onchange=e=>update(()=>{t.use=e.target.value;if(t.use!=='Both')d.scene=t.use});
  document.querySelectorAll('[data-field]').forEach(el=>el.onchange=()=>{
   if(!el.value.trim()||!el.checkValidity()){el.reportValidity();el.value=t[el.dataset.field];return}
@@ -182,28 +197,45 @@ let st;
 function tutor(){
  const tips=guidance(st),p=tips[tip%tips.length];
  $('advice').innerHTML='<b>'+escape(p.title)+'</b>'+escape(p.msg);
- $('locate').hidden=!p.t;
+ $('locate').hidden=!p.t;showHints();
  bind('locate',()=>{selected=d.items.indexOf(p.t);inspector();reveal(p.t,true);draw();$('surface').scrollIntoView({block:'center'})});
 }
 function refresh(){
+ terrainChanged();
  st=M.stats(d,d.scene);
  $('site').innerHTML=siteChoices(siteOptions());
  const match=siteOptions().findIndex(s=>s.place===d.place&&s.lon===d.lon&&s.lat===d.lat);
  if(match<0)$('site').add(new Option(siteName(d),'-1'));
  $('site').value=match;$('name').value=d.name;$('guests').value=d.guests;
  $('undo').disabled=!history.length;$('redo').disabled=!future.length;
- $('totals').innerHTML='<span><b>'+areaText(st.land)+'</b>Outline</span><span><b>'+areaText(st.foot)+'</b>Pieces</span><span><b>'+st.issues.length+'</b>Fit alerts</span>';
+ const sand=d.items.filter(Sports.is).reduce((a,t)=>a+t.w*t.h,0);
+ $('totals').innerHTML='<span><b>'+areaText(st.land)+'</b>Outline</span><span><b>'+areaText(sand)+'</b>Sand pads</span><span><b>'+st.issues.length+'</b>Fit alerts</span>';
+ $('trayMode').textContent=group==='Sport'&&Sports.is(current())?'Switch gear on this pad':'Drag onto the site';
+ for(const b of $('parts').querySelectorAll('button')){
+  const t=current(),i=+b.dataset.add;
+  const swap=group==='Sport'&&Sports.is(t);
+  b.classList.toggle('chosen',swap&&t.rig===Sports.defaults[i]);
+  if(swap){
+   const g=Sports.layout({...t,shared:true,rig:Sports.defaults[i]});
+   b.querySelector('small').textContent=g.type==='none'?'Pack away':g.fits?g.count+' fit · '+g.cap+' players':'Needs '+g.need.join(' × ')+' m';
+  }else b.querySelector('small').textContent=groups[group][i].slice(1,3).join(' × ')+' m';
+ }
  $('meta').textContent=(d.drawn||!d.lot?'Sketched work area':d.base===0?'Mapped parcel':'Sketch within reserve context')+(d.lot?' · '+d.lot:'')+' · Concept only. Check survey, site access and approvals.';
  document.querySelectorAll('[data-scene]').forEach(b=>b.classList.toggle('active',b.dataset.scene===d.scene));
  $('report').textContent=st.list.length+' pieces · '+(d.scene==='Sport'?st.capacity+' player places':st.seats+' rough seat positions')+' · '+(st.issues.length?st.issues.length+' fit alerts. Check the red outlines.':'No footprint clashes found.')+' '+(op?'':'Drag a piece or pan the map.');
- inspector();tutor();draw();
+ inspector();tutor();pieceTools();draw();
 }
 function testEvent(){
  const a=M.stats(d,'Sport'),b=M.stats(d,'Cinema'),n=d.guests;
  const checks=s=>s.issues.map(x=>'<li>'+escape(x[2])+'</li>').join('')||'<li>No footprint clashes in this session.</li>';
- const count=d.items.filter(t=>t.use!=='Both').length;
+ const count=d.items.filter(t=>!t.shared&&t.use!=='Both').length;
+ const summary=d.items.filter(t=>t.shared).map(t=>{
+  const setup=Sports.layout(t);
+  const games=Object.keys(Sports.rigs).filter(rig=>rig!=='clear'&&Sports.layout({...t,rig}).fits);
+  return '<h3>'+escape(t.name)+' · '+areaText(t.w*t.h)+'</h3><p>'+games.length+' alternate formats fit the same sand with '+(t.space??1.5)+' m per side. '+games.map(k=>Sports.rigs[k][0]).join(', ')+'.</p><p>'+(!setup.count?'Check the selected format.':'Pack down '+setup.count+' × '+setup.name+' before the film. '+setup.gear+'.')+' The sand and any earthworks stay put.</p>';
+ }).join('');
  show('<h2>From sand to screen</h2><p>'+escape(d.name)+' · '+n+' guests · '+areaText(a.land)+' outlined</p><h3>Sport session</h3><p>'+a.capacity+' player places. '+(a.capacity?Math.ceil(n/a.capacity)+' rounds if everybody plays once.':'Add playing spaces to estimate rounds.')+'</p><ul>'+checks(a)+'</ul>'+
- '<h3>Changeover</h3><p>'+count+' pieces leave or enter between sessions. '+(d.items.length-count)+' stay in place. Try changing the use of the nets or seating to see what gets in the way.</p><h3>Film session</h3><p>'+
+ summary+'<h3>Changeover</h3><p>'+count+' session pieces leave or enter. Shared pads, level areas and permanent structures remain.</p><h3>Film session</h3><p>'+
  (b.list.some(t=>t.kind==='screen')?'Screen on site. ':'No screen on site. ')+b.seats+' potential chair positions. '+(b.seats<n?(n-b.seats)+' guests still need space.':'Check accessible positions and aisles before inviting guests.')+'</p><ul>'+checks(b)+'</ul><p class="small">Chair grid uses 0.65 × 1.1 m per position, rounded down in both directions. Player places are editable. Counts include all drawn pieces even if they clash. These are layout tests, not certified capacities.</p>');
 }
 // World coordinates remain in metres. Only the camera and basemap use pixels.
@@ -214,6 +246,7 @@ function fit(){
  const [l,t,r,b]=bounds(d.poly);at=[(r+l)/2,(b+t)/2];scale=Math.min((W-48)/(r-l),(H-65)/(b-t),65);camera();
 }
 function reveal(t,focus=false){
+ if(three){if(focus)engine.focus(t);return}
  const [x,y]=screen([t.x,t.y]);if(focus||x<0||y<0||x>W||y>H){at=[t.x,t.y];camera()}
 }
 function zoom(f,p=[W/2,H/2]){
@@ -222,7 +255,7 @@ function zoom(f,p=[W/2,H/2]){
 }
 function camera(){
  clearTimeout(timer);request++;draw();
- if(aerial)timer=setTimeout(loadMap,220);
+ if(aerial&&!three)timer=setTimeout(loadMap,220);
 }
 function loadMap(){
  const id=request;
@@ -248,7 +281,7 @@ function badge(msg,x,y,fill='#102f40ee'){
 }
 function paintPiece(t,i){
  const [x,y]=screen([t.x,t.y]),w=t.w*scale,h=t.h*scale,k=t.kind,sel=i===selected;
- const bad=st.issues.some(([piece])=>piece===t)||st.list.some(u=>u!==t&&M.overlaps(M.rect(t,t.pad),M.rect(u,u.pad)));
+ const bad=!(t.shared&&d.scene==='Cinema')&&(st.issues.some(([piece])=>piece===t)||st.list.some(u=>u!==t&&M.overlaps(M.rect(t,t.pad),M.rect(u,u.pad))));
  const edge=bad?'#ff503d':sel?'#ffffff':'#173d46';
  ctx.save();ctx.translate(x,y);ctx.rotate(t.a*Math.PI/180);
  if(t.pad){
@@ -258,7 +291,19 @@ function paintPiece(t,i){
  ctx.fillStyle=palette[k];ctx.fillRect(-w/2,-h/2,w,h);ctx.shadowColor='transparent';
  ctx.lineWidth=sel?3:bad?2.5:1.3;ctx.strokeStyle=edge;ctx.strokeRect(-w/2,-h/2,w,h);
  ctx.save();ctx.beginPath();ctx.rect(-w/2,-h/2,w,h);ctx.clip();
- if(k==='court'||k==='field'||k==='sand'){
+ if(t.shared){
+  if(d.scene==='Sport'){
+   const game=Sports.layout(t);
+   for(const field of game.courts){
+    ctx.save();ctx.translate(field.x*scale,field.y*scale);ctx.rotate(field.a*Math.PI/180);
+    const u=field.w*scale,v=field.h*scale;ctx.lineWidth=1.8;ctx.strokeStyle=game.fits?'#fff':'#e84c2c';ctx.strokeRect(-u/2+1,-v/2+1,u-2,v-2);
+    if(game.type==='net')line([[0,-v/2],[0,v/2]],'#193e47',2);
+    if(game.type==='goals')for(const dir of [-1,1])line([[dir*(u/2-2),-v/6],[dir*(u/2-2),v/6]],'#e8673a',4);
+    if(game.type==='cricket')line([[-u*.28,0],[u*.28,0]],'#ad8554',5);
+    ctx.restore();
+   }
+  }
+ }else if(k==='court'||k==='field'||k==='sand'){
   ctx.fillStyle='#ad793133';for(let j=0;j<Math.min(w*h/18,1300);j++)ctx.fillRect(((j*.71823)%1-.5)*w,((j*.3798)%1-.5)*h,1,1);
   ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.strokeRect(-w*.47,-h*.45,w*.94,h*.9);
   line([[0,-h/2],[0,h/2]],'#193e47',2);
@@ -288,6 +333,7 @@ function paintPiece(t,i){
 function draw(){
  if(!W||!st)return;
  const ratio=canvas.width/W;ctx.setTransform(ratio,0,0,ratio,0,0);
+ if(three){drawThree();return}
  ctx.fillStyle='#34535a';ctx.fillRect(0,0,W,H);
  if(aerial&&photo&&photo.origin[0]===d.lon&&photo.origin[1]===d.lat){
   const [x,y]=screen(photo.p),[x1,y1]=screen(photo.q);ctx.drawImage(photo.img,x,y,x1-x,y1-y);
@@ -318,13 +364,16 @@ function draw(){
    ctx.setLineDash([9,4]);path(ring.map(frame.xy).map(screen));ctx.strokeStyle='#91e9ff';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
   }
   path(d.poly.map(screen));ctx.fillStyle='#ffe6a41a';ctx.fill();ctx.strokeStyle='#153d47bb';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffe486';ctx.lineWidth=2.7;ctx.stroke();
-  d.items.forEach((t,i)=>{if(active(t)&&i!==selected)paintPiece(t,i)});
+  if(!showOriginal){for(const pad of land.pads)padPreview(pad.t);
+  for(const shared of [true,false])d.items.forEach((t,i)=>{if(!!t.shared===shared&&active(t)&&i!==selected&&t.kind!=='grade')paintPiece(t,i)});
   if(current()&&active(current())){
-   const t=current();paintPiece(t,selected);const [x,y]=screen([t.x,t.y]);
+   const t=current();if(t.kind!=='grade')paintPiece(t,selected);const [x,y]=screen([t.x,t.y]);
    const top=bounds(M.rect(t).map(screen))[1];
    if(x>=0&&x<W&&y>=0&&y<H)badge(t.name.slice(0,19)+' · '+t.w+' × '+t.h+' m',Math.max(93,Math.min(W-97,x)),Math.max(19,top-19));
   }
  }
+ }
+ handleOverlay(current());if(drag?.kind==='level')padPreview(drag.box);
  if(points.length){
   const pp=points.map(screen);path(pp,op==='outline'&&pp.length>2);ctx.fillStyle='#05c9a133';if(op==='outline')ctx.fill();
   ctx.lineWidth=3;ctx.strokeStyle='#67fff2';ctx.stroke();
@@ -357,6 +406,7 @@ function registerSite(){
  if(!customSites.some(s=>s.place===place&&JSON.stringify(s.poly)===JSON.stringify(poly)))customSites.push(clone({base,place,town,lon,lat,lot,poly,drawn}));
 }
 function startMap(){
+ beginPlan();
  show('<h2>Map your own site</h2><p>Name the ground, then tap the aerial map to zoom in. Trace the corners of the area you want to use. You can also enter a known island location.</p><label>Site name<input id="pin" maxlength="52" placeholder="My second Dunwich idea"></label><label>Town or area<input id="town" maxlength="46" value="'+escape(d.town)+'"></label><div class="row"><label>Latitude<input id="lat" type="number" step="any" placeholder="-27.50235"></label><label>Longitude<input id="lon" type="number" step="any" placeholder="153.40450"></label></div><label><input id="bring" type="checkbox" style="width:auto"> Bring the current layout</label><div class="row"><button id="here">Trace current view</button><button id="pick" class="primary">Find on island</button></div><p id="err"></p>');
  function start(here){
   const loc=$('lat').value||$('lon').value?[+$('lon').value,+$('lat').value]:null;
@@ -393,56 +443,338 @@ function finish(){
  registerSite();stopTool();changed(true);
 }
 const pixel=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-canvas.onpointerdown=e=>{
- if(drag||e.button>0)return;
- canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
- const p=pixel(e),w=world(p);
- let i=-1;
- if(!op){
-  i=d.items.findLastIndex(t=>active(t)&&M.inside(M.rect(t),w));
-  if(current()&&active(current())&&M.inside(M.rect(current()),w))i=selected;
-  if(i<0)i=d.items.findLastIndex(t=>active(t)&&M.dist(screen([t.x,t.y]),p)<11);
+// Both cameras operate on the original plan and the same undo stack.
+let engine,three=false,land,showOriginal=false,dirty=true,handles=[],cameraReset=true,levelDraw=false,renderPending=false,stagedMove=false;
+function terrainChanged(){
+ land=Land.model(d,showOriginal);dirty=true;
+}
+function switchView(on){
+ if(on&&!engine){
+  try{engine=clubScene($('terrain'),()=>{dirty=true;draw()})}
+  catch(err){console.error(err);show('<h2>3D needs WebGL</h2><p>This browser could not start WebGL. Open this link in a hardware-accelerated browser. You can keep editing the same plan here.</p>');on=false}
  }
- const t=d.items[i];drag={id:e.pointerId,i,p,at:[...at],from:t?[t.x,t.y]:null,moved:false};
+ three=on;op='';points=[];pending=null;$('prompt').hidden=true;levelDraw=false;
+ document.body.classList.toggle('in3d',three);
+ $('terrain').hidden=!three;$('three').classList.toggle('active',three);$('plan').classList.toggle('active',!three);
+ dirty=true;engine?.exit();if(three){request++;clearTimeout(timer);cameraReset=true}else fit();
+ refresh();
+}
+function beginPlan(){if(three)switchView(false)}
+function schedule(){if(renderPending)return;renderPending=true;requestAnimationFrame(()=>{renderPending=false;draw()})}
+function project(p){return three?engine.project(p):screen(p)}
+function fromPixel(p){return three?engine.worldAt(p):world(p)}
+function handleOverlay(t){
+ handles=[];
+ if(!t||op||levelDraw||showOriginal||!active(t)||three&&engine.eye())return;
+ const corners=M.rect(t).map(project);
+ if(three&&corners.some(p=>p[2]>1||p[2]<-1))return;
+ const c=project([t.x,t.y]),m=project(M.turn([0,-t.h/2],t.a).map((n,i)=>n+(i?t.y:t.x)));
+ const len=Math.max(.1,M.dist(m,c)),rot=[m[0]+(m[0]-c[0])/len*36,m[1]+(m[1]-c[1])/len*36];
+ line([...corners,corners[0]],'#012e3c',4);line([...corners,corners[0]],'#67ffde',2);
+ line([m,rot],'#fff',2);
+ [...corners,rot].forEach(([x,y],i)=>{
+  const spin=i===4;handles.push({p:[x,y],i});
+  ctx.beginPath();ctx.arc(x,y,spin?13:6.5,0,7);ctx.fillStyle=spin?'#ffce56':'white';ctx.fill();ctx.strokeStyle='#064759';ctx.lineWidth=2;ctx.stroke();
+  if(spin){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 17px Segoe UI';ctx.fillStyle='#113644';ctx.fillText('↻',x,y)}
+ });
+ if(drag?.kind==='resize'||drag?.kind==='rotate'||drag?.kind==='move')badge(t.w+' × '+t.h+' m   '+t.a+'°',c[0],c[1]);
+}
+function outline3(t,color,offset=.18,dash=false){
+ const ring=Array.isArray(t)?t:M.rect(t),ps=[];
+ for(let i=0;i<ring.length;i++){
+  const a=ring[i],b=ring[(i+1)%ring.length],n=Math.min(120,Math.ceil(M.dist(a,b)/1.5));
+  for(let j=0;j<n;j++){
+   const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;
+   ps.push(engine.project([x,z],land.ground(x,z)+offset));
+  }
+ }
+ if(!ps.length)return;
+ if(dash)ctx.setLineDash([6,5]);
+ ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;
+ ps.forEach((a,i)=>{
+  const b=ps[(i+1)%ps.length];
+  if(a[2]>1||a[2]<-1||b[2]>1||b[2]<-1)return;
+  ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+ });
+ ctx.stroke();ctx.setLineDash([]);
+}
+function drawThree(){
+ ctx.clearRect(0,0,W,H);engine.resize(W,H);
+ if(dirty){
+  engine.sync(d,land,d.items.filter(active),Sports.layout,palette,aerial,grid,showOriginal);dirty=false;
+ }
+ if(cameraReset){engine.focus(null);cameraReset=false}
+ engine.render();
+ $('load').textContent=(engine.photo()&&aerial?'© Queensland · Planet · ':'')+(land.measured?'DEM':'Model slope');
+ if(!engine.eye()){
+  outline3(d.poly,'#ffe68a');
+  if(!showOriginal){
+   for(const pad of land.pads)outline3(pad.t,'#7bfbe2',.18,true);
+   for(const [t] of st.issues)outline3(M.rect(t,t.pad),'#ff6748',.26,true);
+   if(current()&&active(current())&&current().pad)outline3(M.rect(current(),current().pad),'#fff9',.2,true);
+  }
+ }
+ handleOverlay(current());
+ if(levelDraw&&drag?.kind==='level')outline3(drag.box,'white');
+}
+function padPreview(box){
+ path(M.rect(box).map(screen));ctx.fillStyle='#78e6cf55';ctx.fill();ctx.strokeStyle='#5effbc';ctx.lineWidth=2;ctx.setLineDash([7,4]);ctx.stroke();ctx.setLineDash([]);
+}
+function padFor(t){return {name:'Level pad',kind:'grade',cap:0,pad:0,use:'Both',x:t.x,y:t.y,a:t.a,w:t.w,h:t.h,lift:0}}
+function levelPad(t){
+ const old=d.items.findIndex(p=>p.kind==='grade'&&['x','y','w','h','a'].every(k=>p[k]===t[k]));
+ if(old>=0){choose(old);return}
+ if(d.items.length>=500)return;
+ update(()=>{d.items.push(padFor(t));selected=d.items.length-1;levelDraw=false;showOriginal=false});
+}
+function focus(t){
+ if(!t)return;
+ if(three){engine.focus(t);draw()}else{at=[t.x,t.y];scale=Math.min(W,H)*.58/Math.max(t.w,t.h,3);camera()}
+}
+function arrange(t){
+ const screens=d.items.filter(i=>i.kind==='screen'&&i.use!=='Sport');
+ if(!screens.length)return;
+ const s=screens.sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
+ update(()=>{t.a=round(Math.atan2(s.x-t.x,t.y-s.y)*180/Math.PI);s.a=t.a})
+}
+function tiltHint(){
+ if(!land)return '';
+ if(three&&engine.eye())return 'Back row · Click or tap to return';
+ if(showOriginal)return 'Original terrain · Tap Show design to return';
+ if(levelDraw)return 'Drag across the ground to make a level pad';
+ if(three)return 'Drag ground to orbit · Shift + drag to pan · Scroll to zoom';
+ if(!op)return 'Drag to move · Pull a corner · Turn with ↻';
+ return '';
+}
+function pieceTools(){
+ const t=current(),e=$('pieceTools'),eye=three&&engine.eye();
+ const button=(id,s)=>'<button id="'+id+'">'+s+'</button>';
+ let html='';
+ $('viewTip').textContent=tiltHint();$('audience').disabled=!eye&&(!t||t.kind!=='seats'||!d.items.some(s=>s.kind==='screen'&&active(s)));
+ $('audience').textContent=eye?'Return to 3D':'Seat view';
+ $('ground').textContent=levelDraw?'Cancel levelling':'Level ground';
+ $('restore').textContent=showOriginal?'Show design':'Natural ground';$('restore').classList.toggle('on',showOriginal);
+ $('closeup').disabled=!t;$('closeup').textContent='Focus';
+ $('ground').disabled=showOriginal||eye;
+ if(t&&!op&&!showOriginal&&!eye){
+  html='<b>'+escape(t.name)+'</b> '+t.w+' × '+t.h+' m';
+  if(Sports.is(t)){
+   const game=Sports.layout(t);
+   html+='<select id="rig" aria-label="Equipment on this sand"><option value="" disabled '+(!t.shared?'selected':'')+'>Change sport</option>'+Object.entries(Sports.rigs).map(([k,v])=>'<option value="'+k+'" '+(t.rig===k?'selected':'')+'>'+v[0]+'</option>').join('')+'</select>';
+   if(t.shared&&t.rig!=='clear')html+=button('one',t.one?'Fit several':'Single court');
+   html+=button('flatten','Level this pad');
+   if(t.shared)html+='<span class="note">'+(game.fits?(game.count?game.count+' playing area'+(game.count===1?'':'s')+' · '+game.cap+' players · ':'')+game.gear:'Too small for this setup. Needs '+game.need.join(' × ')+' m.')+' · '+areaText(t.w*t.h)+' of shared sand · '+round(land.range(t))+' m height range</span>';
+  }else if(t.kind==='grade'){
+   html+='<label>Lower <input type="range" id="lift" aria-label="Raise pad" min="-5" max="5" step=".1" value="'+t.lift+'"> Raise</label><b id="reading"></b>';
+  }else if(t.kind==='seats'){
+   const r=land.rows(t);
+   html+=button('face','Face screen')+button('naturalRise','Follow slope')+'<label>Row rise <input id="rise" type="range" min="0" max="1" step=".01" value="'+r.rise+'"></label><b id="reading"></b>';
+  }else html+=button('flatten','Level beneath');
+  html+='<div class="options">'+button('editNum','Details')+button('quickDup','Copy')+button('quickDel','Remove')+'</div>';
+ }else if(!showOriginal&&!op&&!eye)html='Pick a piece to move, resize or change it.';
+ if(!land.measured)html+='<div class="note">No local height grid. Set a model slope below.</div><label>Grade % <input type="range" min="-25" max="25" step="0.5" value="'+(d.slope||0)+'" id="slope"></label><label>Direction <input type="range" min="-180" max="180" value="'+(d.bearing||0)+'" id="bearing"></label><b id="incline"></b>';
+ e.innerHTML=html;
+ function reading(){
+  if($('reading')&&t.kind==='grade'){const v=land.volumes();$('reading').textContent=(t.lift>0?'+':'')+t.lift+' m · Cut '+fmt(v.cut)+' / fill '+fmt(v.fill)+' m³ total (est.)'}
+  if($('reading')&&t.kind==='seats'){
+   const r=land.rows(t);$('reading').textContent=r.n+' rows · '+Math.round(r.rise*100)+' cm rise'+(r.back<r.front-.1?' · Back faces downhill':'');
+  }
+  if($('incline'))$('incline').textContent=(d.slope||0)+'% · '+(d.bearing||0)+'°';
+ }
+ reading();
+ for(const id of ['lift','rise','slope','bearing'])if($(id)){
+  let first=true;
+  $(id).oninput=ev=>{if(first)checkpoint();first=false;const target=['lift','rise'].includes(id)?t:d;target[id]=+ev.target.value;terrainChanged();reading();schedule()};
+  $(id).onchange=()=>{first=true;tutor();persist()};
+ }
+ if($('rig'))$('rig').onchange=ev=>update(()=>{Sports.swap(t,ev.target.value);d.scene='Sport'});
+ if($('one'))bind('one',()=>update(()=>t.one=!t.one));
+ if($('flatten'))bind('flatten',()=>levelPad(t));
+ if($('face'))bind('face',()=>arrange(t));
+ if($('naturalRise'))bind('naturalRise',()=>update(()=>delete t.rise));
+ if($('quickDel')){
+  bind('quickDel',remove);bind('quickDup',()=>$('dup').click());bind('editNum',()=>{if(innerWidth<=1320)document.querySelector('.right').classList.add('open');$('numbers').open=true;go($('numbers'))});
+ }
+}
+function showHints(){
+ if(!land)return;
+ const t=current();
+ const subject=answer||'';
+ if(!subject&&!tip&&t?.shared&&d.scene==='Sport'&&!st.issues.length){
+  const g=Sports.layout(t);
+  const games=Object.keys(Sports.rigs).filter(rig=>rig!=='clear'&&Sports.layout({...t,rig}).fits);
+  $('advice').innerHTML='<b>Reuse this sand</b>'+(g.fits?games.length+' formats fit this pad, one sport at a time. Try another sport on the left. Check which posts can stay and where the nets will go.':escape(g.name)+' needs '+g.need.join(' × ')+' m. Try another game or drag a corner to make room.');
+  $('locate').hidden=true;return;
+ }
+ if(/slope|hill|level|step|earth|grade|sand|multipurpose|shared|multi-purpose/.test(subject)||!answer&&!tip&&t&&['grade','seats'].includes(t.kind)){
+  let msg='Use one shared sand pad. Choose a game below the scene to change the equipment without building another court. Try Pack away before adding a film.';
+  if(t?.kind==='grade')msg='Orange shows cut and blue shows fill. Slide the level to balance both. This earthwork stays when you change sports. Check drainage and the edges on site.';
+  else if(t?.kind==='seats'){
+   const q=land.rows(t),h=round(q.back-q.front);
+   msg=h<0?'Your back row is '+Math.abs(h)+' m downhill. Try turning the seats and moving the screen to the low side.':'You have '+h+' m of natural rise from front to back on this ground. Try Follow slope, then check the view from the back seat.';
+  }else if(/slope|level|hill|grade|earth/.test(subject))msg='Select a court and choose Level this pad, or drag a level area. Keep the lower part for the screen and use a slope for the back rows.';
+  $('advice').innerHTML='<b>Make the ground work for you</b>'+escape(msg);$('locate').hidden=true;
+ }
+}
+const fingers=new Map();
+let pinch=0;
+function pickPiece(p,w){
+ if(three){const i=engine.hit(p);if(i>=0)return i}
+ const hit=t=>active(t)&&M.inside(M.rect(t),w);
+ if(current()&&current().kind!=='grade'&&hit(current()))return selected;
+ const i=d.items.findLastIndex(t=>hit(t)&&t.kind!=='grade'&&!(t.shared&&d.scene==='Cinema'));
+ if(i>=0)return i;
+ return d.items.findLastIndex(t=>hit(t)||active(t)&&M.dist(project([t.x,t.y]),p)<9);
+}
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{
+ if(e.button!==0&&e.button!==2)return;
+ canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
+ if(three&&engine.eye()){engine.exit();pieceTools();draw();return}
+ const p=pixel(e);fingers.set(e.pointerId,p);
+ if(fingers.size>1){pinch=M.dist(...fingers.values());if(drag?.moved)changed();drag=null;return}
+ const w=fromPixel(p),handle=handles.findLast(h=>M.dist(p,h.p)<(e.pointerType==='touch'?15:10));
+ let kind=three?'orbit':'pan',i=-1;
+ if(levelDraw)kind='level';
+ else if(!op&&!showOriginal&&!e.shiftKey&&!e.button){
+  i=handle?selected:pickPiece(p,w);
+  if(i>=0)kind=handle?handle.i===4?'rotate':'resize':'move';
+ }else if(three&&(e.shiftKey||e.button))kind='pan';
+ const t=d.items[i];
+ drag={id:e.pointerId,kind,i,p,w,prev:p,at:[...at],start:t?clone(t):null,corner:handle?.i,moved:false};
  if(t){selected=i;draw()}
 };
 canvas.onpointermove=e=>{
+ const p=pixel(e);
+ if(!fingers.has(e.pointerId)){
+  const handle=handles.findLast(h=>M.dist(p,h.p)<11);
+  canvas.style.cursor=levelDraw||op?'crosshair':handle?(handle.i===4?'grab':'nwse-resize'):'grab';return;
+ }
+ fingers.set(e.pointerId,p);
+ if(fingers.size>1){
+  const next=M.dist(...fingers.values());
+  if(pinch>0){if(three){engine.zoom(next/pinch);schedule()}else zoom(next/pinch)}
+  pinch=next;return;
+ }
  if(!drag||drag.id!==e.pointerId)return;
- const p=pixel(e),dx=(p[0]-drag.p[0])/scale,dy=(p[1]-drag.p[1])/scale;
  if(!drag.moved&&M.dist(p,drag.p)<3)return;
- if(drag.i>=0){
+ const {kind,i,start:s,corner}=drag,w=fromPixel(p);
+ const dx=p[0]-drag.prev[0],dy=p[1]-drag.prev[1];drag.prev=p;
+ if(i>=0){
   if(!drag.moved)checkpoint();
-  const snap=x=>Math.max(-3000,Math.min(3000,e.shiftKey?Math.round(x):round(x)));
-  const t=d.items[drag.i];t.x=snap(drag.from[0]+dx);t.y=snap(drag.from[1]+dy);
-  st=M.stats(d,d.scene);draw();
- }else{at=[drag.at[0]-dx,drag.at[1]-dy];camera()}
+  const t=d.items[i],cl=n=>Land.clamp(round(n),-3000,3000);
+  if(kind==='move'){
+   t.x=cl(s.x+w[0]-drag.w[0]);t.y=cl(s.y+w[1]-drag.w[1]);
+  }else if(kind==='rotate'){
+   const a=q=>Math.atan2(q[1]-s.y,q[0]-s.x)*180/Math.PI;
+   const angle=s.a+a(w)-a(drag.w);
+   t.a=round((e.shiftKey?Math.round(angle/15)*15:angle)%360);
+  }else{
+   const anchor=M.rect(s)[(corner+2)%4];
+   const local=M.turn([w[0]-anchor[0],w[1]-anchor[1]],-s.a);
+   const u=corner===0||corner===3?-1:1,v=corner<2?-1:1;
+   t.w=Land.clamp(round(local[0]*u),.5,500);t.h=Land.clamp(round(local[1]*v),.5,500);
+   const c=M.turn([t.w*u/2,t.h*v/2],s.a);t.x=cl(anchor[0]+c[0]);t.y=cl(anchor[1]+c[1]);
+  }
+  terrainChanged();st=M.stats(d,d.scene);schedule();
+ }else if(kind==='level'){
+  const [x,y]=drag.w;drag.box={x:round((x+w[0])/2),y:round((y+w[1])/2),w:round(Math.abs(w[0]-x)),h:round(Math.abs(w[1]-y)),a:0};schedule();
+ }else if(three){
+  if(kind==='orbit')engine.orbit(dx,dy);else engine.pan(dx,dy);schedule();
+ }else{
+  at=[drag.at[0]-(p[0]-drag.p[0])/scale,drag.at[1]-(p[1]-drag.p[1])/scale];camera();
+ }
  drag.moved=true;
 };
 canvas.onpointerup=canvas.onpointercancel=e=>{
+ fingers.delete(e.pointerId);
  if(!drag||drag.id!==e.pointerId)return;
- const {moved,i}=drag;drag=null;
+ const {moved,i,kind,box}=drag;drag=null;
  if(i>=0){changed();return}
- if(moved||e.type==='pointercancel')return;
+ if(kind==='level'){
+  if(box&&box.w>=1&&box.h>=1&&box.w<=500&&box.h<=500&&Math.max(Math.abs(box.x),Math.abs(box.y))<=3000)levelPad(box);
+  return;
+ }
+ if(moved||e.type==='pointercancel'||showOriginal)return;
  const p=world(pixel(e));
  if(op==='pick'){
   if(scale<.65){at=p;zoom(Math.min(6,2/scale))}else focusPin(p);
- }else if(op){
-  if(points.length>=300)return;
-  points.push(p);promptTool();
- }else choose(-1);
+ }else if(op){if(points.length<300){points.push(p);promptTool()}}
+ else choose(-1);
 };
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?.8:1.25,pixel(e))},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(Land.clamp(-e.deltaY*.0016,-.45,.45));if(three){engine.zoom(f);pieceTools();draw()}else zoom(f,pixel(e))},{passive:false});
+canvas.ondblclick=()=>{if(current()&&!op)focus(current())};
+function trayDrag(button,i){
+ button.onpointerdown=e=>{
+  if(e.pointerType==='touch'||e.button!==0)return;
+  const g=group;button.setPointerCapture(e.pointerId);let ghost=null;
+  button.onpointermove=a=>{
+   if(!ghost&&Math.hypot(e.clientX-a.clientX,e.clientY-a.clientY)<5)return;
+   if(!ghost){ghost=document.createElement('span');ghost.className='dragpreview';ghost.textContent=groups[g][i][0];document.body.appendChild(ghost)}
+   ghost.style.left=a.clientX+9+'px';ghost.style.top=a.clientY+8+'px';
+  };
+  button.onpointerup=button.onpointercancel=a=>{
+   button.onpointermove=null;if(!ghost)return;
+   ghost.remove();button.onclick=null;setTimeout(displayParts,100);
+   const p=pixel(a);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H||a.type==='pointercancel')return;
+   add(g,i,fromPixel(p));
+  };
+ };
+}
+function makeShared(p){
+ const t=piece('Sport',8);
+ Object.assign(t,{name:'Shared sand',w:39,h:30,pad:0,space:1.5});
+ Sports.swap(t,'volley');return t;
+}
+bind('multi',()=>add('Sport',-1));
+bind('gear',()=>{
+ const pad=Sports.is(current())?current():d.items.find(Sports.is);
+ if(!pad){show('<h2>Share the sand</h2><p>Add a shared pad or court first. You can then compare equipment layouts without changing its dimensions.</p><button id="firstPad">Add a pad</button>');bind('firstPad',()=>{close();add('Sport',-1)});return}
+ let space=pad.space??1.5;
+ show('<h2>One pad, different games</h2><p>'+escape(pad.name)+' · '+pad.w+' × '+pad.h+' m · '+areaText(pad.w*pad.h)+' of sand</p><label>Clear space per side <b id="distance"></b><input id="margin" type="range" min="0" max="6" step=".5" value="'+space+'"></label><div id="formats"></div><p class="small">Concept sizes. Check the required playing area and run-off with the sport organiser. Select a game to apply this spacing and its equipment. Up to 16 simultaneous courts are shown.</p>');
+ function list(){
+  $('distance').textContent=space+' m';
+  $('formats').innerHTML=Object.keys(Sports.rigs).map(rig=>{
+   const g=Sports.layout({...pad,shared:true,rig,space,one:false});
+   return '<button data-rig="'+rig+'"><strong>'+g.name+'</strong> '+(g.type==='none'?'Clear the playing surface':g.fits?g.count+' × '+g.w+' × '+g.h+' m · '+g.cap+' players':'Needs '+g.need.join(' × ')+' m')+'</button>';
+  }).join('');
+  for(const b of $('formats').children)b.onclick=()=>{close();selected=d.items.indexOf(pad);update(()=>{pad.space=space;pad.one=false;Sports.swap(pad,b.dataset.rig);d.scene='Sport';group='Sport';displayParts()});go(canvas)};
+ }
+ $('margin').oninput=e=>{space=+e.target.value;list()};list();
+});
+bind('hills',()=>{
+ show('<h2>Try the hillside cinema</h2><p>Open a Ballow Road example with a level multi-sport pad, a screen at the low end and tiered seating uphill. Your current design stays in My designs.</p><button id="tryHills" class="primary">Explore in 3D</button>');
+ bind('tryHills',()=>{saveCopy();checkpoint();d=demo3d();d.scene='Cinema';selected=d.items.findIndex(t=>t.kind==='seats');close();group='Cinema';displayParts();showOriginal=false;cameraReset=true;changed();switchView(true);if(three){engine.focus(current());draw()}});
+});
+bind('ground',()=>{stopTool();levelDraw=!levelDraw;pieceTools();draw()});
+bind('restore',()=>{showOriginal=!showOriginal;levelDraw=false;refresh()});
+bind('audience',()=>{if(!three)switchView(true);if(!three)return;if(engine.eye())engine.exit();else if(current())engine.aim(current());pieceTools();draw()});
+bind('closeup',()=>{focus(current());pieceTools()});
+bind('plan',()=>switchView(false));bind('three',()=>switchView(true));
+bind('moz',()=>document.querySelector('.right').classList.toggle('open'));
+bind('hidecoach',()=>document.querySelector('.right').classList.remove('open'));
+function demo3d(){
+ const s=design(initialSite(0));s.name='Ballow hillside club';
+ const pad=makeShared();Object.assign(pad,{x:15.2,y:-3.6,a:37});
+ const drop=(g,i,u,v,angle=37)=>{const [x,y]=M.turn([u,v],37);return piece(g,i,round(pad.x+x),round(pad.y+y),angle)};
+ const seats=drop('Cinema',2,-10,34,127);seats.w=18;seats.h=11;
+ const screen=drop('Cinema',0,17,34,127);screen.w=12;
+ const hut=drop('Site',0,0,-24);hut.w=13;
+ const grade=padFor(pad);
+ s.items=[pad,grade,seats,screen,hut,drop('Site',1,-24,9),drop('Site',4,23,-5),drop('Site',5,23,1)];
+ return s;
+}
 document.addEventListener('keydown',e=>{
  if($('modal').open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
- if(e.key==='Escape'){stopTool();fit();return}
+ if(e.key==='Escape'){levelDraw=false;showOriginal=false;engine?.exit();document.querySelector('.right').classList.remove('open');stopTool();refresh();return}
  if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key)){e.preventDefault();$(e.key==='y'||e.shiftKey?'redo':'undo').click();return}
- if(op||!current())return;
+ if(op||!current()||showOriginal)return;
  if(e.key==='Delete')remove();
  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
  if(delta){e.preventDefault();update(()=>{for(const [i,k] of ['x','y'].entries())current()[k]=round(Math.max(-3000,Math.min(3000,current()[k]+delta[i]*(e.shiftKey?1:.1))))})}
 });
 function go(el){el.scrollIntoView({block:'center',behavior:'smooth'})}
-bind('tray',()=>go($('catalog')));bind('settings',()=>go($('object')));bind('coachlink',()=>go($('advice')));
+bind('tray',()=>go($('catalog')));bind('settings',()=>{document.querySelector('.right').classList.add('open');$('numbers').open=true;go($('object'))});bind('coachlink',()=>go($('advice')));
 bind('tour',()=>{
  const sp=M.stats(d,'Sport'),ci=M.stats(d,'Cinema');
  const tasks=[
@@ -463,16 +795,17 @@ $('site').onchange=()=>{pickSite(false);refresh()};
 $('object').onchange=e=>choose(+e.target.value);
 $('name').onchange=e=>update(()=>d.name=e.target.value.trim()||'My club');
 $('guests').onchange=e=>update(()=>d.guests=Math.max(0,Math.min(5000,Math.round(+e.target.value))));
-document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{d.scene=b.dataset.scene;if(current()&&!active(current()))selected=-1;group=d.scene;displayParts();changed()});
-document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{group=b.dataset.group;displayParts()});
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{d.scene=b.dataset.scene;selected=d.items.findIndex(t=>d.scene==='Cinema'?t.kind==='seats'&&active(t):Sports.is(t)&&active(t));group=d.scene;displayParts();changed();if(three&&current()){engine.focus(current());draw()}});
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{group=b.dataset.group;displayParts();refresh()});
 bind('custom',()=>add('Site',groups.Site.length-1));bind('undo',()=>{stopTool();undo(history,future)});bind('redo',()=>{stopTool();undo(future,history)});
-bind('plus',()=>zoom(1.45));bind('minus',()=>zoom(1/1.45));bind('fit',()=>{stopTool();fit()});
-bind('grid',()=>{$('grid').setAttribute('aria-pressed',grid=!grid);draw()});
-bind('photo',()=>{$('photo').setAttribute('aria-pressed',aerial=!aerial);if(!aerial)$('load').textContent='Scale plan';camera()});
-bind('ruler',()=>{stopTool();op='measure';promptTool()});bind('trace',()=>{stopTool();op='outline';promptTool()});
+function adjust(f){if(!three)return zoom(f);engine.zoom(f);pieceTools();draw()}
+bind('plus',()=>adjust(1.45));bind('minus',()=>adjust(1/1.45));bind('fit',()=>{stopTool();if(three){engine.focus(null,true);pieceTools();draw()}else fit()});
+bind('grid',()=>{$('grid').setAttribute('aria-pressed',grid=!grid);dirty=true;draw()});
+bind('photo',()=>{$('photo').setAttribute('aria-pressed',aerial=!aerial);dirty=true;if(!aerial)$('load').textContent='Scale plan';camera()});
+bind('ruler',()=>{beginPlan();stopTool();op='measure';promptTool()});bind('trace',()=>{beginPlan();stopTool();op='outline';promptTool()});
 bind('finish',finish);bind('back',()=>{points.pop();promptTool()});bind('cancel',()=>{stopTool();fit()});
-bind('sources',()=>show('<h2>Map &amp; scale</h2><p>North is up. Yellow marks your work area. A dashed blue outline shows available cadastral context where separate. 10-12 Ballow Road uses a parcel outline. The other work areas are approximate sketches, not surveyed boundaries. Layers can differ in date and alignment.</p><p>Local metre grid at '+d.lat.toFixed(6)+', '+d.lon.toFixed(6)+'. Dimensions are horizontal. The model does not measure slope, setbacks, underground services or permissions.</p><p><a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/4">Queensland parcel data</a> © State of Queensland (Department of Resources), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Selected parcel rings rounded and reprojected for this plan, December 2026.</p><p><a href="https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer">Public aerial basemap</a> includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) and © Planet Labs Netherlands B.V. under licence from Planet and Geoplex. <a href="https://www.data.qld.gov.au/dataset/queensland-imagery-latest-state-program-public-basemap-service">Service terms and attribution</a>. Imagery can predate 2026. The map service receives the viewed extent. Exported plans contain no imagery.</p>'));
-bind('help',()=>show('<h2>Make a club with Mozzie</h2><ol><li>Start with the example, choose a site, or use Map a site to draw anywhere on the island. Tap to zoom, drag to pan. Finish the yellow outline to calculate the area.</li><li>Choose Sport, Cinema or Site in the parts tray. Drag the numbered pieces. Select a piece to set exact sizes, angle and clearance. Arrow keys move 10 cm, Shift moves 1 m.</li><li>Use Measure for real distances. Dashed buffers and red alerts help spot clashes. You can still save an ambitious idea.</li><li>Switch sessions to see what stays put. Set guests and test the event. Use Save a copy to compare options in My designs.</li><li>Ask Mozzie about fit, shade, site, seating or access. Tips are calculated here from your design. No chat service or member login is needed.</li></ol><p>Indicative starting sizes are editable. Confirm court rules, access, landholder agreement and on-site measurements before relying on a plan. Drafts are stored only in this browser. Export JSON for a backup.</p><button id="more">Map sources and assumptions</button>'));
+bind('sources',()=>show('<h2>Map &amp; scale</h2><p>Top down is north up. In 3D you can orbit freely. <a href="https://www.data.qld.gov.au/dataset/queensland-elevation-dem-public-time-series-service">Queensland elevation time series</a>, © State of Queensland, Commonwealth of Australia and deepreef.org, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Converted to 1 m sample grids at starter sites on 12 December 2026. Capture dates and accuracy vary. Elsewhere, set a model slope. Grade estimates use a two-metre edge blend, later pads take precedence. Outside the mesh, heights clamp to the edge. Volumes are illustrative, not engineering quantities.</p><p>Yellow marks your work area. A dashed blue outline shows available cadastral context where separate. 10-12 Ballow Road uses a parcel outline. The other work areas are approximate sketches, not surveyed boundaries. Layers can differ in date and alignment.</p><p>Local metre grid at '+d.lat.toFixed(6)+', '+d.lon.toFixed(6)+'. Dimensions are horizontal. Site levels, setbacks and services need ground verification.</p><p><a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/4">Queensland parcel data</a> © State of Queensland (Department of Resources), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Selected parcel rings rounded and reprojected for this plan, December 2026.</p><p><a href="https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer">Public aerial basemap</a> includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) and © Planet Labs Netherlands B.V. under licence from Planet and Geoplex. <a href="https://www.data.qld.gov.au/dataset/queensland-imagery-latest-state-program-public-basemap-service">Service terms and attribution</a>. Imagery can predate 2026. The map service receives the viewed extent. Exported plans contain no imagery.</p>'));
+bind('help',()=>show('<h2>Make a club with Mozzie</h2><p>Drag the land to orbit in 3D. Drag the selected piece to move, use a corner to resize or the gold circle to turn it. Shift-drag to pan, scroll or pinch to zoom. Switch to Top down for a plan.</p><p>Use Shared sand pad and change equipment below the view. Level ground creates a separate, permanent work area. Select it to raise or lower it. Pick seating in Cinema, try Follow slope or adjust each row, then use Seat view.</p><ol><li>Start with the example, choose a site, or use Map a site to draw anywhere on the island. Tap to zoom, drag to pan. Finish the yellow outline to calculate the area.</li><li>Choose Sport, Cinema or Site in the parts tray. Drag the numbered pieces. Select a piece to set exact sizes, angle and clearance. Arrow keys move 10 cm, Shift moves 1 m.</li><li>Use Measure for real distances. Dashed buffers and red alerts help spot clashes. You can still save an ambitious idea.</li><li>Switch sessions to see what stays put. Set guests and test the event. Use Save a copy to compare options in My designs.</li><li>Ask Mozzie about fit, shade, site, seating or access. Tips are calculated here from your design. No chat service or member login is needed.</li></ol><p>Indicative starting sizes are editable. Confirm court rules, access, landholder agreement and on-site measurements before relying on a plan. Drafts are stored only in this browser. Export JSON for a backup.</p><button id="more">Map sources and assumptions</button>'));
 $('body').addEventListener('click',e=>{if(e.target.id==='more')$('sources').click()});
-displayParts();refresh();resize();new ResizeObserver(resize).observe(canvas);persist();
+$('terrain').hidden=true;displayParts();refresh();resize();new ResizeObserver(resize).observe(canvas);persist();switchView(true);
 })();

@@ -40,13 +40,17 @@ const SandyModel = (() => {
  }
  function area(p){return Math.abs(p.reduce((sum,v,i)=>sum+cross([0,0],v,p[(i+1)%p.length]),0)/2)}
  function stats(d,scene){
-  const list=d.items.filter(t=>t.use==='Both'||t.use===scene),issues=[],shapes=list.map(t=>rect(t,t.pad));
+  const list=d.items.filter(t=>t.kind!=='grade'&&(t.use==='Both'||t.use===scene)&&!(t.shared&&scene==='Cinema')),issues=[],shapes=list.map(t=>rect(t,t.pad));
   let seats=0,capacity=0,foot=0;
   list.forEach((t,i)=>{
    if(!within(d.poly,shapes[i]))issues.push([t,'edge',t.name+' reaches beyond your outline. Try turning it or reducing its footprint.']);
    for(let j=0;j<i;j++)if(overlaps(shapes[i],shapes[j]))issues.push([t,'clash',t.name+' overlaps '+list[j].name+'. Check their clearance zones or use them at different times.']);
    if(t.kind==='seats')seats+=Math.floor(t.w/.65)*Math.floor(t.h/1.1);
-   if(t.kind==='court'||t.kind==='field')capacity+=t.cap;
+   if(t.shared){
+    const setup=Sports.layout(t);
+    capacity+=setup.cap;
+    if(!setup.fits)issues.push([t,'size',setup.name+' needs '+setup.need.join(' × ')+' m including run-off. Try a smaller game or stretch the pad.']);
+   }else if(['court','field','sand'].includes(t.kind))capacity+=t.cap;
    foot+=t.w*t.h;
   });
   return {list,issues,seats,capacity,foot,land:area(d.poly)};

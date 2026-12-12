@@ -2,7 +2,7 @@
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Club builder | Sandy Sports Club</title><meta name="description" content="Design a sand sports club and outdoor cinema on Minjerribah with Mozzie. Try different sites, measure the ground and compare your layouts.">
 <link rel="icon" href="favicon.png"><link rel="stylesheet" href="club-builder.css">
-<script defer src="builder-sites.js"></script><script defer src="builder-model.js"></script><script defer src="club-builder.js"></script>
+<script defer src="builder-sites.js"></script><script defer src="builder-model.js"></script><script defer src="builder-heights.js"></script><script defer src="builder-land.js"></script><script defer src="builder-three.js"></script><script defer src="builder-scene.js"></script><script defer src="builder-formats.js"></script><link rel="stylesheet" href="builder-studio.css"><script defer src="club-builder.js"></script>
 </head><body>
 <header><a class="brand" href="index.html"><img src="favicon.png" alt="">SANDY <span>SPORTS CLUB</span></a><h1>Club builder</h1>
 <div class="tools"><span id="status" role="status"></span><button id="help">Guide</button><button id="library">My designs</button><button id="save" class="sun">Save a copy</button></div></header>
@@ -13,28 +13,29 @@
 <div id="totals"></div></section>
 <div class="workspace">
 <aside id="catalog"><h2>Build your club</h2><div class="tabs"><button data-group="Sport">Sport</button><button data-group="Cinema">Cinema</button><button data-group="Site">Site</button></div>
-<div id="parts"></div>
+<button id="multi">＋ Shared sand pad</button><button id="hills">Hillside cinema</button><p id="trayMode"></p><div id="parts"></div>
 <button id="custom">＋ Your own idea</button>
-<p class="hint">Choose a piece, then drag it on the map. Edit any dimension in metres.</p>
+<p class="hint">Drag a piece onto the ground. Pull its corners to resize, or use the round handle to turn it.</p>
 </aside>
 <section class="centre">
-<div class="bar"><button id="undo" title="Undo (Ctrl Z)" aria-label="Undo">↶</button><button id="redo" title="Redo (Ctrl Y)" aria-label="Redo">↷</button>
+<div class="bar"><div class="switch views"><button id="plan">Top down</button><button id="three">3D view</button></div><div class="switch events"><button data-scene="Sport">☀ Sport</button><button data-scene="Cinema">◐ Cinema</button></div><button id="undo" title="Undo (Ctrl Z)" aria-label="Undo">↶</button><button id="redo" title="Redo (Ctrl Y)" aria-label="Redo">↷</button>
 <button id="ruler">Measure</button><button id="trace">Outline</button><button id="grid" aria-pressed="true">Grid</button><button id="photo" aria-pressed="true">Aerial</button>
 </div>
-<div id="surface"><canvas id="map" tabindex="0" aria-label="North-up scale plan. Select a building or court, then use arrow keys to move it. Drag empty space to pan."></canvas>
+<div id="surface"><canvas id="terrain" aria-hidden="true"></canvas><canvas id="map" tabindex="0" aria-label="North-up scale plan. Select a building or court, then use arrow keys to move it. Drag empty space to pan."></canvas>
 <div class="z"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
 <div id="prompt" hidden><span></span><button id="finish">Finish</button><button id="back">Back</button><button id="cancel">Cancel</button></div>
-<div id="credit"><span id="load"></span> <button id="sources">Map credits</button></div></div>
-<div class="show"><div class="switch"><button data-scene="Sport">☀ Sport</button><button data-scene="Cinema">◐ Cinema</button></div>
+<div id="viewTip"></div><div id="credit"><span id="load"></span> <button id="sources">Map credits</button></div></div>
+<div id="editBar"><button id="ground">Level ground</button><button id="restore">Natural ground</button><button id="closeup">Focus</button><button id="audience">Seat view</button><button id="moz">Mozzie</button></div>
+<div id="pieceTools"></div><div class="show"><button id="gear">Compare sports</button>
 <label>Guests <input id="guests" type="number" min="0" max="5000"></label><button id="review">Test event</button></div>
 <div id="report"></div><div class="shortcuts"><button id="tray">＋ Add pieces</button><button id="settings">Edit selection</button><button id="coachlink">Ask Mozzie</button></div>
 </section>
-<aside class="right">
+<aside class="right"><button id="hidecoach">Close panel ×</button>
 <section class="coach"><div class="coachhead"><img src="assets/mozzie.webp" alt="Mozzie"><div><span class="eyebrow">Design tutor</span><h2>Ask Mozzie</h2></div></div>
 <div id="advice" aria-live="polite"></div><div class="row"><button id="next">Next idea</button><button id="locate">Show me</button></div>
 <form id="ask"><input id="question" maxlength="120" placeholder="Ask about space, film, access…" aria-label="Question for Mozzie"><button aria-label="Ask question">→</button></form><button id="tour">Guide my design</button></section>
 <section class="props"><select id="object" aria-label="Choose a piece"></select>
-<div id="inspector"></div></section></aside></div>
+<details id="numbers"><summary>Exact measurements</summary><div id="inspector"></div></details></section></aside></div>
 <footer><span id="meta"></span><a href="places.html">Island sites</a><a href="space-planner.html">Space planner</a><button id="export">Export JSON</button><label class="button" for="file">Import JSON</label><input type="file" id="file" accept=".json" hidden></footer>
 </main>
 <dialog id="modal"><form method="dialog"><button aria-label="Close" class="close">×</button></form><div id="body"></div></dialog>
