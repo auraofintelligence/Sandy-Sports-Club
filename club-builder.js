@@ -303,8 +303,15 @@ function draw(){
  const frame=M.frame(d.lon,d.lat);
  if(op==='pick'){
   sandySites.forEach(([name,,x,y],i)=>{
-   const p=screen(frame.xy([x,y]));if(scale<.05&&i===1)return;
-   badge(name,p[0],p[1]);
+   const p=screen(frame.xy([x,y]));if(scale<.22&&i===1)return;
+   if(scale<.05){
+    const town=sandySites[i][1],side=i===3?1:-1;
+    const xLabel=Math.max(53,Math.min(W-71,p[0]+side*60));
+    const yLabel=Math.max(16,p[1]+(i===3?16:0));
+    line([p,[xLabel,yLabel]],'#fff',1.5);
+    ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fillStyle='#ffcf57';ctx.fill();
+    badge(town,xLabel,yLabel);
+   }else badge(name,p[0],p[1]);
   });
  }else{
   if(d.base>=0&&(d.drawn||d.base!==0))for(const ring of sandySites[d.base][6]){
@@ -337,6 +344,8 @@ function resize(){
 }
 function stopTool(){op='';pending=null;points=[];$('prompt').hidden=true;draw()}
 function promptTool(){
+ $('prompt').style.top=op==='pick'?'auto':'';
+ $('prompt').style.bottom=op==='pick'?'65px':'';
  $('prompt').hidden=false;$('finish').hidden=op==='pick';$('back').hidden=!points.length;
  $('finish').disabled=op==='outline'&&points.length<3;
  $('finish').textContent=op==='measure'?'Done':'Finish';
