@@ -46,3 +46,35 @@ test('row decks follow the grade and can be adjusted without changing the terrai
  assert(Math.abs(m.rows(t).rise-.11)<.001);assert.equal(m.rows({...t,rise:.23}).rise,.23);
  assert.equal(m.rows({...t,a:180}).rise,0);
 });
+
+test('Cunningham is a pin, optional guides do not determine playing area or terrain',()=>{
+ const d=base(1);d.base=1;d.drawn=false;d.items=[{...pad,x:62,y:37}];
+ const height=L.model(d).natural(12,30);
+ for(const mode of [undefined,'free','guide']){
+  d.mode=mode;
+  const report=M.stats(d,'Sport');
+  assert.equal(report.issues.length,0);
+  assert.equal(report.capacity,16);
+  if(mode!=='guide')assert.equal(report.land,null);
+ }
+ d.mode='test';assert.equal(M.stats(d,'Sport').issues[0][1],'edge');
+ d.poly=[[0,0],[400,0],[400,400],[0,400]];
+ assert.equal(L.model(d).natural(12,30),height);
+});
+test('landforms blend, support level pads and can be previewed against original ground',()=>{
+ const d=base(1),height=L.model(d).natural(1,2);
+ d.sea=true;
+ const island={kind:'landform',x:1,y:2,w:60,h:30,crown:.6,a:90,lift:2,pad:0,use:'Both'};
+ d.items=[island];
+ const l=L.model(d);
+ assert.equal(l.ground(1,2),2);
+ assert.equal(l.ground(1,17),2);
+ assert.equal(l.ground(17,2),0);
+ assert(l.ground(1,25)>0&&l.ground(1,25)<2);
+ d.items.push({...island,w:10,h:10,lift:-1});
+ assert.equal(L.model(d).ground(1,2),1);
+ d.items.push({...island,kind:'grade',w:9,h:9,lift:.5});
+ assert.equal(L.model(d).ground(1,2),1.5);
+ assert.equal(L.model(d,true).ground(1,2),height);
+ assert.equal(M.stats(d,'Cinema').foot,0);
+});

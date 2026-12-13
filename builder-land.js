@@ -5,7 +5,7 @@ const Land = (()=>{
   const f=SandyModel.frame(d.lon,d.lat);
   for(let i=0;i<sandySites.length;i++){
    const [,,lon,lat]=sandySites[i], [x,z]=f.xy([lon,lat]);
-   if(!d.poly.every(p=>Math.abs(p[0]-x)<=110&&Math.abs(p[1]-z)<=110))continue;
+   if(Math.abs(x)>110||Math.abs(z)>110)continue;
    if(!cache[i]){
     const data=new DataView(Uint8Array.from(atob(SandyHeights[i]),c=>c.charCodeAt(0)).buffer);
     cache[i]=Float32Array.from({length:221**2},(_,j)=>data.getInt16(j*2,true)/100);
@@ -19,16 +19,35 @@ const Land = (()=>{
    return {x,z,size:220,measured:true,height};
   }
   const a=(d.bearing||0)*Math.PI/180,s=(d.slope||0)/100;
-  return {x:0,z:0,size:Math.max(220,...d.poly.flat().map(n=>Math.abs(n)*2.5)),measured:false,height:(x,z)=>s*(z*Math.cos(a)-x*Math.sin(a))};
+  return {x:0,z:0,size:220,measured:false,height:(x,z)=>s*(z*Math.cos(a)-x*Math.sin(a))};
  }
  function model(d,original=false){
-  const src=source(d),natural=src.height;
+  const sea=d.sea&&!original;
+  const src=sea?{x:0,z:0,size:220,measured:false,height:()=>0}:source(d),natural=src.height;
+  const radius=Math.max(...SandyModel.extent(d).map(([x,y])=>Math.max(Math.abs(x-src.x),Math.abs(y-src.z))));
+  const extended=radius>110;
+  if(extended)src.size=220*Math.ceil(radius/110);
+  const forms=(original?[]:d.items.filter(t=>t.kind==='landform')).map(t=>{
+   const a=t.a*Math.PI/180;
+   return {t,c:Math.cos(a),s:Math.sin(a),reach:Math.max(t.w,t.h)/2};
+  });
+  // Elliptical stamps add together. A flat crown blends into a cosine shoulder.
+  function sculpt(x,z){
+   let h=natural(x,z);
+   for(const {t,c,s,reach} of forms){
+    const u=x-t.x,v=z-t.y;
+    if(Math.abs(u)>reach||Math.abs(v)>reach)continue;
+    const r=Math.hypot((u*c+v*s)*2/t.w,(v*c-u*s)*2/t.h);
+    if(r<1)h+=t.lift*(.5+.5*Math.cos(Math.PI*Math.max(0,r-t.crown)/(1-t.crown)));
+   }
+   return h;
+  }
   const pads=(original?[]:d.items.filter(t=>t.kind==='grade')).map(t=>{
    const a=t.a*Math.PI/180;
-   return {t,target:natural(t.x,t.y)+(t.lift||0),c:Math.cos(a),s:Math.sin(a)};
+   return {t,target:sculpt(t.x,t.y)+(t.lift||0),c:Math.cos(a),s:Math.sin(a)};
   });
   function ground(x,z){
-   let h=natural(x,z);
+   let h=sculpt(x,z);
    for(const {t,target,c,s} of pads){
     const a=x-t.x,b=z-t.y;
     const edge=Math.max(Math.abs(a*c+b*s)-t.w/2,Math.abs(b*c-a*s)-t.h/2);
@@ -51,8 +70,8 @@ const Land = (()=>{
   }
   function volumes(){
    let cut=0,fill=0;
-   if(!pads.length)return {cut,fill};
-   const all=pads.flatMap(p=>SandyModel.rect(p.t,2)),xs=all.map(p=>p[0]),zs=all.map(p=>p[1]);
+   if(!pads.length&&!forms.length)return {cut,fill};
+   const all=pads.concat(forms).flatMap(p=>SandyModel.rect(p.t,2)),xs=all.map(p=>p[0]),zs=all.map(p=>p[1]);
    const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
    const step=Math.max(.5,(r-l)/220,(b-t)/220);
    for(let x=l+step/2;x<r;x+=step)for(let z=t+step/2;z<b;z+=step){
@@ -61,7 +80,7 @@ const Land = (()=>{
    }
    return {cut,fill};
   }
-  return {...src,natural,ground,pads,local,range,rows,volumes};
+  return {...src,forms,sea,extended,natural,ground,pads,local,range,rows,volumes};
  }
  return {model,clamp};
 })();

@@ -39,11 +39,20 @@ const SandyModel = (() => {
   }));
  }
  function area(p){return Math.abs(p.reduce((sum,v,i)=>sum+cross([0,0],v,p[(i+1)%p.length]),0)/2)}
+ // A pin anchors the map. Only an explicit outline test constrains a design.
+ const mode=d=>d.mode??(d.drawn?'guide':'free');
+ const terrain=t=>t.kind==='grade'||t.kind==='landform';
+ function extent(d){
+  const pts=d.items.flatMap(t=>rect(t,t.pad));
+  if(mode(d)!=='free')pts.push(...d.poly);
+  if(!pts.length)return [[-58,-48],[58,48]];
+  return pts;
+ }
  function stats(d,scene){
-  const list=d.items.filter(t=>t.kind!=='grade'&&(t.use==='Both'||t.use===scene)&&!(t.shared&&scene==='Cinema')),issues=[],shapes=list.map(t=>rect(t,t.pad));
+  const list=d.items.filter(t=>!terrain(t)&&(t.use==='Both'||t.use===scene)&&!(t.shared&&scene==='Cinema')),issues=[],shapes=list.map(t=>rect(t,t.pad));
   let seats=0,capacity=0,foot=0;
   list.forEach((t,i)=>{
-   if(!within(d.poly,shapes[i]))issues.push([t,'edge',t.name+' reaches beyond your outline. Try turning it or reducing its footprint.']);
+   if(mode(d)==='test'&&!within(d.poly,shapes[i]))issues.push([t,'edge',t.name+' crosses the test outline. Adjust the guide or switch back to Free build.']);
    for(let j=0;j<i;j++)if(overlaps(shapes[i],shapes[j]))issues.push([t,'clash',t.name+' overlaps '+list[j].name+'. Check their clearance zones or use them at different times.']);
    if(t.kind==='seats')seats+=Math.floor(t.w/.65)*Math.floor(t.h/1.1);
    if(t.shared){
@@ -53,8 +62,8 @@ const SandyModel = (() => {
    }else if(['court','field','sand'].includes(t.kind))capacity+=t.cap;
    foot+=t.w*t.h;
   });
-  return {list,issues,seats,capacity,foot,land:area(d.poly)};
+  return {list,issues,seats,capacity,foot,land:mode(d)==='free'?null:area(d.poly)};
  }
- return {dist,frame,turn,rect,area,inside,overlaps,within,stats,validPoly};
+ return {mode,terrain,extent,dist,frame,turn,rect,area,inside,overlaps,within,stats,validPoly};
 })();
 if(typeof module!=='undefined')module.exports=SandyModel;

@@ -123,7 +123,7 @@ const sandySites = [
    ]
   ],
   [],
-  "This is a narrow former loading area. Walk the waterfront edge, check historic use and access, and ask where the screen could shelter from the wind."
+  "Cunningham Street is a starting pin. Its optional sketch is a guess. Try a waterfront film night, then move the same kit inland or build up a new sand island."
  ],
  [
   "Recreation reserve",

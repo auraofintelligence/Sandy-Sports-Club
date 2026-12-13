@@ -27,7 +27,8 @@ test('the same court can change to cinema, but a shared structure blocks both se
  assert.equal(m.stats(d,'Cinema').seats,50);
  assert.equal(m.stats(d,'Sport').issues.length,0);
  seats.use='Both';assert.equal(m.stats(d,'Sport').issues[0][1],'clash');
- court.x=8;assert.ok(m.stats(d,'Sport').issues.some(row=>row[1]==='edge'));
+ court.x=8;assert.equal(m.stats(d,'Sport').issues.filter(row=>row[1]==='edge').length,0);
+ d.mode='test';assert.ok(m.stats(d,'Sport').issues.some(row=>row[1]==='edge'));
 });
 test('clearance padding and rotation control overlap, including exact edge contact',()=>{
  const a={x:0,y:0,w:10,h:4,a:0},b={...a,x:10};
