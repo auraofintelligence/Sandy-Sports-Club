@@ -32,13 +32,20 @@ function example(){
  d.name='Ballow sand & screen';return d;
 }
 const key='sandy.builder.v1',maxHistory=80;
+const SW=SandyWorld,venues=new Map(),undoBySite=new Map();
+let route=null,overlay=false,markers=[],nearby=[],neighbours=[],wide=false,priorSea=false;
 let saved=[],customSites=[],d=demo3d(),selected=0,group='Sport',history=[],future=[],tip=0,answer='',canSave=true;
 try{
  const raw=JSON.parse(localStorage.getItem(key)||'null');
- if(raw){d=raw.d;saved=raw.saved;customSites=raw.customSites;selected=d.items.findIndex(t=>d.scene==='Cinema'?t.kind==='seats'&&t.use!=='Sport':Sports.is(t)&&t.use!=='Cinema');group=d.scene}
+ if(raw){
+  for(const s of [...(raw.venues||[]),...(raw.saved||[])])if(!venues.has(SW.id(s)))venues.set(SW.id(s),s);
+  if(raw.route)route=SW.concept(raw.route);
+  overlay=!!raw.overlay;
+  d=raw.d;saved=raw.saved;customSites=raw.customSites;selected=d.items.findIndex(t=>d.scene==='Cinema'?t.kind==='seats'&&t.use!=='Sport':Sports.is(t)&&t.use!=='Cinema');group=d.scene}
 }catch{canSave=false}
 function persist(){
- try{localStorage.setItem(key,JSON.stringify({d,saved,customSites}));canSave=true}
+ venues.set(SW.id(d),d);
+ try{localStorage.setItem(key,JSON.stringify({d,saved,customSites,venues:[...venues.values()].filter(s=>s!==d),route,overlay}));canSave=true}
  catch{canSave=false}
  $('status').textContent=canSave?'Saved on this device':'Export to keep this design';
 }
@@ -48,7 +55,7 @@ const current=()=>d.items[selected], active=t=>t.shared||t.use==='Both'||t.use==
 function checkpoint(){history.push(clone(d));if(history.length>maxHistory)history.shift();future=[]}
 function changed(reset=false){
  showOriginal=false;cameraReset=reset;levelDraw=false;engine?.exit();
- tip=0;answer='';if(reset){selected=-1;navigation='build';op='';points=[];pending=null;group=d.scene;displayParts();$('prompt').hidden=true;if(!three)fit()}
+ tip=0;answer='';if(reset){wide=false;selected=-1;navigation='build';op='';points=[];pending=null;group=d.scene;displayParts();$('prompt').hidden=true;if(!three)fit()}
  refresh();persist();
 }
 function undo(src,dst){
@@ -104,9 +111,16 @@ function valid(s){
 }
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- try{if(f.size>1500000)throw Error();const pack=JSON.parse(await f.text());if(pack.format!=='sandy-club-1'||!valid(pack.design))throw Error();
+ try{if(f.size>4500000)throw Error();const pack=JSON.parse(await f.text());
+ if(pack?.format==='minjerribah-world-1')return importAtlas(pack);
+ if(pack?.version===2&&pack.lines){
+  const data=SW.concept(pack);
+  if(route&&!confirm('Replace the current route layer? Club layouts stay in place.'))return;
+  route=data;overlay=true;persist();refresh();connections();return;
+ }
+ if(pack.format!=='sandy-club-1'||!valid(pack.design))throw Error();
  saveCopy();checkpoint();d=pack.design;if(d.base<0||d.drawn)registerSite();changed(true)}
- catch{show('<h2>Could not load this plan</h2><p>Use a Sandy club JSON export with valid island coordinates, dimensions and a closed work area.</p>')}
+ catch{show('<h2>Could not load this plan</h2><p>Choose a Sandy club JSON, an exported island GeoJSON or a Sandworm Tunnel Studio v2 JSON.</p>')}
 };
 function displayParts(){
  document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('active',b.dataset.group===group));
@@ -119,6 +133,11 @@ function displayParts(){
 }
 function add(g,i,where){
  navigation='build';
+ const spot=where||(three?engine.centre():at);
+ if(!d.sea&&Math.max(...spot.map(Math.abs))>2600){
+  const point=pinAt(spot);if(!point)return;
+  if(where)where=point;
+ }
  if(g==='Sport'&&i>=0){
   const pad=where?d.items.findLast(t=>Sports.is(t)&&M.inside(M.rect(t),where)):current();
   if(Sports.is(pad)){
@@ -214,7 +233,7 @@ function tutor(){
  bind('locate',()=>{selected=d.items.indexOf(p.t);inspector();reveal(p.t,true);draw();$('surface').scrollIntoView({block:'center'})});
 }
 function refresh(){
- terrainChanged();
+ venues.set(SW.id(d),d);collectSites();terrainChanged();
  st=M.stats(d,d.scene);
  $('site').innerHTML=siteChoices(siteOptions());
  const match=siteOptions().findIndex(s=>s.place===d.place&&s.lon===d.lon&&s.lat===d.lat);
@@ -244,6 +263,182 @@ function refresh(){
  $('report').textContent=st.list.length+' pieces · '+(d.scene==='Sport'?st.capacity+' player places':st.seats+' rough seat positions')+' · '+(st.issues.length?st.issues.length+' design checks. See Mozzie.':'No footprint clashes found.')+' '+(op?'':'Drag a piece or pan the map.');
  inspector();tutor();pieceTools();draw();
 }
+// One working layout per geographic pin. Older versions stay in My designs.
+function allPins(){
+ const pins=new Map(siteOptions().map(s=>[SW.id(s),s]));
+ for(const [id,s] of venues)pins.set(id,s);
+ return [...pins.values()];
+}
+function collectSites(){
+ const f=M.frame(d.lon,d.lat);nearby=[];neighbours=[];
+ for(const s of allPins()){
+  const current=SW.id(s)===SW.id(d),p=f.xy([s.lon,s.lat]);
+  const pieces=!current&&s.items&&!s.sea&&!d.sea?SW.project(s,d):[];
+  nearby.push({s,p,current,pieces});
+  neighbours.push(...pieces);
+ }
+ $('connections').setAttribute('aria-pressed',String(overlay));
+}
+function travel(s,focus=true){
+ const prev=SW.id(d),next=SW.id(s),f=M.frame(d.lon,d.lat);
+ const centre=f.ll(three?engine.centre():at);
+ stopTool();showOriginal=false;levelDraw=false;engine?.exit();
+ if(prev!==next){
+  persist();undoBySite.set(prev,[history,future]);
+  [history,future]=undoBySite.get(next)||[[],[]];
+  d=venues.get(next)||design(s);group=d.scene;displayParts();
+ }
+ selected=-1;navigation='build';
+ const rel=M.frame(d.lon,d.lat).xy(centre);
+ if(focus){
+  wide=false;changed(true);
+  if(!three)switchView(true,true);
+ }else{
+  at=rel;if(three)engine.relocate(rel);
+  changed();if(!three)camera();
+ }
+}
+function pinAt(p){
+ const [lon,lat]=M.frame(d.lon,d.lat).ll(p);
+ if(!onIsland([lon,lat])){show('<h2>Explore Minjerribah</h2><p>Choose an island location closer to the coast to add a venue.</p>');return null}
+ const candidate=nearby.find(q=>M.dist(q.p,p)<175);
+ if(candidate)travel(candidate.s,false);
+ else{
+  const s={base:-1,lon,lat,lot:'',town:'Minjerribah',place:'Island idea '+(customSites.length+1),drawn:false,poly:[[-45,-35],[45,-35],[45,35],[-45,35]]};
+  customSites.push(s);travel(s,false);
+ }
+ return M.frame(d.lon,d.lat).xy([lon,lat]);
+}
+function overview(island){
+ stopTool();levelDraw=false;showOriginal=false;wide=true;selected=-1;navigation='build';
+ if(three)switchView(false);
+ at=M.frame(d.lon,d.lat).xy(island?[153.465,-27.558]:[153.4031,-27.498]);
+ scale=island?Math.min((W-50)/20800,(H-60)/40700):Math.min((W-75)/1370,(H-66)/1680);
+ if(!aerial){aerial=true;$('photo').setAttribute('aria-pressed',true)}
+ refresh();camera();go(canvas);
+}
+bind('island',()=>overview(true));bind('bay',()=>overview(false));
+bind('atlas',()=>{
+ const pins=allPins();
+ show('<h2>Venues on this island</h2><p>Each pin keeps a working layout. Visit a pin to keep building there. Saved alternatives stay in My designs.</p><button id="dropVenue" class="primary">New venue at view centre</button><div id="venueRows">'+pins.map((s,i)=>'<button class="choice" data-pin="'+i+'">'+escape(siteName(s))+'<small>'+(s.items?escape(s.name)+' · '+s.items.length+' pieces':'Start building')+'</small></button>').join('')+'</div>');
+ for(const b of $('venueRows').children)b.onclick=()=>{close();travel(pins[+b.dataset.pin])};
+ bind('dropVenue',()=>{close();$('new').click()});
+});
+function saveJSON(data,name){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+bind('allExport',()=>saveJSON(SW.collection([d,...[...venues.values()].filter(s=>s!==d)],route),'Minjerribah.geojson'));
+function importAtlas(pack){
+ if(!Array.isArray(pack.sites)||!pack.sites.length||pack.sites.length>100||!pack.sites.every(valid))throw Error();
+ const r=pack.route?SW.concept(pack.route):null;
+ if(!confirm('Merge '+pack.sites.length+' venues into this island? Matching layouts will be kept in My designs.'+(r?' The included route will become the active route.':'')))return;
+ persist();
+ for(const s of pack.sites){
+  const old=venues.get(SW.id(s));if(old)saved.unshift(clone(old));
+  venues.set(SW.id(s),s);
+  if(s.base<0&&!customSites.some(q=>SW.id(q)===SW.id(s)))customSites.push({base:s.base,lon:s.lon,lat:s.lat,lot:s.lot,place:s.place,town:s.town,poly:s.poly,drawn:s.drawn});
+ }
+ if(r){route=r;overlay=true}
+ history=[];future=[];undoBySite.clear();d=pack.sites[0];changed(true);overview(true);
+}
+function paintNeighbours(){
+ if(scale<.2)return;
+ for(const t of neighbours){
+  if(!active(t)||M.terrain(t))continue;
+  const [x,y]=screen([t.x,t.y]),gap=scale*Math.max(t.w,t.h);
+  if(x<-gap||y<-gap||x>W+gap||y>H+gap)continue;
+  path(M.rect(t).map(screen));ctx.fillStyle=palette[t.kind]||'white';ctx.fill();ctx.strokeStyle='#0b4856';ctx.lineWidth=1.4;ctx.stroke();
+ }
+}
+function drawAtlas(){
+ markers=[];
+ if(op||showOriginal||levelDraw||d.sea&&!wide)return;
+ const f=M.frame(d.lon,d.lat),viewScale=three?engine.pose().scale:scale,overview=viewScale<.95;
+ const boxes=[];
+ function mark(p,label,colour,action){
+  const [x,y,z]=project(p);
+  if(x<1||x>W-1||y<1||y>H-1||three&&(Math.abs(z)>1||!engine.contains(p)))return;
+  const max=W<480?18:30,text=label.length>max?label.slice(0,max-1)+'…':label;
+  ctx.font='600 12px Segoe UI, sans-serif';
+  const w=ctx.measureText(text).width/2+10;
+  let tx=Math.min(W-w-3,Math.max(w+3,x+(x>W/2?-w-13:w+13))),ty=Math.max(20,Math.min(H-23,y));
+  const hit=(cx,cy)=>cy<92&&cx-w<210||cy<166&&cx+w>W-61||boxes.some(r=>Math.abs(r.x-cx)<r.w+w+2&&Math.abs(r.y-cy)<25);
+  const other=Math.min(W-w-3,Math.max(w+3,x+(x>W/2?w+13:-w-13)));
+  position:for(let j=0;j<16;j++)for(const offset of [j*26,-j*26])for(const cx of [tx,other]){
+   if(ty+offset<15||ty+offset>H-25||hit(cx,ty+offset))continue;
+   tx=cx;ty+=offset;break position;
+  }
+  boxes.push({x:tx,y:ty,w});
+  line([[x,y],[tx,ty]],'white',1.5);
+  ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fillStyle=colour;ctx.fill();ctx.strokeStyle='white';ctx.stroke();
+  badge(text,tx,ty,colour);markers.push({x,y,tx,ty,w,action});
+ }
+ if(overlay&&route){
+  for(const l of route.lines){
+   const pts=l.points.map(p=>f.xy([p.lon,p.lat]));
+   if(l.loop&&pts.length)pts.push(pts[0]);
+   for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],n=Math.min(350,Math.max(1,Math.ceil(M.dist(a,b)/6)));
+    const path=[];
+    for(let j=0;j<=n;j++){
+     const p=[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n],q=project(p);
+     if(three&&(!engine.contains(p)||Math.abs(q[2])>1))continue;
+     path.push(q);
+    }
+    if(path.length>1){line(path,'#122e46',5);ctx.setLineDash([8,4]);line(path,l.colour,3);ctx.setLineDash([])}
+   }
+   for(const p of l.points)if(p.name&&viewScale>.19&&!SW.stations.some(s=>s.name===p.name))
+    mark(f.xy([p.lon,p.lat]),(p.name.length>(W<480?10:21)?p.name.slice(0,W<480?9:20)+'…':p.name)+' · '+p.depth+' m','#584294',connections);
+  }
+ }
+ if(overlay)for(const s of SW.stations)mark(f.xy([s.lon,s.lat]),s.name+' ↗','#66499e',()=>openStation(s));
+ for(const q of nearby){
+  if(!overview&&!wide&&(q.current||!q.pieces.length))continue;
+  if(!overview&&q.current)continue;
+  mark(q.p,q.s.place,q.current?'#ad5024':q.s.items?.length?'#00665f':'#143c50',()=>travel(q.s));
+ }
+}
+function activateMarker(p){
+ const m=markers.find(r=>Math.abs(p[0]-r.tx)<=r.w&&Math.abs(p[1]-r.ty)<=13)||markers.find(r=>M.dist(p,[r.x,r.y])<8);
+ if(m){m.action();return true}
+ if(op||d.sea)return false;
+ const w=fromPixel(p),q=nearby.find(q=>q.pieces.some(t=>!M.terrain(t)&&active(t)&&M.inside(M.rect(t),w)));
+ if(q){travel(q.s,false);return true}
+ return false;
+}
+function followZoom(factor){
+ if(op||factor<=1||d.sea&&!wide)return;
+ const s=three?engine.pose().scale:scale;
+ if(s<.75)return;
+ const centre=three?engine.centre():at;
+ const nearest=nearby.slice().sort((a,b)=>M.dist(a.p,centre)-M.dist(b.p,centre))[0];
+ if(nearest&&!nearest.current&&M.dist(nearest.p,centre)<190)travel(nearest.s,false);
+ if(wide&&s>1.6){wide=false;if(!three)switchView(true)}
+}
+// Exact example from Sandworm Tunnel Studio, 14 December 2026.
+// Reference nodes locate proposals, not surveyed entrances.
+const loop={"version":2,"title":"Dunwich loop","active":0,"dig":{"diameter":null,"yield":50,"all":true},"view":{"turn":-22,"pitch":43,"exag":6,"sat":true,"speed":1},"lines":[{"name":"Dunwich","colour":"#37e5c0","points":[{"lon":153.403497,"lat":-27.492814,"depth":14,"name":"One Mile"},{"lon":153.407409,"lat":-27.490508,"depth":20,"name":"Yuli-Moopi"},{"lon":153.409037,"lat":-27.491724,"depth":20,"name":""},{"lon":153.408407,"lat":-27.498101,"depth":22,"name":"Mallon Street Park & Ride"},{"lon":153.407309,"lat":-27.499856,"depth":22,"name":""},{"lon":153.406054,"lat":-27.500932,"depth":22,"name":"QUAMPI"},{"lon":153.402633,"lat":-27.502182,"depth":25,"name":"Junner Street"},{"lon":153.401462,"lat":-27.499841,"depth":23,"name":""},{"lon":153.401094,"lat":-27.498194,"depth":22,"name":"Sandy Screen"},{"lon":153.401616,"lat":-27.495102,"depth":19,"name":""}],"loop":true}]};
+function openStation(s){
+ const url=SW.stationUrl(s);
+ $('modal').classList.add('station');
+ show('<h2>'+s.name+' · Sandworm</h2><p>Local concept model. The map pin uses a route node. <a href="'+url+'" target="_blank" rel="noopener">Open full viewer ↗</a></p><iframe title="'+s.name+' 3D station" id="stationStage" src="'+url+'" allowfullscreen></iframe>');
+}
+$('modal').addEventListener('close',()=>{$('stationStage')?.remove();$('modal').classList.remove('station')});
+function connections(){
+ const url=route?SW.studio(route):null;
+ show('<h2>Sandworm · Gumpi</h2><p>Explore a station in its original 3D viewer. Each cutaway has its own local height reference. The island pins show approximate route nodes.</p>'+
+ SW.stations.map(s=>'<button class="choice" data-station="'+s.key+'">'+s.name+' · 3D station ↗<small>'+(s.key==='one'?'Yabby Street and the ferry landing':'Government concept and rail connection')+'</small></button>').join('')+
+ '<div class="outlineActions"><button class="primary" id="showLayer">'+(overlay?'Hide layer':'Show on map')+'</button><button id="seeRoute">Dunwich loop</button><button id="readRoute">Import route</button></div>'+
+ (route?'<h3>'+escape(route.title)+'</h3><p>'+route.lines.length+' lines. Dashed lines show the surface trace. Depth labels use the route file. </p><button id="saveRoute">Tunnel Studio JSON</button> '+(url?'<a class="action" href="'+url+'" target="_blank" rel="noopener">Edit in Tunnel Studio ↗</a>':'Use the JSON download for this large route.'):'<p>Open the example loop or import a Tunnel Studio v2 JSON. Your club layouts stay in place.</p>')+
+ '<p class="small">Export island includes the venues and route. To bring back edits from Tunnel Studio, download its JSON and choose Import route here.</p>');
+ for(const b of $('body').querySelectorAll('[data-station]'))b.onclick=()=>openStation(SW.stations.find(s=>s.key===b.dataset.station));
+ bind('showLayer',()=>{overlay=!overlay;persist();close();if(overlay)overview(false);else refresh()});
+ bind('seeRoute',()=>{if(route&&!confirm('Replace the current route layer with the Dunwich example?'))return;route=clone(loop);overlay=true;persist();close();overview(false)});
+ bind('readRoute',()=>{close();$('file').click()});
+ if(route)bind('saveRoute',()=>saveJSON(route,'Sandworm-route.json'));
+}
+bind('connections',connections);
 function testEvent(){
  const a=M.stats(d,'Sport'),b=M.stats(d,'Cinema'),n=d.guests;
  const checks=s=>s.issues.map(x=>'<li>'+escape(x[2])+'</li>').join('')||'<li>No footprint clashes in this session.</li>';
@@ -270,11 +465,11 @@ function reveal(t,focus=false){
 }
 function zoom(f,p=[W/2,H/2]){
  const before=world(p);scale=Math.max(Math.min(W,H)/48000,Math.min(100,scale*f));
- const after=world(p);at=at.map((v,i)=>v+before[i]-after[i]);camera();
+ const after=world(p);at=at.map((v,i)=>v+before[i]-after[i]);camera();followZoom(f);
 }
 function camera(){
  clearTimeout(timer);request++;draw();
- if(aerial&&!three&&(!d.sea||showOriginal||op==='pick'||pending))timer=setTimeout(loadMap,220);
+ if(aerial&&!three&&(wide||!d.sea||showOriginal||op==='pick'||pending))timer=setTimeout(loadMap,180);
 }
 function loadMap(){
  const id=request;
@@ -284,9 +479,9 @@ function loadMap(){
  const p=world([W*(1-factor)/2,H*(1-factor)/2]),q=world([W*(1+factor)/2,H*(1+factor)/2]);
  const box=[...proj(f.ll([p[0],q[1]])),...proj(f.ll([q[0],p[1]]))].map(n=>n.toFixed(2)).join(',');
  const img=new Image(), ratio=Math.min(1.75,2048/Math.max(W,H));
- $('load').textContent='Loading aerial…';
+ $('load').textContent='QLD terrain · Loading aerial…';
  img.onload=()=>{if(id===request){photo={img,p,q,origin:[d.lon,d.lat]};$('load').textContent='© State of Queensland · Planet';draw()}};
- img.onerror=()=>{if(id===request){photo=null;$('load').textContent='Aerial unavailable · Scale grid';draw()}};
+ img.onerror=()=>{if(id===request){photo=null;$('load').textContent='Aerial unavailable · Terrain and grid';draw()}};
  img.src='https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage?bbox='+box+'&bboxSR=3857&imageSR=3857&size='+Math.round(W*ratio)+','+Math.round(H*ratio)+'&adjustAspectRatio=false&format=jpg&f=image';
 }
 function path(p,closed=true){
@@ -349,12 +544,38 @@ function paintPiece(t,i){
   ctx.fillStyle=bad?'#ba2b1a':'#122f41';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x,y);
  }
 }
+// Instant shaded relief while aerial tiles load, including offline use.
+let relief=null;
+function reliefMap(){
+ if(!land.spacing||scale>2||op==='pick'||land.sea)return;
+ const span=W/scale,rise=H/scale;
+ if(!relief||relief.lon!==d.lon||relief.lat!==d.lat||scale/relief.scale<.76||scale/relief.scale>1.65||
+   Math.abs(at[0]-relief.x)+span/2>relief.w/2||Math.abs(at[1]-relief.z)+rise/2>relief.h/2){
+  const w=span*1.5,h=rise*1.5,img=document.createElement('canvas');
+  const nx=img.width=Math.max(64,Math.min(560,Math.round(W*.56))),ny=img.height=Math.max(64,Math.round(nx*h/w));
+  const g=img.getContext('2d'),field=g.createImageData(nx,ny),data=field.data;
+  const dx=w/nx,dz=h/ny,last=new Float32Array(nx);
+  let left=0;
+  for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k+=4){
+   const y=land.natural(at[0]-w/2+(i+.5)*dx,at[1]-h/2+(j+.5)*dz);
+   const shade=Land.clamp(((j?y-last[i]:0)/dz+(i?y-left:0)/dx)*125,-58,55);
+   const t=Math.min(1,Math.abs(y)/75);
+   if(y<0){data[k]=23-12*t;data[k+1]=120-65*t;data[k+2]=136-51*t}
+   else if(y<1.8){data[k]=210;data[k+1]=201;data[k+2]=157}
+   else{data[k]=103+shade-32*t;data[k+1]=156+shade-32*t;data[k+2]=118+shade-25*t}
+   data[k+3]=255;last[i]=left=y;
+  }
+  g.putImageData(field,0,0);relief={img,lon:d.lon,lat:d.lat,scale,x:at[0],z:at[1],w,h};
+ }
+ const [x,y]=screen([relief.x-relief.w/2,relief.z-relief.h/2]);
+ ctx.drawImage(relief.img,x,y,relief.w*scale,relief.h*scale);
+}
 function draw(){
- if(!W||!st)return;
+ if(!W||!st)return;markers=[];
  const ratio=canvas.width/W;ctx.setTransform(ratio,0,0,ratio,0,0);
  if(three){drawThree();return}radar.hidden=true;
- ctx.fillStyle='#34535a';ctx.fillRect(0,0,W,H);
- if(land.sea&&op!=='pick'&&!pending){ctx.fillStyle='#117d91';ctx.fillRect(0,0,W,H);$('load').textContent='Imagined sea'}
+ ctx.fillStyle='#34535a';ctx.fillRect(0,0,W,H);reliefMap();
+ if(land.sea&&!wide&&op!=='pick'&&!pending){ctx.fillStyle='#117d91';ctx.fillRect(0,0,W,H);$('load').textContent='Imagined sea'}
  else if(aerial&&photo&&photo.origin[0]===d.lon&&photo.origin[1]===d.lat){
   const [x,y]=screen(photo.p),[x1,y1]=screen(photo.q);ctx.drawImage(photo.img,x,y,x1-x,y1-y);
   ctx.fillStyle=d.scene==='Cinema'?'#09213988':'#12343840';ctx.fillRect(0,0,W,H);
@@ -387,8 +608,9 @@ function draw(){
    const test=M.mode(d)==='test';
    ctx.setLineDash(test?[]:[9,6]);line([...d.poly,d.poly[0]].map(screen),test?'#ffe486':'#b0ffef',2.3);ctx.setLineDash([]);
   }
-  if(!showOriginal&&!pending){
+  if(!showOriginal&&!pending&&(!wide||scale>.18)){
   for(const {t} of land.forms)drawForm(t);
+  paintNeighbours();
   for(const pad of land.pads)padPreview(pad.t);
   for(const shared of [true,false])d.items.forEach((t,i)=>{if(!!t.shared===shared&&active(t)&&i!==selected&&!M.terrain(t))paintPiece(t,i)});
   if(current()&&active(current())){
@@ -398,6 +620,7 @@ function draw(){
   }
  }
  }
+ if(op!=='pick'&&!pending)drawAtlas();
  previewStamp();handleOverlay(current());if(drag?.kind==='level')padPreview(drag.box);
  if(points.length){
   const pp=points.map(screen);path(pp,op==='outline'&&pp.length>2);ctx.fillStyle='#05c9a133';if(op==='outline')ctx.fill();
@@ -511,7 +734,7 @@ const pixel=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,
 // Both cameras operate on the original plan and the same undo stack.
 let engine,three=false,land,showOriginal=false,dirty=true,handles=[],cameraReset=true,levelDraw=false,renderPending=false,stagedMove=false;
 function terrainChanged(){
- land=Land.model(d,showOriginal);dirty=true;
+ land=Land.model(neighbours.length?{...d,items:[...d.items,...neighbours]}:d,showOriginal);dirty=true;
 }
 let navigation='build',spaceHeld=false;
 const radar=$('radar'),navMap=radar.getContext('2d');
@@ -576,10 +799,10 @@ radar.onpointermove=e=>{if(radarDrag)radarMove(e)};
 radar.onpointerup=radar.onpointercancel=()=>{radarDrag=false;draw()};
 function switchView(on,reset=false){
  if(on&&!engine){
-  try{engine=clubScene($('terrain'),()=>{dirty=true;draw()})}
+  try{engine=clubScene($('terrain'),()=>{schedule()})}
   catch(err){console.error(err);show('<h2>3D needs WebGL</h2><p>This browser could not start WebGL. Open this link in a hardware-accelerated browser. You can keep editing the same plan here.</p>');on=false}
  }
- const was3D=three;
+ const was3D=three;if(on)wide=false;
  if(!on&&was3D){at=engine.centre();scale=engine.pose().scale}
  if(!on&&navigation==='orbit')navigation='build';
  three=on;$('shift').classList.remove('active');op='';points=[];pending=null;$('prompt').hidden=true;levelDraw=false;
@@ -597,8 +820,8 @@ function schedule(){if(renderPending)return;renderPending=true;requestAnimationF
 function project(p){return three?engine.project(p):screen(p)}
 function fromPixel(p){return three?engine.worldAt(p):world(p)}
 function handleOverlay(t){
- handles=[];
- if(!t||op||navigation!=='build'||levelDraw||showOriginal||!active(t)||three&&engine.eye())return;
+ handles=[];if(wide&&scale<.3)return;
+ if(!t||op||three&&!engine.contains([t.x,t.y],Math.hypot(t.w,t.h)/2)||navigation!=='build'||levelDraw||showOriginal||!active(t)||three&&engine.eye())return;
  const corners=M.rect(t).map(project);
  if(three&&corners.some(p=>p[2]>1||p[2]<-1))return;
  const c=project([t.x,t.y]),m=project(M.turn([0,-t.h/2],t.a).map((n,i)=>n+(i?t.y:t.x)));
@@ -634,18 +857,19 @@ function outline3(t,color,offset=.18,dash=false){
 function drawThree(){
  ctx.clearRect(0,0,W,H);engine.resize(W,H);
  if(dirty){
-  engine.sync(d,land,d.items.filter(active),Sports.layout,palette,aerial,grid,showOriginal);dirty=false;
+  engine.sync(d,land,[...d.items,...neighbours].filter(active),Sports.layout,palette,aerial,grid,showOriginal);dirty=false;
  }
  if(cameraReset){engine.focus(null);cameraReset=false}
  engine.render();drawRadar();
- const [cx,cz]=engine.centre(),beyond=Math.max(Math.abs(cx-land.x),Math.abs(cz-land.z))>110;
- $('load').textContent=(engine.photo()&&aerial?'© Queensland · Planet · ':'')+(land.sea?'Imagined sea':land.measured?beyond?'Outside DEM · Estimated':land.extended?'DEM · Modelled edges':'DEM':'Model slope');
+ const [cx,cz]=engine.centre(),spacing=land.spacing?.(cx,cz);
+ $('load').textContent=(engine.photo()&&aerial?'© Queensland · Planet · ':'')+(land.sea?'Imagined sea':land.measured?(spacing?'DEM · '+spacing+' m grid':'Outside elevation grid'):'Model slope');
  if(!engine.eye()){
+  drawAtlas();
   if(M.mode(d)!=='free')outline3(d.poly,M.mode(d)==='test'?'#ffe68a':'#b0ffef',.18,M.mode(d)==='guide');
   if(!showOriginal){
-   for(const pad of land.pads)outline3(pad.t,'#7bfbe2',.18,true);
-   for(const [t] of st.issues)outline3(M.rect(t,t.pad),'#ff6748',.26,true);
-   if(current()&&active(current())&&current().pad)outline3(M.rect(current(),current().pad),'#fff9',.2,true);
+   for(const pad of land.pads)if(engine.contains([pad.t.x,pad.t.y]))outline3(pad.t,'#7bfbe2',.18,true);
+   for(const [t] of st.issues)if(engine.contains([t.x,t.y]))outline3(M.rect(t,t.pad),'#ff6748',.26,true);
+   if(current()&&active(current())&&current().pad&&engine.contains([current().x,current().y]))outline3(M.rect(current(),current().pad),'#fff9',.2,true);
   }
  }
  previewStamp();handleOverlay(current());
@@ -674,6 +898,9 @@ function arm(tool){
  refresh();
 }
 function stamp(p){
+ if(!d.sea&&Math.max(...p.map(Math.abs))>2600){
+  const tool=op;const spot=pinAt(p);if(!spot)return;p=spot;op=tool;
+ }
  const [x,y]=p.map(round),cinema=op==='pop';
  if(Math.max(Math.abs(x),Math.abs(y))>2980)return alert('Add another map pin for an idea this far away.');
  if(d.items.length+(cinema?2:1)>500)return alert('Save another layout to add more pieces.');
@@ -744,6 +971,7 @@ function tiltHint(){
  if(op==='form')return 'Tap to place '+formTypes[formIndex][0].toLowerCase()+' · Then stretch, turn or change its height';
  if(d.sea&&!land.forms.length)return 'Imagined sea · Choose Shape land, then Sand island and tap to place';
  if(navigation==='orbit')return 'Drag to orbit around this spot · Pan to move';
+ if(wide&&!three)return 'Tap a venue to build · Drag to travel · Zoom in for detail';
  if(three)return innerWidth<761?'Drag ground to pan · Pinch to zoom · Tap mini map':'Drag ground to pan · Space + drag anywhere · Scroll to zoom';
  if(!op)return 'Drag to move · Pull a corner · Turn with ↻';
  return '';
@@ -780,7 +1008,7 @@ function pieceTools(){
   }else html+=button('flatten','Level beneath');
   html+='<div class="options">'+button('editNum','Details')+button('quickDup','Copy')+button('quickDel','Remove')+'</div>';
  }else if(!showOriginal&&!op&&!eye)html='Pick a piece to move, resize or change it.';
- if(!land.measured&&!land.sea&&!op)html+='<div class="note">No local height grid. Set a model slope below.</div><label>Grade % <input type="range" min="-25" max="25" step="0.5" value="'+(d.slope||0)+'" id="slope"></label><label>Direction <input type="range" min="-180" max="180" value="'+(d.bearing||0)+'" id="bearing"></label><b id="incline"></b>';
+ if((!land.measured||d.base<0)&&!land.sea&&!op)html+='<div class="note">Custom slope overrides the terrain. Set it to zero to use available elevation data.</div><label>Grade % <input type="range" min="-25" max="25" step="0.5" value="'+(d.slope||0)+'" id="slope"></label><label>Direction <input type="range" min="-180" max="180" value="'+(d.bearing||0)+'" id="bearing"></label><b id="incline"></b>';
  e.innerHTML=html;
  function reading(){
   if($('reading')&&t.kind==='landform')$('reading').textContent=t.lift+' m · '+Math.round(100*t.crown)+'% flat';
@@ -861,7 +1089,7 @@ canvas.onpointerdown=e=>{
  else if(vertex>=0)kind='vertex';
  else if(op==='shift'&&!e.shiftKey&&!e.button)kind='shift';
  else if(levelDraw)kind='level';
- else if(!op&&!showOriginal&&!e.shiftKey&&!e.button){
+ else if(!op&&!showOriginal&&!e.shiftKey&&!e.button&&(!wide||scale>.3)){
   i=handle?selected:pickPiece(p,w);
   if(i>=0)kind=handle?handle.i===4?'rotate':'resize':'move';
  }else if(three&&(e.shiftKey||e.button))kind='pan';
@@ -879,7 +1107,7 @@ canvas.onpointermove=e=>{
  fingers.set(e.pointerId,p);
  if(fingers.size>1){
   const next=M.dist(...fingers.values());
-  if(pinch>0){if(three){engine.zoom(next/pinch);schedule()}else zoom(next/pinch)}
+  if(pinch>0){if(three){engine.zoom(next/pinch);followZoom(next/pinch);schedule()}else zoom(next/pinch)}
   pinch=next;return;
  }
  if(!drag||drag.id!==e.pointerId)return;
@@ -924,7 +1152,8 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=canvas.onpointercancel=e=>{
  fingers.delete(e.pointerId);
  if(!drag||drag.id!==e.pointerId)return;
- const {moved,i,kind,box,forcePan}=drag;drag=null;
+ const {moved,i,kind,box,forcePan,p:startPixel}=drag;drag=null;
+ if(!moved&&!op&&!forcePan&&e.type!=='pointercancel'&&activateMarker(startPixel))return;
  if(forcePan||kind==='orbit')return;
  if(kind==='vertex')return;
  if(i>=0||kind==='shift'){changed();return}
@@ -940,7 +1169,7 @@ canvas.onpointerup=canvas.onpointercancel=e=>{
  }else if(op){if(points.length<300){points.push(p);promptTool()}}
  else choose(-1);
 };
-canvas.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(Land.clamp(-e.deltaY*.0016,-.45,.45));if(three){engine.zoom(f,pixel(e));pieceTools();draw()}else zoom(f,pixel(e))},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(Land.clamp(-e.deltaY*.0016,-.45,.45));if(three){engine.zoom(f,pixel(e));followZoom(f);pieceTools();draw()}else zoom(f,pixel(e))},{passive:false});
 canvas.ondblclick=()=>{if(current()&&!op&&!spaceHeld&&navigation==='build')focus(current())};
 function trayDrag(button,i){
  button.onpointerdown=e=>{
@@ -1044,14 +1273,14 @@ $('guests').onchange=e=>update(()=>d.guests=Math.max(0,Math.min(5000,Math.round(
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{d.scene=b.dataset.scene;selected=d.items.findIndex(t=>d.scene==='Cinema'?t.kind==='seats'&&active(t):Sports.is(t)&&active(t));group=d.scene;displayParts();changed()});
 document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{group=b.dataset.group;displayParts();refresh()});
 bind('custom',()=>add('Site',groups.Site.length-1));bind('undo',()=>{stopTool();undo(history,future)});bind('redo',()=>{stopTool();undo(future,history)});
-function adjust(f){if(!three)return zoom(f);engine.zoom(f);pieceTools();draw()}
-bind('plus',()=>adjust(1.45));bind('minus',()=>adjust(1/1.45));bind('fit',()=>{stopTool();if(three){engine.focus(null,true);pieceTools();draw()}else fit()});
+function adjust(f){if(!three)return zoom(f);engine.zoom(f);followZoom(f);pieceTools();draw()}
+bind('plus',()=>adjust(1.45));bind('minus',()=>adjust(1/1.45));bind('fit',()=>{wide=false;stopTool();if(three){engine.focus(null,true);pieceTools();draw()}else fit()});
 bind('grid',()=>{$('grid').setAttribute('aria-pressed',grid=!grid);dirty=true;draw()});
-bind('photo',()=>{$('photo').setAttribute('aria-pressed',aerial=!aerial);dirty=true;if(!aerial)$('load').textContent='Scale plan';camera()});
+bind('photo',()=>{$('photo').setAttribute('aria-pressed',aerial=!aerial);dirty=true;if(!aerial)$('load').textContent='QLD terrain · Scale plan';camera()});
 bind('ruler',()=>{beginPlan();stopTool();op='measure';promptTool()});
 bind('finish',finish);bind('back',()=>{points.pop();promptTool()});bind('cancel',()=>{stopTool();fit()});
-bind('sources',()=>show('<h2>Map &amp; scale</h2><p>Top down is north up. In 3D you can orbit freely. <a href="https://www.data.qld.gov.au/dataset/queensland-elevation-dem-public-time-series-service">Queensland elevation time series</a>, © State of Queensland, Commonwealth of Australia and deepreef.org, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Converted to 1 m sample grids at starter sites on 12 December 2026. Capture dates and accuracy vary. Elsewhere, set a model slope. Grade estimates use a two-metre edge blend, later pads take precedence. Outside the mesh, heights clamp to the edge. Volumes are illustrative, not engineering quantities.</p><p>Free build hides all guides. Dashed mint shows a guide and yellow enables optional crossing checks. Blue shows separate parcel context. Ballow Road starts with a parcel. All other starter outlines are guesses. Blank sea replaces terrain with a flat imaginary surface, without water physics. Layers can differ in date and alignment.</p><p>Local metre grid at '+d.lat.toFixed(6)+', '+d.lon.toFixed(6)+'. Dimensions are horizontal. Site levels, setbacks and services need ground verification.</p><p><a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/4">Queensland parcel data</a> © State of Queensland (Department of Resources), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Selected parcel rings rounded and reprojected for this plan, December 2026.</p><p><a href="https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer">Public aerial basemap</a> includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) and © Planet Labs Netherlands B.V. under licence from Planet and Geoplex. <a href="https://www.data.qld.gov.au/dataset/queensland-imagery-latest-state-program-public-basemap-service">Service terms and attribution</a>. Imagery can predate 2026. The map service receives the viewed extent. Exported plans contain no imagery.</p>'));
-bind('help',()=>show('<h2>Make a club with Mozzie</h2><p>Drag empty ground to pan. Hold Space and drag anywhere, or choose Pan on a touchscreen. Choose Orbit to turn the view or drag with the right mouse button. Tap the mini map to travel. WASD moves the camera. Fit brings everything back into view. Drag the selected piece to move, use a corner to resize or the gold circle to turn it. Shift-drag to pan, scroll or pinch to zoom. Switch to Top down for a plan.</p><p>Choose Shape land and tap to place islands, dunes and hollows. Drag their corners and change the height or flat centre. Blank sea replaces the map with an imagined ocean. Restore map keeps your edits. Cinema kit drops a screen and seats anywhere. Move all shifts both sessions together.</p><p>Use Shared sand pad and change equipment below the view. Level ground creates a separate, permanent work area. Select it to raise or lower it. Pick seating in Cinema, try Follow slope or adjust each row, then use Seat view.</p><ol><li>Each site is a starting pin. In Free build, place things anywhere. Open Free build to show a guide, drag its corners or try optional checks. Map a site lets you drop a new pin without drawing an outline. Select a starting pin again to resume a saved design.</li><li>Choose Sport, Cinema or Site in the parts tray. Drag the numbered pieces. Select a piece to set exact sizes, angle and clearance. Arrow keys move 10 cm, Shift moves 1 m.</li><li>Use Measure for real distances. Dashed buffers and red alerts help spot clashes. You can still save an ambitious idea.</li><li>Switch sessions to see what stays put. Set guests and test the event. Use Save a copy to compare options in My designs.</li><li>Ask Mozzie about fit, shade, site, seating or access. Tips are calculated here from your design. No chat service or member login is needed.</li></ol><p>Indicative starting sizes are editable. Confirm court rules, access, landholder agreement and on-site measurements before relying on a plan. Drafts are stored only in this browser. Export JSON for a backup.</p><button id="more">Map sources and assumptions</button>'));
+bind('sources',()=>show('<h2>Map &amp; scale</h2><p>Top down is north up. In 3D you can orbit freely. <a href="https://www.data.qld.gov.au/dataset/queensland-elevation-dem-public-time-series-service">Queensland elevation time series</a>, © State of Queensland, Commonwealth of Australia and deepreef.org, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Sampled on 12 and 14 December 2026 at 1 m around Dunwich and the two northern starter pins, 10 m around the northern towns and 25 m for island context. Heights blend at grid edges. Sample spacing is not survey accuracy. Capture dates and accuracy vary. Elsewhere, set a model slope. Grade estimates use a two-metre edge blend, later pads take precedence. Outside the regional grid the model uses a flat fallback. Volumes are illustrative, not engineering quantities.</p><p>Free build hides all guides. Dashed mint shows a guide and yellow enables optional crossing checks. Blue shows separate parcel context. Ballow Road starts with a parcel. All other starter outlines are guesses. Blank sea replaces terrain with a flat imaginary surface, without water physics. Layers can differ in date and alignment.</p><p>Local metre grid at '+d.lat.toFixed(6)+', '+d.lon.toFixed(6)+'. Dimensions are horizontal. Site levels, setbacks and services need ground verification.</p><p><a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/4">Queensland parcel data</a> © State of Queensland (Department of Resources), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Selected parcel rings rounded and reprojected for this plan, December 2026.</p><p><a href="https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer">Public aerial basemap</a> includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) and © Planet Labs Netherlands B.V. under licence from Planet and Geoplex. <a href="https://www.data.qld.gov.au/dataset/queensland-imagery-latest-state-program-public-basemap-service">Service terms and attribution</a>. Imagery can predate 2026. The map service receives the viewed extent. Exported plans contain no imagery.</p>'));
+bind('help',()=>show('<h2>Make a club with Mozzie</h2><p>Island and Dunwich show the shared map. Tap a venue to work on it. Use Sandworm to open a 3D station or bring in a Tunnel Studio route. Export island saves the working layouts and route together.</p><p>Drag empty ground to pan. Hold Space and drag anywhere, or choose Pan on a touchscreen. Choose Orbit to turn the view or drag with the right mouse button. Tap the mini map to travel. WASD moves the camera. Fit brings everything back into view. Drag the selected piece to move, use a corner to resize or the gold circle to turn it. Shift-drag to pan, scroll or pinch to zoom. Switch to Top down for a plan.</p><p>Choose Shape land and tap to place islands, dunes and hollows. Drag their corners and change the height or flat centre. Blank sea replaces the map with an imagined ocean. Restore map keeps your edits. Cinema kit drops a screen and seats anywhere. Move all shifts both sessions together.</p><p>Use Shared sand pad and change equipment below the view. Level ground creates a separate, permanent work area. Select it to raise or lower it. Pick seating in Cinema, try Follow slope or adjust each row, then use Seat view.</p><ol><li>Each site is a starting pin. In Free build, place things anywhere. Open Free build to show a guide, drag its corners or try optional checks. Map a site lets you drop a new pin without drawing an outline. Select a starting pin again to resume a saved design.</li><li>Choose Sport, Cinema or Site in the parts tray. Drag the numbered pieces. Select a piece to set exact sizes, angle and clearance. Arrow keys move 10 cm, Shift moves 1 m.</li><li>Use Measure for real distances. Dashed buffers and red alerts help spot clashes. You can still save an ambitious idea.</li><li>Switch sessions to see what stays put. Set guests and test the event. Use Save a copy to compare options in My designs.</li><li>Ask Mozzie about fit, shade, site, seating or access. Tips are calculated here from your design. No chat service or member login is needed.</li></ol><p>Indicative starting sizes are editable. Confirm court rules, access, landholder agreement and on-site measurements before relying on a plan. Drafts are stored only in this browser. Export JSON for a backup.</p><button id="more">Map sources and assumptions</button>'));
 $('body').addEventListener('click',e=>{if(e.target.id==='more')$('sources').click()});
 $('terrain').hidden=true;displayParts();refresh();resize();new ResizeObserver(resize).observe(canvas);persist();switchView(true,true);
 })();

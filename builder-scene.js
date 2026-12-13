@@ -3,18 +3,14 @@ function clubScene(canvas,invalidate){
  const T=THREE, r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
  r.setPixelRatio(Math.min(1.7,devicePixelRatio||1));
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
- const world=new T.Scene(),cam=new T.PerspectiveCamera(44,1,.1,18000),sun=new T.DirectionalLight(0xffefce,2.12);
+ const world=new T.Scene(),cam=new T.PerspectiveCamera(44,1,.1,165000),sun=new T.DirectionalLight(0xffefce,2.12);
  const hemi=new T.HemisphereLight(0xeefaff,0xf8e1c4,1.96);world.add(hemi);
  sun.position.set(-44,68,-34);sun.castShadow=true;
  Object.assign(sun.shadow.camera,{left:-92,right:92,top:92,bottom:-92,near:1,far:235});
  sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00045;sun.shadow.normalBias=.04;world.add(sun);
  const V=T.Vector3,ray=new T.Raycaster(),tmp=new T.Object3D(),cube=new T.BoxGeometry(),round=new T.IcosahedronGeometry(.5,1);
- const mat=new T.MeshStandardMaterial({roughness:.87}),meshMat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
- const plane=new T.PlaneGeometry(1,1,220,220);plane.rotateX(-Math.PI/2);
- const surface=new T.Mesh(plane,meshMat);surface.receiveShadow=true;world.add(surface);
- const colour=new T.Color(),colourArray=new T.Float32BufferAttribute(new Float32Array(221*221*3),3);
- plane.setAttribute('color',colourArray);
- let width,height,view={x:0,z:0,yaw:.5,pitch:.76,distance:88},terrainKey='',tileKey='',display=null,texture,baseSkin,seatView=null;
+ const colour=new T.Color(),mat=new T.MeshStandardMaterial({roughness:.87});
+ let width,height,view={x:0,z:0,yaw:.5,pitch:.76,distance:88},seatView=null,piecesDirty=true;
  let land,boxes=[],balls=[],batch=[],floors=[],frame,hw,showGrid=false;
  const film=document.createElement('canvas');film.width=640;film.height=360;
  const fc=film.getContext('2d'),grad=fc.createLinearGradient(0,0,0,360);
@@ -25,49 +21,83 @@ function clubScene(canvas,invalidate){
  fc.textAlign='center';fc.fillStyle='white';fc.font='bold 28px Segoe UI';fc.fillText('S A N D Y   /   C I N E M A',320,314);
  const ft=new T.CanvasTexture(film);ft.colorSpace=T.SRGBColorSpace;
  const screenMat=new T.MeshBasicMaterial({map:ft,side:T.DoubleSide});
- // Keep the terrain and aerial centred near the camera as the user explores.
- let tile=null,travelTimer;
- function cover(){
-  if(!land||!frame)return;
-  const target=220*2**Math.max(0,Math.ceil(Math.log2(view.distance*Math.max(1,cam.aspect*.64)/165)));
-  if(tile&&tile.size===target&&Math.max(Math.abs(view.x-tile.x),Math.abs(view.z-tile.z))<target*.24)return;
-  const step=target/4;
-  tile={x:Math.round(view.x/step)*step,z:Math.round(view.z/step)*step,size:target};
-  invalidate();
+ // Neighbouring cells share their outer samples. A camera crossing a tile
+ // edge retains six of nine meshes. Textures never change the height mesh.
+ const cells=new Map(),images=new Map(),col=new T.Color(),resolution=160;
+ let mosaic='',baseKey='',groundKey='',aerialOn=false,gridOn=false,photoCount=0;
+ let tile={x:0,z:0,size:480},visibleItems=[],originalGround=false,palette,configuration;
+ const contains=([x,z],margin=0)=>Math.max(Math.abs(x-tile.x),Math.abs(z-tile.z))+margin<=tile.size/2;
+ function discard(cell){
+  clearTimeout(cell.timer);
+  world.remove(cell.mesh);cell.mesh.geometry.dispose();cell.mesh.material.dispose();
+  const map=cell.mesh.material.map;
+  if(map){
+   images.set(cell.url,map);
+   if(images.size>18){const first=images.keys().next().value;images.get(first).dispose();images.delete(first)}
+  }
  }
- function getTexture(d,info){
-  const id=[d.lon,d.lat,info.x,info.z,info.size,!!info.sea].join('/');
-  if(id===tileKey)return;
-  tileKey=id;texture?.dispose();texture=null;
-  if(info.sea)return;
-  const f=SandyModel.frame(d.lon,d.lat),project=([x,y])=>[x*111319.49079327357,6378137*Math.log(Math.tan(Math.PI/4+y*Math.PI/360))];
-  const {x,z,size}=info,q=size/2;
-  const box=[...project(f.ll([x-q,z+q])),...project(f.ll([x+q,z-q]))].map(n=>n.toFixed(3)).join(',');
-  new T.TextureLoader().load('https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage?bbox='+box+'&bboxSR=3857&imageSR=3857&size=1536,1536&adjustAspectRatio=false&format=jpg&f=image',map=>{
-   if(tileKey!==id){map.dispose();return}
-   map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());texture=map;terrainKey='';invalidate();
-  },undefined,()=>{terrainKey='';invalidate()});
+ function requestImage(cell){
+  const {x,z}=cell,q=cell.w/2,qz=cell.h/2,f=SandyModel.frame(frame.lon,frame.lat);
+  const project=([a,b])=>[a*111319.49079327357,6378137*Math.asinh(Math.tan(b*Math.PI/180))];
+  const box=[...project(f.ll([x-q,z+qz])),...project(f.ll([x+q,z-qz]))].map(n=>n.toFixed(3)).join(',');
+  const url='https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage?bbox='+box+'&bboxSR=3857&imageSR=3857&size=896,896&adjustAspectRatio=false&format=jpg&f=image';
+  cell.url=url;
+  if(images.has(url)){
+   cell.mesh.material.map=images.get(url);images.delete(url);cell.mesh.material.needsUpdate=true;
+   return;
+  }
+  cell.timer=setTimeout(()=>new T.TextureLoader().load(url,map=>{
+   if(cells.get(cell.key)!==cell){map.dispose();return}
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());
+   cell.mesh.material.map=map;cell.mesh.material.needsUpdate=true;cell.hash=null;invalidate();
+  },undefined,()=>{}),cell.x===tile.x&&cell.z===tile.z?60:260);
  }
- function updateTerrain(d,aerial,grid){
-  const tag=JSON.stringify([tileKey,d.slope,d.bearing,land.pads,land.forms,aerial&&!!texture,grid]);
-  if(terrainKey===tag)return;
-  terrainKey=tag;const attr=plane.attributes.position;
-  meshMat.map=aerial?texture||null:null;meshMat.needsUpdate=true;
-  for(let i=0;i<221*221;i++){
-   const ix=i%221,iz=Math.floor(i/221);
-   const x=tile.x+(ix/220-.5)*tile.size,z=tile.z+(iz/220-.5)*tile.size;
-   const h=land.ground(x,z),delta=h-land.natural(x,z);
+ function makeCell(key,x,z,size,w,h){
+  const plane=new T.PlaneGeometry(1,1,resolution,resolution);plane.rotateX(-Math.PI/2);
+  plane.setAttribute('color',new T.BufferAttribute(new Float32Array(plane.attributes.position.count*3),3));
+  const mesh=new T.Mesh(plane,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  mesh.receiveShadow=true;world.add(mesh);
+  const cell={key,x,z,size,w,h,mesh};cells.set(key,cell);return cell;
+ }
+ function paintCell(cell){
+  if(cell.hash===groundKey)return;
+  cell.hash=groundKey;
+  const plane=cell.mesh.geometry,attr=plane.attributes.position,colours=plane.attributes.color,photo=cell.mesh.material.map;
+  for(let i=0;i<attr.count;i++){
+   const ix=i%(resolution+1),iz=Math.floor(i/(resolution+1));
+   const x=cell.x+(ix/resolution-.5)*cell.w,z=cell.z+(iz/resolution-.5)*cell.h;
+   const edited=land.forms.length||land.pads.length;
+   const h=land.ground(x,z),delta=edited?h-land.natural(x,z):0;
    attr.setXYZ(i,x,h,z);
    if(land.sea){
-    if(h<=.005)colour.setHSL(.515+.01*Math.sin(z*.31),.67,.35+.018*Math.sin(z*2+x*.28+Math.sin(x*.5))+.02*Math.sin(x*.2+z*.16),T.SRGBColorSpace);
-    else colour.set(h<.12?'#9df4e7':h<.45?'#fff7db':h<2.8?'#f0cc83':'#92c87f');
-   }else if(Math.abs(delta)>.04)colour.set(delta<0?'#ff9677':'#7ff4f7').multiplyScalar(meshMat.map?2.1:1);
-   else if(meshMat.map)colour.setScalar(.87);
-   else colour.setHSL(.39,.27,.48+.04*Math.cos(h*3.14),T.SRGBColorSpace);
-   if(grid&&(ix%10===0||iz%10===0))colour.multiplyScalar(1.34);
-   colourArray.setXYZ(i,colour.r,colour.g,colour.b);
+    if(h<=.005)col.setHSL(.515+.01*Math.sin(z*.31),.67,.35+.018*Math.sin(z*2+x*.28+Math.sin(x*.5))+.02*Math.sin(x*.2+z*.16),T.SRGBColorSpace);
+    else col.set(h<.12?'#9df4e7':h<.45?'#fff7db':h<2.8?'#f0cc83':'#92c87f');
+   }else if(Math.abs(delta)>.04)col.set(delta<0?'#ff9677':'#7ff4f7').multiplyScalar(photo?2.1:1);
+   else if(photo)col.setScalar(.87);
+   else if(h<0)col.set('#308895');
+   else col.setHSL(.39,.26,.45+.03*Math.cos(h*3.14)+Math.min(.17,h*.001),T.SRGBColorSpace);
+   if(gridOn&&(ix%10===0||iz%10===0))col.multiplyScalar(1.25);
+   colours.setXYZ(i,col.r,col.g,col.b);
   }
-  attr.needsUpdate=colourArray.needsUpdate=true;plane.computeVertexNormals();plane.computeBoundingSphere();
+  attr.needsUpdate=colours.needsUpdate=true;plane.computeVertexNormals();plane.computeBoundingSphere();
+ }
+ function cover(){
+  const next=SandyWorld.tiles(frame,view,cam.aspect),centre=next[0],key=baseKey+'/'+centre.key;
+  if(key!==mosaic){
+   const keep=new Set(next.map(c=>baseKey+'/'+c.key));
+   for(const [id,c] of cells)if(!keep.has(id)){discard(c);cells.delete(id)}
+   mosaic=key;tile={x:centre.x,z:centre.z,size:centre.size*3};
+   for(const c of next){
+    const id=baseKey+'/'+c.key;
+    if(cells.has(id))continue;
+    const cell=makeCell(id,c.x,c.z,c.size,c.width,c.height);
+    if(aerialOn&&!land.sea)requestImage(cell);
+   }
+   piecesDirty=true;
+  }
+  photoCount=0;
+  for(const cell of cells.values()){paintCell(cell);if(cell.mesh.material.map)photoCount++}
+  if(piecesDirty){buildPieces();piecesDirty=false}
  }
  function point(t,u,v){const a=t.a*Math.PI/180;return [t.x+u*Math.cos(a)-v*Math.sin(a),t.y+v*Math.cos(a)+u*Math.sin(a)]}
  function block(t,u,v,y,w,h,l,color,sphere=false){
@@ -172,15 +202,20 @@ function clubScene(canvas,invalidate){
   else b(0,0,ht+.55,w,1.1,h,pal[k]);
  }
  function sync(d,info,shown,config,pal,aerial,grid,original){
-  if(!frame||frame.lon!==d.lon||frame.lat!==d.lat)tile=null;
-  tile??={x:info.x,z:info.z,size:info.size};
-  land=info;frame=d;getTexture(d,{...tile,sea:info.sea});updateTerrain(d,aerial,grid);
+  land=info;frame=d;aerialOn=aerial;gridOn=grid;
+  visibleItems=shown;originalGround=original;palette=pal;configuration=config;piecesDirty=true;
+  baseKey=[d.lon,d.lat,!!info.sea,aerial].join('/');
+  groundKey=JSON.stringify([baseKey,d.slope,d.bearing,land.pads,land.forms,grid]);
+ }
+ function buildPieces(){
   for(const f of floors){world.remove(f);f.geometry.dispose();if(f.material!==screenMat)f.material.dispose()}
   for(const m of batch){world.remove(m);m.dispose()}
   floors=[];batch=[];boxes=[];balls=[];
-  if(!original)shown.forEach(t=>facility(t,config(t),pal,d.scene));
+  if(!originalGround)for(const t of visibleItems){
+   if(contains([t.x,t.y],Math.hypot(t.w,t.h)/2))facility(t,configuration(t),palette,frame.scene);
+  }
   install(boxes,cube);install(balls,round);
-  const night=d.scene==='Cinema';sun.intensity=night?1.32:2.07;hemi.intensity=night?1.68:1.89;
+  const night=frame.scene==='Cinema';sun.intensity=night?1.32:2.07;hemi.intensity=night?1.68:1.89;
   r.setClearColor(night?0x345369:0xafdadc);
  }
  function resize(w,h){
@@ -217,14 +252,17 @@ function clubScene(canvas,invalidate){
   seatView={eye:[x,base+rise*(n-1)+1.24,z],look:[screen.x,land.ground(screen.x,screen.y)+1.25+screen.w*9/32,screen.y]};
  }
  function render(){
+  cover();
   if(seatView){cam.position.set(...seatView.eye);cam.lookAt(...seatView.look)}
   else{
    const {x,z,pitch,yaw,distance}=view,radius=distance*Math.cos(pitch),y=land.ground(x,z);
    cam.position.set(x+Math.sin(yaw)*radius,y+distance*Math.sin(pitch),z+Math.cos(yaw)*radius);
    cam.lookAt(x,y+.65,z);
   }
+  const near=Math.max(.1,seatView ? .01 :view.distance*.0008);
+  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
   cam.updateMatrixWorld();r.render(world,cam);
-  clearTimeout(travelTimer);if(!seatView)travelTimer=setTimeout(cover,230);
+
  }
  function project([x,z],y=land.ground(x,z)+.18){
   const v=new V(x,y,z).project(cam);
@@ -243,8 +281,8 @@ function clubScene(canvas,invalidate){
  function orbit(dx,dy){seatView=null;view.yaw-=dx*.009;view.pitch=Land.clamp(view.pitch+dy*.007,.13,1.54)}
  function relocate([x,z],scale){
   seatView=null;
-  view.x=Land.clamp(x,-3000,3000);view.z=Land.clamp(z,-3000,3000);
-  if(scale)view.distance=Land.clamp(height/(.808*scale),5,10000);
+  view.x=Land.clamp(x,-44000,44000);view.z=Land.clamp(z,-54000,54000);
+  if(scale)view.distance=Land.clamp(height/(.808*scale),5,72000);
  }
  function pan(dx,dy){
   const dist=view.distance/height*.808,co=Math.cos(view.yaw),si=Math.sin(view.yaw);
@@ -253,7 +291,7 @@ function clubScene(canvas,invalidate){
  }
  function zoom(f,p){
   seatView=null;
-  const next=Land.clamp(view.distance/f,5,10000);
+  const next=Land.clamp(view.distance/f,5,72000);
   if(p){
    const [x,z]=worldAt(p),step=1-next/view.distance;
    if(Math.hypot(x-view.x,z-view.z)<view.distance*2)
@@ -266,6 +304,7 @@ function clubScene(canvas,invalidate){
   ray.setFromCamera({x:p[0]/width*2-1,y:1-p[1]/height*2},cam);
   let nearest=Infinity,index=-1;
   frame.items.forEach((t,i)=>{
+   if(!contains([t.x,t.y]))return;
    if(t.use!=='Both'&&t.use!==frame.scene&&!(frame.scene==='Cinema'&&t.shared))return;
    const size=({house:3.7,shade:3,food:3,wc:3,screen:t.w*9/16+1.5,tree:6,booth:3,shed:3})[t.kind]||0;
    if(size===0&&t.kind!=='seats')return;
@@ -279,5 +318,5 @@ function clubScene(canvas,invalidate){
   });
   return index;
  }
- return {relocate,pose:()=>({...view,scale:height/(.808*view.distance)}),centre:()=>[view.x,view.z],sync,resize,render,focus,project,worldAt,orbit,pan,zoom,aim,hit,exit:()=>seatView=null,eye:()=>!!seatView,photo:()=>!!texture};
+ return {relocate,pose:()=>({...view,scale:height/(.808*view.distance)}),centre:()=>[view.x,view.z],sync,resize,render,focus,project,worldAt,orbit,pan,zoom,aim,hit,exit:()=>seatView=null,eye:()=>!!seatView,contains,photo:()=>photoCount>0};
 }

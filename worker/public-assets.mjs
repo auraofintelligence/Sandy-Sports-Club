@@ -700,6 +700,8 @@ export const PUBLIC_FILES=Object.freeze([
  "club-builder.css",
  "club-builder.js",
  "builder-heights.js",
+ "builder-region.js",
+ "builder-world.js",
  "builder-land.js",
  "builder-three.js",
  "builder-scene.js",

@@ -1,7 +1,69 @@
+// Fixed map grids shared by every pin. Heights use geographic coordinates,
+// independent of the current camera, tile index and site-specific metre frame.
+const SandyTerrain=(()=>{
+ const decoded=new WeakMap(),R=6378137,rad=Math.PI/180;
+ function prepare(grid){
+  if(decoded.has(grid))return decoded.get(grid);
+  const {lon,lat,w,h,step,unit,data}=grid,bytes=atob(data),samples=new Int16Array(w*h);
+  let i=0,value=0;
+  for(let j=0;j<samples.length;j++){
+   if(j%w===0)value=0;
+   let n=bytes.charCodeAt(i++);
+   if(n===255)n=bytes.charCodeAt(i++)+256*bytes.charCodeAt(i++);
+   value+=(n&1)?-(n+1)/2:n/2;samples[j]=value;
+  }
+  if(i!==bytes.length)throw Error('Elevation grid size mismatch');
+  const q=1-.00669437999014*Math.sin(lat*rad)**2;
+  const dx=step*Math.sqrt(q)/Math.cos(lat*rad),dy=dx*q/(1-.00669437999014);
+  const layer={lon,lat,step,unit,samples,w,h,dx,dy,y:R*Math.asinh(Math.tan(lat*rad))};
+  decoded.set(grid,layer);return layer;
+ }
+ function sample(m,u,v){
+  const i=Math.min(m.w-2,Math.floor(u)),j=Math.min(m.h-2,Math.floor(v));
+  const k=j*m.w+i,tx=u-i,ty=v-j,a=m.samples;
+  return ((1-ty)*(a[k]*(1-tx)+a[k+1]*tx)+ty*(a[k+m.w]*(1-tx)+a[k+m.w+1]*tx))/m.unit;
+ }
+ function region(d){
+  if(typeof SandyRegion==='undefined')return null;
+  const f=SandyModel.frame(d.lon,d.lat),dx=f.xy([d.lon+1,d.lat])[0],dz=f.xy([d.lon,d.lat-1])[1];
+  const layers=SandyRegion.map(prepare).slice().reverse();
+  // Retain the fine grids at Amity and Point Lookout inside the northern tile.
+  for(const i of [2,3]){
+   const [,,lon,lat]=sandySites[i];
+   if(!decoded.has(sandySites[i])){
+    const bytes=atob(SandyHeights[i]),b=new DataView(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer);
+    const q=1-.00669437999014*Math.sin(lat*rad)**2,x=Math.sqrt(q)/Math.cos(lat*rad);
+    decoded.set(sandySites[i],{lon,lat,step:1,w:221,h:221,unit:100,dx:x,dy:x*q/(1-.00669437999014),y:R*Math.asinh(Math.tan(lat*rad)),samples:Int16Array.from({length:221*221},(_,j)=>b.getInt16(j*2,true))});
+   }
+   layers.unshift(decoded.get(sandySites[i]));
+  }
+  function read(x,z,resolution=false){
+   const lon=d.lon+x/dx,lat=d.lat-z/dz,y=R*Math.asinh(Math.tan(lat*rad));
+   let weight=1,height=0;
+   for(const m of layers){
+    const u=(lon-m.lon)*R*rad/m.dx+(m.w-1)/2,v=(m.y-y)/m.dy+(m.h-1)/2;
+    const edge=Math.min(u,v,m.w-1-u,m.h-1-v);
+    if(edge<0)continue;
+    if(resolution)return m.step;
+    const a=Math.min(1,edge/12);
+    height+=sample(m,u,v)*weight*a;
+    if(a===1)break;
+    weight*=1-a;
+   }
+   return resolution?0:height;
+  }
+  const spacing=(x,z)=>read(x,z,true);
+  if(!spacing(0,0))return null;
+  if(d.base<0&&d.slope)return null;
+  return {x:0,z:0,size:220,measured:true,height:read,spacing};
+ }
+ return {region};
+})();
 // Metres east and south. Heights stay separate from the editable plans.
 const Land = (()=>{
  const cache=[],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function source(d){
+  const region=SandyTerrain.region(d);if(region)return region;
   const f=SandyModel.frame(d.lon,d.lat);
   for(let i=0;i<sandySites.length;i++){
    const [,,lon,lat]=sandySites[i], [x,z]=f.xy([lon,lat]);
