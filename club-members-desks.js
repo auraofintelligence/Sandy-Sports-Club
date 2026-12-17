@@ -63,9 +63,9 @@ export function setupMembersDesks({api,esc:e,status,showDesk,getIdentity}){
  function packs(){
   const {members=[]}=data,n=members.length,has=f=>members.filter(f).length;
   const row=(label,done,total,hint)=>'<li><div><strong>'+e(label)+'</strong><span>'+e(hint)+'</span></div><span class="ops-pill '+(done===total?'ops-green':'ops-amber')+'">'+done+' of '+total+'</span></li>';
-  return '<p class="mt-help">Every new member is walked through these when they join. The numbers show how many have finished each step.</p>'+
+  return '<p class="mt-help">Mozzie walks every new member through these on My Clubhouse when they join: picture, sports, the members list (optional) and the blue tick at a Session. The numbers show how many have finished each step.</p>'+
    '<ul class="md-checklist">'+row('Account and welcome',n,n,'Created instantly when they join.')+row('Picture chosen',has(m=>m.profile?.picture),n,'Required before the members area opens.')+
-   row('Profile filled in',has(m=>(m.profile?.sports||[]).length||m.profile?.bio),n,'Sports, availability and a short bio.')+row('In the members directory',has(m=>m.profile?.directoryVisible),n,'Their choice. Off by default.')+
+   row('Sports ticked',has(m=>(m.profile?.sports||[]).length),n,'Their sports, on My profile.')+row('In the members directory',has(m=>m.profile?.directoryVisible),n,'Their choice. Off by default.')+
    row('Blue tick (ID sighted)',has(m=>m.idCheck),n,'Done in person by the committee.')+'</ul>'+
    '<h4>What they get</h4><ul class="md-plain"><li>Their own profile and avatar, and the members directory</li><li>The calendar, with RSVPs and an .ics download</li><li>Member prices in the store, plus 10% off in their birthday month</li><li>Film Club, if they tick it on their profile</li><li>Child profiles for their kids, through the guardian gateway</li></ul>'+
    '<div class="ops-actions"><a class="md-btn" href="/member-home.html?demo=1">Preview the members area</a><a class="md-btn ghost" href="/webmaster-members.html">Members &amp; onboarding</a></div>';
