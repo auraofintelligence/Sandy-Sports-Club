@@ -115,3 +115,15 @@ test('scheduled job runs the batch every 15 minutes',async t=>{
  const out=await Promise.all(waits);assert.deepEqual(out[0],{skipped:'email_not_configured'});
  assert.equal(matches({film:false,verified:true,sports:[],helping:[],town:'',region:''},'film',{}),false);
 });
+
+test('a new member gets one welcome email from Mozzie, and a failed send never blocks the join',async()=>{
+ const {welcomeText,sendWelcome}=await import('../worker/welcome.mjs');
+ const w=welcomeText({name:'Kim',username:'kim1'});
+ assert.match(w.subject,/you’re in/);assert.match(w.text,/G’day Kim/);assert.match(w.text,/member-home\.html/);assert.match(w.text,/Your username: kim1/);
+ assert.ok(!/password/i.test(w.text),'never puts a password in email');
+ const sent=[];const env={SANDY_MAIL_FROM:'alerts@sandysportsclub.com',SANDY_NOTIFY_EMAIL:{send:async m=>{sent.push(m)}}};
+ assert.equal((await sendWelcome(env,{to:'kim@example.com',name:'Kim',username:'kim1'})).state,'sent');
+ assert.equal(sent.length,1);assert.equal(sent[0].to,'kim@example.com');assert.equal(sent[0].from.email,'alerts@sandysportsclub.com');
+ assert.equal((await sendWelcome({SANDY_MAIL_FROM:'a@b.c',SANDY_NOTIFY_EMAIL:{send:async()=>{throw new Error('not on Workers Paid')}}},{to:'kim@example.com',username:'kim1'})).state,'failed');
+ assert.equal((await sendWelcome({},{to:'kim@example.com',username:'kim1'})).state,'not_configured');
+});

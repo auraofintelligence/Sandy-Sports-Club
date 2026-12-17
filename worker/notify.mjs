@@ -94,10 +94,10 @@ export function due(frequency,lastIso,ms,hasUrgent){
  if(frequency==='monthly'){const d=new Date(Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),1));return last<at7(d)}
  return false;
 }
-async function sendEmail(env,{to,subject,text}){
+export async function sendMemberEmail(env,{to,subject,text}){
  const from=env.SANDY_MAIL_FROM;
  try{
-  if(typeof env.SANDY_NOTIFY_EMAIL?.send==='function'){await env.SANDY_NOTIFY_EMAIL.send({to,from:{email:from,name:'Sandy Sports'},subject,text});return true}
+  if(typeof env.SANDY_NOTIFY_EMAIL?.send==='function'){await env.SANDY_NOTIFY_EMAIL.send({to,from:{email:from,name:'Mozzie at Sandy Sports'},subject,text});return true}
   const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.SANDY_RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:'Sandy Sports <'+from+'>',to:[to],subject,text})});
   return r.ok;
  }catch{return false}
@@ -122,7 +122,7 @@ export async function processNotifications(env,ms=Date.now(),{limit=80}={}){
   const lines=send.map(i=>'- '+(i.kind==='cancelled'?'Cancelled: ':i.kind==='urgent'?'Change: ':'')+i.title);
   const subject=send.length===1?'Sandy Sports: '+(send[0].kind==='cancelled'?'Cancelled: ':'')+send[0].title:'Sandy Sports: '+send.length+' new things in My Clubhouse';
   const text=['Hi from Sandy Sports,','',(send.length===1?'There is something new':'There are '+send.length+' new things')+' for you in My Clubhouse:','',...lines,'','Open My Clubhouse: '+origin+'/member-home.html#notices','','Change how often we email you: '+origin+'/member-home.html#profile','Sandy Sports Club (proposed), Minjerribah'].join('\n');
-  if(!await sendEmail(env,{to:r.email,subject:subject.slice(0,150),text}))continue;
+  if(!await sendMemberEmail(env,{to:r.email,subject:subject.slice(0,150),text}))continue;
   await db.batch([db.prepare(`UPDATE club_notify_queue SET state='emailed',done_utc=? WHERE id IN (${send.map(()=>'?').join(',')})`).bind(at,...send.map(i=>i.id)),
    db.prepare('INSERT INTO club_notify_prefs(account_id,frequency,urgent,last_emailed_utc,updated_utc) VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET last_emailed_utc=excluded.last_emailed_utc').bind(r.account_id,r.frequency,r.urgent_ok,at,at)]);
   sent++;

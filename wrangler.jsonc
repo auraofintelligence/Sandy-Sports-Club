@@ -63,6 +63,9 @@
     {
       "name": "SANDY_ALERT_EMAIL",
       "destination_address": "sbt4183@gmail.com"
+    },
+    {
+      "name": "SANDY_NOTIFY_EMAIL"
     }
   ],
   "triggers": {

@@ -36,7 +36,9 @@ test('an instant join sends the owner one alert with place and pathway, no perso
  const mail=mockMail(t),f=setup(t);
  const res=await f.request(null,'/api/join','POST',person(1,{alsoPathway:'Committee nomination',recordingConsent:true}));
  assert.equal(res.status,201,await res.clone().text());
- assert.equal(mail.length,1);assert.deepEqual(mail[0].to,['sbt4183@gmail.com']);
+ // Two emails: the owner alert, then the new member's own welcome email.
+ assert.equal(mail.length,2);assert.deepEqual(mail[0].to,['sbt4183@gmail.com']);
+ assert.deepEqual(mail[1].to,['joiner1@example.test']);assert.match(mail[1].subject,/you’re in/);assert.match(mail[1].text,/fictional\.joiner1/);assert.ok(!mail[1].text.includes('fictional-pass'));
  assert.equal(mail[0].subject,'New founding member joined: Dunwich (Goompi)');
  assert.match(mail[0].text,/Also put their hand up for: Committee nomination/);
  assert.match(mail[0].text,/club-admin\.html#people/);
@@ -47,7 +49,7 @@ test('a failed owner alert never blocks a join',async t=>{
  const mail=mockMail(t,{ok:false}),f=setup(t);
  const res=await f.request(null,'/api/join','POST',person(2));
  assert.equal(res.status,201);assert.ok(res.headers.get('set-cookie'));
- assert.equal(mail.length,1);assert.equal(f.count('club_people',"source='online-join'"),1);
+ assert.equal(mail.length,2);assert.equal(f.count('club_people',"source='online-join'"),1);
  assert.equal(f.count('club_join_alerts',"state='failed'"),1);
 });
 test('with no mail provider the join still works and records the alert as not configured',async t=>{
