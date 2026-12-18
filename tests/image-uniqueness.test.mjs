@@ -12,7 +12,8 @@ import {createHash} from 'node:crypto';
 import {join,extname} from 'node:path';
 import {PUBLIC_FILES} from '../worker/public-assets.mjs';
 const root=new URL('..',import.meta.url).pathname;
-const BRAND=new Set(['assets/sandy-original-logo.png','assets/sandy-original-icon.png','assets/mozzie.webp','favicon.png','favicon.ico']);
+// Mozzie is the club mascot: like the logo, his still and his moving buzz can appear on more than one page (home page, new-member welcome).
+const BRAND=new Set(['assets/sandy-original-logo.png','assets/sandy-original-icon.png','assets/mozzie.webp','assets/mozzie-buzz.webp','favicon.png','favicon.ico']);
 const IMG=/\.(webp|png|jpe?g|gif|avif)$/i;
 const base=f=>f.replace(/-\d+w(?=\.[a-z]+$)/i,'');
 const manifest=JSON.parse(readFileSync(join(root,'tests/image-manifest.json'),'utf8'));

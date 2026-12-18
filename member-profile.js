@@ -24,12 +24,14 @@ function fill(){
   groups[key]=choiceGroup($(id),{name:key,options:list,presets:presets[key],selected:profile[key]});
  for(const key of ['filmMember','directoryVisible','showTown','shareContact'])form.elements[key].checked=profile[key];
 }
+// Tell Mozzie's welcome steps (member-welcome.js) what the member has done so far.
+const changed=()=>document.dispatchEvent(new CustomEvent('sandy-profile-changed',{detail:profile}));
 async function savePicture(choice,statusEl){
  statusEl.textContent='Saving…';
  try{
   const r=await api('/api/member/picture','POST',choice);profile=r.profile;photoUrl=r.photoUrl;
-  statusEl.textContent='Saved.';showPicture();
-  if(document.body.classList.contains('needs-picture')){document.body.classList.remove('needs-picture');$('picture-step').hidden=true;loadDirectory();loadRoster()}
+  statusEl.textContent='Saved.';showPicture();changed();
+  if(document.body.classList.contains('needs-picture')){document.body.classList.remove('needs-picture');$('picture-step').hidden=true;loadDirectory();loadRoster();document.getElementById('mozzie-tour')?.scrollIntoView({block:'start'})}
  }catch(error){statusEl.textContent=error.message}
 }
 function showPicture(){$('profile-picture').src=pictureSrc(profile.picture,photoUrl&&photoUrl+'?v='+profile.version);
@@ -74,7 +76,7 @@ async function load(){
    $('picture-step').scrollIntoView({block:'start'});
   }
   $('directory-sport').insertAdjacentHTML('beforeend',options.sports.map(s=>'<option>'+safe(s)+'</option>').join(''));
-  fill();if(profile.picture){loadDirectory();loadRoster()}
+  fill();changed();if(profile.picture){loadDirectory();loadRoster()}
  }catch(error){form.hidden=true;$('profile-status').textContent=error.message;form.insertAdjacentHTML('beforebegin','<p>'+safe(error.message)+'</p>')}
 }
 form.addEventListener('submit',async event=>{
@@ -83,7 +85,7 @@ form.addEventListener('submit',async event=>{
   ({profile}=await api('/api/member/profile','POST',{version:profile.version,bio:d.get('bio'),skillLevel:d.get('skillLevel'),sports:groups.sports.value(),availability:groups.availability.value(),
    crewSkills:groups.crewSkills.value(),helping:groups.helping.value(),filmMember:form.elements.filmMember.checked,directoryVisible:form.elements.directoryVisible.checked,
    showTown:form.elements.showTown.checked,shareContact:form.elements.shareContact.checked}));
-  fill();$('profile-status').textContent='Saved.';loadDirectory();loadRoster();
+  fill();changed();$('profile-status').textContent='Saved.';loadDirectory();loadRoster();
  }catch(error){$('profile-status').textContent=error.message}
 });
 $('profile-preview-button').addEventListener('click',()=>{
