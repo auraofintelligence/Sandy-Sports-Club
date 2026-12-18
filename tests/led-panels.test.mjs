@@ -18,7 +18,8 @@ test('the coastal guide and its teaching aids are accessible from all three page
  }
  assert.match(html,/IEC 60068-2-52/);
  assert.match(html,/IP65 for the front/);
- assert.doesNotMatch(html,/[\u2013\u2014]|\bUSD\b/);
+ for(const code of [8211,8212])assert.ok(!html.includes(String.fromCharCode(code)));
+ assert.doesNotMatch(html,/\bUSD\b/);
 });
 test('both pitches and five layouts give consistent picture, mass and power figures',()=>{
  const ids=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(([,id])=>[id,{}]));

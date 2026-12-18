@@ -674,12 +674,13 @@ button.danger{border-color:#b33a22;color:#9b2c1a}
 .reason .tag{font-size:.72rem;letter-spacing:.09em;font-weight:800;color:#c2410c}
 .currency-note{display:block;grid-column:1/-1;font-size:.82rem;line-height:1.45;color:#425b68;margin-top:.45rem}
 #screen-costs .currency-note{margin-bottom:1rem}
-#screen-costs .card-grid {grid-template-columns:repeat(5,minmax(0,1fr));margin-block:1.4rem}
-#screen-costs .inner {padding:1rem}
-#screen-costs .inner strong {color:#075d60;font-size:1.08rem;display:block}
-#screen-costs .inner .tag {white-space:normal}
-#screen-costs .card h3 {font-size:clamp(1.25rem,2vw,1.75rem)}
+.screen-table{overflow-x:auto;margin-block:1.4rem;border-radius:14px;background:white;color:#102d40}
+.screen-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.screen-table caption{background:#102d40;color:white;text-align:left;padding:.9rem 1rem;font-weight:700}
+.screen-table :is(th,td){text-align:right;padding:.8rem 1rem;white-space:nowrap;border-bottom:1px solid #cce2df}
+.screen-table tr th:first-child{text-align:left}
+.screen-table thead,.screen-table tbody tr:first-child{background:#e6f6f3}
+.screen-table td:last-child{color:#075d60;font-weight:750}
+@media(max-width:620px){.screen-table :is(th,td){padding:.65rem .35rem;font-size:.83rem}.screen-table td:last-child{white-space:normal}}
 #screen-costs summary {cursor:pointer;font-weight:750;padding-block:1rem}
 #combined-total {font-size:clamp(1.6rem,3.5vw,3.5rem);overflow-wrap:anywhere}
-@media(max-width:1050px){#screen-costs .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#screen-costs .card-grid{grid-template-columns:1fr}}
