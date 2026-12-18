@@ -51,6 +51,7 @@ function openPrivateInvitation(){
  panel.scrollIntoView({block:'start'});
 }
 openPrivateInvitation();
+if(location.hash==='#club-showcase-panel')document.getElementById('club-showcase-panel').open=true;
 submit('club-login','/api/auth/login',true);
 submit('club-activate','/api/auth/activate');
 submit('club-recover','/api/auth/recover');

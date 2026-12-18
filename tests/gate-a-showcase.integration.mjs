@@ -50,6 +50,13 @@ test('owner previews use actual role permissions on all desks and private routes
   assert.equal(session.identity.role,effective);assert.equal(session.readOnly,true);assert.equal(session.synthetic,true);
   assert.notEqual(session.identity.id,actors[effective].id);
   assert.equal(session.canSwitchView,true);
+  const directory=(await call('/api/site-map',cookies,'GET',undefined,context)).data;
+  assert.equal(directory.mode,'walkthrough');
+  assert.deepEqual(directory.sheets,[]);
+  assert.equal(directory.manageStock,false);
+  assert.ok(!directory.pages.some(k=>['store-admin','session-builder','webmaster-members','member-card'].includes(k)));
+  assert.equal(directory.pages.includes('club-admin'),effective!=='member');
+  await call('/cheat-sheet-webmaster.html',cookies,'GET',undefined,context,404);
   for(const desk of SUITE_DESKS){
    const allowed=desk.roles.includes(effective);
    await call('/api/suite/'+desk.key,actors[effective].cookie,'GET',undefined,undefined,allowed?200:403);
@@ -100,6 +107,12 @@ test('standalone showcase never opens real storage; stale, tampered and mixed co
  assert.equal(session.viewMode,'showcase');assert.equal(session.canSwitchView,false);assert.equal(session.readOnly,true);
  assert.equal((await call('/api/accounts',cookie,'GET',undefined,session.viewContext,200,noLive)).data.accounts.length,STAFF.length);
  assert.equal((await call('/api/people',cookie,'GET',undefined,session.viewContext,200,noLive)).data.total,1);
+ const directory=(await call('/api/site-map',cookie,'GET',undefined,session.viewContext,200,noLive)).data;
+ assert.equal(directory.mode,'walkthrough');
+ assert.deepEqual(directory.sheets,[]);
+ assert.ok(directory.pages.includes('club-admin')&&directory.pages.includes('member-home'));
+ assert.ok(directory.desks.some(d=>d.href.endsWith('/ready-setco')));
+ assert.equal(directory.manageStock,false);
  const mixed=cookie+'; '+owner;
  const rows=await call('/api/records',mixed,'GET',undefined,session.viewContext,200,noLive);
  assert.doesNotMatch(JSON.stringify(rows.data),/LIVE PRIVATE SENTINEL/);

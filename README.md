@@ -80,11 +80,11 @@ The Clubhouse lists 33 desks (`committee-desks.js`), including domain-specific d
 | Area | Structured desks |
 | --- | --- |
 | Committee governance | Committee notices, officer to-do lists, newsletter desk, officer handover, meetings and minutes, AGM preparation, documents and register, membership automations |
-| Partnerships and events | Ready SETCO requests, sport/film/community events, fundraising and collections, club assets and loans, sponsors and supporters, grant register, results/prizes/sponsors |
+| Partnerships and events | Ready SET Co-op requests, sport/film/community events, fundraising and collections, club assets and loans, sponsors and supporters, grant register, results/prizes/sponsors |
 | Finance and safeguards | Shop/stock/prices, member ages and safeguards |
 | Membership operations | Membership and volunteer applications, return and renewal planning, member packs, types and numbers, member notices and delivery, birthday offers, email awaiting delivery |
 | Sports and production | Sports and coaching calendar, venue/court/screen bookings, volunteers and event roles, film/media programme, external connections and approvals |
-| Staff and venue | Staff and rosters: hiring, pay rates, credentials, rosters, duty manager logs, timesheets, venue spaces and bookings, payroll export and employer set-up (club or Ready SETCO) |
+| Staff and venue | Staff and rosters: hiring, pay rates, credentials, rosters, duty manager logs, timesheets, venue spaces and bookings, payroll export and employer set-up (club or Ready SET Co-op) |
 
 The committee interface provides direct tool links, role-specific desk navigation, editing and review history, assisted minutes and newsletter drafts, checklists and CSV/Markdown/ICS exports where implemented.
 
@@ -119,7 +119,7 @@ The staff module (`worker/staff.mjs`, `work-ui.js`) assumes a future licensed cl
 
 - Rosters check for a duty manager, RSA on the bar, blue cards, food safety and first aid; function shifts link to bookings.
 - Duty manager open-up/close-up logs and handover notes.
-- Timesheets are approved by a manager, corrections keep their history, and approved hours export as CSV for STP payroll software (club employees and Ready SETCO placements in separate files). Records are kept 7 years.
+- Timesheets are approved by a manager, corrections keep their history, and approved hours export as CSV for STP payroll software (club employees and Ready SET Co-op placements in separate files). Records are kept 7 years.
 - Tax file numbers, bank, super and card numbers are not stored on the site; credentials record kind, expiry and who sighted them.
 - Venue spaces and bookings run enquiry → held → confirmed → completed, with clash checks including set-up and pack-down. The public enquiry form is gated by `SANDY_VENUE_ENQUIRIES` (disabled).
 
@@ -133,7 +133,7 @@ Sandy uses the core PLFC Day/Week/Month planning architecture with a sport, film
 - Public holidays, planned event lead-ins, recaps, annual event imports and spontaneous additions; tentative dates must remain clearly identified.
 - Production format and placement guidance for YouTube, Facebook, Instagram, TikTok and the proposed Straddie Noticeboard distribution pathway.
 - Shared authenticated settings, individual post edits, performance import records, officer/Webmaster attribution, versioned history and conflict checks.
-- Shared brainstorming records, production briefs, proposed Ready SETCO work requests, review states and published-link records.
+- Shared brainstorming records, production briefs, proposed Ready SET Co-op work requests, review states and published-link records.
 
 No automatic posting, SMS, ad purchase, external commission or publication approval is triggered by generating a plan. The production handoff is a proposal until authorised by the relevant organisation.
 
@@ -155,7 +155,7 @@ The goal is equivalent useful club capability, not a one-to-one copy of fishing 
 | Club communication | Shared notices, newsletter and email-queue drafts, internal help and Social Studio; automatic email delivery, full publication lifecycle, birthday codes and calendar sync remain outstanding |
 | Member participation | Sports, volunteering and film interests; deeper registrations, results, member interaction and safeguarding workflows still need development |
 | Records and access | Server checks on dedicated APIs; consistent cross-workspace record-level authorisation, restricted-record isolation, review and backup/restore testing remain essential |
-| External connections | Proposed Ready SETCO briefs and publication links; actual partner acceptance, agreements and external service activation not implemented |
+| External connections | Proposed Ready SET Co-op briefs and publication links; actual partner acceptance, agreements and external service activation not implemented |
 | Private documents and media | Record metadata and local exports; private binary document storage, managed recording storage and media lifecycle remain unfinished |
 
 Do not enable real membership, sensitive records, invitations to prospective officers or formal approvals solely because the interface resembles PLFC. Keep existing authorisation gates until the owner has accepted the relevant functionality.
@@ -222,8 +222,8 @@ Follow [backend operations](backend/README.md) for the existing deployment. Do n
 ## Related projects and ownership
 
 - [Point Lookout Fishing Club](https://github.com/auraofintelligence/PLFC-members-club): reference architecture and comparison, separate club and records.
-- [Ready SETCO](https://ready-setco.auraofintelligence.workers.dev/) (Ready Sustainable Employment and Training Cooperative): proposed co-op to make employment, volunteering, training and compliance simple for island clubs, not-for-profits, community groups and businesses; potential media/service collaboration, not a contracted provider.
-- [Ready SETCO hyperlocal media](https://auraofintelligence.github.io/ready-set-co-op-hyperlocal-media/): related production planning.
+- [Ready SET Co-op](https://readysetco-op.com/) (Ready Sustainable Employment and Training Cooperative): proposed co-op to make employment, volunteering, training and compliance simple for island clubs, not-for-profits, community groups and businesses; potential media/service collaboration, not a contracted provider.
+- [Ready SET Co-op hyperlocal media](https://auraofintelligence.github.io/ready-set-co-op-hyperlocal-media/): related production planning.
 - [Straddie Noticeboard Network](https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/): separate public information platform and potential distribution channel.
 - [Ballow Road Sand & Screen Hub](https://auraofintelligence.github.io/ballow-road-sand-screen-hub/): related proposed facility and place research.
 

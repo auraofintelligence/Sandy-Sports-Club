@@ -103,7 +103,7 @@ test('private Sandy clubhouse pages show the real favicon and island project lin
  const home=read('../club-admin.html'),login=read('../club-login.html'),member=read('../member-home.html');
  for(const html of [home,login,member])assert.ok(html.includes('href="/favicon.png" type="image/png"'), 'favicon link missing');
  for(const url of [
-  'https://ready-setco.auraofintelligence.workers.dev/',
+  'https://readysetco-op.com/',
   'https://auraofintelligence.github.io/minjerribah-screen-media-network/',
   'https://straddie-noticeboard-cloudflare.auraofintelligence.workers.dev/',
   'https://auraofintelligence.github.io/strange-but-true/index.html'
@@ -117,7 +117,7 @@ test('PLFC committee room desks are available as real shared drafts with attribu
  const labels=['Committee notices','To-do lists','Newsletter desk','Social Studio','Officer handover',
   'Meetings and minutes','Events and run sheets','Club assets and loans','Sponsors and supporters','Grant register',
   'Results, prizes and sponsors','Member age and permissions','AGM jobs','Applications',
-  'Invite returning members','Membership automations','Ready SETCO decisions','Documents','Manage club access',
+  'Invite returning members','Membership automations','Ready SET Co-op decisions','Documents','Manage club access',
   'Shop, stock and prices'];
  for(const label of labels)assert.ok(menu.includes("label:'"+label+"'"),label);
  assert.ok(html.includes('id="club-committee"'));

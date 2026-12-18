@@ -79,7 +79,7 @@
    ['Send it yourself',"Copy the link or prepare the email, then send it privately. The officer chooses their password. Preparing the email does not send it."]
   ]},
   {key:'projects',title:'Connected island projects',href:'/how-it-works.html',steps:[
-   ['Meet the neighbours',"Look for Ready SETCO, Straddie Noticeboards, the Minjerribah Screen Media Network and Strange But True. Different projects, useful connections. An island is good at those."],
+   ['Meet the neighbours',"Look for Ready SET Co-op, Straddie Noticeboards, the Minjerribah Screen Media Network and Strange But True. Different projects, useful connections. An island is good at those."],
    ['Follow a project link',"Open its own site to see the work and how to take part. Each project has its own decisions. Sharing a jetty doesn't mean sharing the keys."],
    ['Find who does what',"Open How the club works for the people, roles and steps behind Sandy. No need to chase me through every page. Ha! You'd be here all arvo."]
   ]}

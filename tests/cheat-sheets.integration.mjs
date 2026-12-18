@@ -66,7 +66,7 @@ test('the sheet mechanism lets further sheets slot in later, with the Webmaster 
  assert.deepEqual(sheetMenu('webmaster').map(s=>s.key),['webmaster','secretary','treasurer','president']);
  const wrangler=JSON.parse(read('wrangler.jsonc'));
  assert.ok(wrangler.assets.run_worker_first.includes('/cheat-sheet*'),'the Worker must run before the static asset is served');
- const ignore=read('.assetsignore');
+ const ignore=read('.assetsignore').replaceAll('\r','');
  for(const file of ['cheat-sheet-webmaster.html','cheat-sheet.css','cheat-sheets.js']){assert.ok(PUBLIC_FILES.includes(file),file);assert.ok(ignore.includes('!/'+file+'\n'),file)}
 });
 

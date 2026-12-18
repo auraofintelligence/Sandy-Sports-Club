@@ -64,7 +64,7 @@ test('Film Club page: sprite icons, calendar, kit and island network links',()=>
  assert.doesNotMatch(page,/fc-weeks|PROPOSED SUMMER SEASON|Saturday 5 December|Friday 29 January/);
  assert.match(page,/href="\/donate\.html#screen-costs">Equipment and funding plan/);
  assert.match(page,/href="\/led-panels\.html#coast"/);
- for(const s of ['minjerribah-screen-media-network','straddie-noticeboard-cloudflare','ready-setco','film-club-documentary-builders','straddie-content-assets-kit','davinci-resolve-automations'])assert.ok(page.includes(s),s);
+ for(const s of ['minjerribah-screen-media-network','straddie-noticeboard-cloudflare','readysetco-op.com','film-club-documentary-builders','straddie-content-assets-kit','davinci-resolve-automations'])assert.ok(page.includes(s),s);
  assert.match(page,/invited to make, screen, teach and lead/);assert.doesNotMatch(page,/require the relevant people to lead and approve/);
  assert.match(readFileSync(root+'site.js','utf8'),/\['film-club\.html','Film Club'\]/);
  assert.ok(memberJs.includes("'with_me'"));

@@ -15,3 +15,5 @@
 - Never use em dashes.
 - This is an Australian site. Always show prices, costs, estimates and fundraising figures in Australian dollars (AUD). Convert overseas amounts before displaying them.
 - For overseas quotes and listed prices, name the original currency in fine print beside the AUD estimate and give the date of conversion. Record the exchange rate source and its date if different. Never display the foreign amount or guess missing quote details.
+
+- Use Ready SET Co-op for Ready Sustainable Employment and Training Cooperative. Use https://readysetco-op.com/ for the partner site. Preserve existing internal record keys.

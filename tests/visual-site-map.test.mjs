@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {SITE_PAGES,ALIASES,ROLE_LABELS,ROLE_CARDS,DOORS} from '../site-map-data.js';
+import {gatedPages,SITE_PAGES,ALIASES,ROLE_LABELS,ROLE_CARDS,DOORS} from '../site-map-data.js';
 import {nextPublicSession,sessionLine} from '../home-next.js';
 import {PUBLIC_FILES,publicPath} from '../worker/public-assets.mjs';
 const root=new URL('..',import.meta.url);
@@ -26,7 +26,7 @@ test('map destinations and pictures are reviewed public assets; no private sourc
 });
 test('all page cards remain readable and navigable without client JavaScript',()=>{
  const h=read('site-map.html');
- for(const p of SITE_PAGES){assert.ok(h.includes('data-map-page="'+p.key+'"'),p.key);assert.ok(h.includes('href="/'+p.url+'"'),p.url)}
+ for(const p of SITE_PAGES){assert.ok(h.includes('data-map-page="'+p.key+'"'),p.key);assert.ok(h.includes((gatedPages.has(p.key)?'data-destination':'href')+'="/'+p.url+'"'),p.url)}
  assert.equal((h.match(/data-map-page=/g)||[]).length,SITE_PAGES.length);
  assert.match(h,/role="search"/);assert.match(h,/name="q"/);assert.match(h,/name="role"/);
  assert.match(h,/aria-live="polite"/);

@@ -46,8 +46,8 @@ const mainSectionFor = page => {
  if(['film-club.html','led-panels.html','news.html','member-film.html','committee-film.html'].includes(page))return 'film-club.html';
  if(['member-join.html','member-home.html','member-card.html','interest.html','committee-members.html','webmaster-members.html','verify-members.html'].includes(page))return 'member-home.html';
  if(['join.html','session-volunteer.html','member-crew.html','committee-requests.html'].includes(page))return 'session-volunteer.html';
- if(['places.html','facilities.html','space-planner.html','assets.html','member-equipment.html','venue-hire.html','committee-assets.html'].includes(page))return 'facilities.html';
- if(['grants.html','store.html','sponsors.html','sponsor.html','donate.html','committee-funding.html','committee-sponsors.html','store-admin.html'].includes(page))return 'store.html';
+ if(['places.html','facilities.html','club-builder.html','space-planner.html','assets.html','member-equipment.html','venue-hire.html','committee-assets.html'].includes(page))return 'facilities.html';
+ if(['grants.html','store.html','sponsors.html','sponsor.html','donate.html','committee-funding.html','committee-sponsors.html','store-admin.html','design-vote-results.html'].includes(page))return 'store.html';
  return 'how-it-works.html';
 };
 const navLink=(url,label)=>`<a href="/${url}" ${here===url?'aria-current="page"':mainSectionFor(here)===url?'data-section-active="true"':''}>${label}</a>`;
@@ -64,7 +64,7 @@ function headerAccount(kind){
  const cta=document.querySelector('.header-cta');
  if(!kind){cta?.removeAttribute('hidden');if(entry.dataset.signedIn){entry.href='/club-login.html';entry.textContent='Sign in';entry.removeAttribute('aria-label');delete entry.dataset.signedIn}return null}
  cta?.setAttribute('hidden','');entry.dataset.signedIn=kind;
- if(kind==='member'){entry.href='/member-home.html';entry.textContent='My Membership'}else{entry.href='/club-admin.html';entry.textContent='My Clubhouse'}
+ if(kind==='member'){entry.href='/member-home.html';entry.textContent='My Membership'}else{entry.href='/club-admin.html';entry.textContent='Club administration'}
  return entry;
 }
 try{const k=sessionStorage.getItem(HINT);if(k==='member'||k==='officer')headerAccount(k)}catch{}
@@ -83,7 +83,7 @@ fetch('/api/session',{credentials:'same-origin',cache:'no-store'})
     entry.append(b);entry.setAttribute('aria-label','Open My Membership, '+d.unread+' new');
    }).catch(()=>{});
   }
-  entry.setAttribute('aria-label','Open your signed-in clubhouse workspace');
+  entry.setAttribute('aria-label',kind==='member'?'Open my membership':'Open club administration');
   if(here==='club-admin.html')entry.setAttribute('aria-current','page');
   else entry.removeAttribute('aria-current');
  })

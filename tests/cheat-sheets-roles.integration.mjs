@@ -25,7 +25,7 @@ const SHEETS={
   acts:['Track grants','Keep the club assets list','Plan a fundraiser','Look after sponsors','Staff and rosters','Membership types and fees','Birthday offers','Your to-do list','Post a member notice','Answer wishes from members']},
  president:{allowed:['web','pres','vp'],title:'President cheat sheet',
   steps:['See what is coming up','Check the agenda','Check the open jobs','Record the decisions','Check the follow-ups'],
-  acts:['Plan the AGM','Staff and rosters','Hand over an office','Events and run sheets','Look after sponsors','Track grants','Ready SETCO decisions','External connections','Check applications and joins','Check the audit history']}
+  acts:['Plan the AGM','Staff and rosters','Hand over an office','Events and run sheets','Look after sponsors','Track grants','Ready SET Co-op decisions','External connections','Check applications and joins','Check the audit history']}
 };
 const page=key=>'/cheat-sheet-'+key+'.html';
 const parse=html=>{
@@ -173,7 +173,7 @@ test('the button and tab names the cards tell people to press exist on those scr
 });
 
 test('the new sheets are registered as private assets and print on one A4 page',()=>{
- const ignore=read('.assetsignore'),map=read('site-map-data.js'),css=read('cheat-sheet.css');
+ const ignore=read('.assetsignore').replaceAll('\r',''),map=read('site-map-data.js'),css=read('cheat-sheet.css');
  for(const key of Object.keys(SHEETS)){
   const file='cheat-sheet-'+key+'.html';
   assert.ok(PUBLIC_FILES.includes(file),file);assert.ok(ignore.includes('!/'+file+'\n'),file);

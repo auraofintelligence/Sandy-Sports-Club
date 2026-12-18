@@ -43,6 +43,7 @@ import {conditionsEndpoint} from './beach-conditions.mjs';
 import {outreachEndpoint} from './outreach.mjs';
 import {dbFor} from './shared.mjs';
 import {sheetAt,canSeeSheet,sheetMenu} from './cheat-sheets.mjs';
+import {mapAccess} from './map-access.mjs';
 
 const defaults={
  'Cache-Control':'no-store, private',
@@ -76,7 +77,7 @@ async function handle(req,env){
   if((asset==='/session-builder.html'||(asset==='/sessions.html'&&!await sessionsPublic(env,dbFor(env))))&&(await identityFor(req,env))?.role!=='webmaster')throw new ApiError(404,'No public file exists at this address.','not_found');
   // Role cheat sheets are private to the offices listed in cheat-sheets.mjs (the Webmaster sees all).
   const sheet=sheetAt(asset);
-  if(sheet&&!canSeeSheet((await identityFor(req,env))?.role,sheet))throw new ApiError(404,'No public file exists at this address.','not_found');
+  if(sheet&&(/(?:^|;\s*)__Host-sandy_view=/.test(req.headers.get('cookie')||'')||!canSeeSheet((await identityFor(req,env))?.role,sheet)))throw new ApiError(404,'No public file exists at this address.','not_found');
   if(!env.ASSETS?.fetch)return new Response('Static assets not configured.',{status:503,headers:defaults});
   // html_handling is "none" so /page.html is served without a redirect; clean paths like /page
   // and / reach the Worker, which serves the matching .html file.
@@ -109,6 +110,7 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/news')return publicNewsEndpoint(req,env);
  if(path==='/api/venue')return publicVenueEndpoint(req,env);
  const identity=effectiveIdentity===undefined?await identityFor(req,env):effectiveIdentity;
+ if(path==='/api/site-map'&&req.method==='GET')return respond(await mapAccess(env,identity));
  if(['/api/member/cards','/api/member/cards/export','/api/cards/access','/api/cards/lookup','/api/cards/leaderboard','/api/cards/report'].includes(path))return cardsEndpoint(req,env,path,identity);
  if(['/api/member/c-hours','/api/cards/c-hours','/api/member/recognition','/api/cards/recognition'].includes(path))return contributionsEndpoint(req,env,path,identity);
  if(path==='/api/session'||path.startsWith('/api/auth/')||path==='/api/accounts'||
@@ -123,7 +125,7 @@ async function route(req,env,path,effectiveIdentity){
  if(path==='/api/conditions')return conditionsEndpoint(req,env);
  if(path==='/api/cheat-sheets'&&req.method==='GET'){
   if(!identity)throw new ApiError(401,'Sign in to see your cheat sheets.','login_required');
-  return respond({sheets:sheetMenu(identity.role)});
+  return respond({sheets:env.SANDY_SYNTHETIC_VIEW?[]:sheetMenu(identity.role)});
  }
  if(path==='/api/committee/outreach')return outreachEndpoint(req,env,identity);
  if(path==='/api/sessions'||path==='/api/member/sessions'||path==='/api/committee/sessions')return sessionsEndpoint(req,env,path,identity);

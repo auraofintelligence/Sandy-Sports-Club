@@ -112,8 +112,8 @@ export function setupCommitteeRoom({api,esc,status,openTab,getIdentity}){
    related.append(link);
   }
   if(desk.key==='ready-setco'){
-   const link=document.createElement('a');link.href='https://ready-setco.auraofintelligence.workers.dev/';
-   link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open Ready SETCO';related.append(link);
+   const link=document.createElement('a');link.href='https://readysetco-op.com/';
+   link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open Ready SET Co-op';related.append(link);
   }
  }
  async function load(){

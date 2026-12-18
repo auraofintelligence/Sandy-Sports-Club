@@ -1,4 +1,4 @@
-// Comms and records: Newsletter, Documents, Officer handover, Message delivery, Ready SETCO requests.
+// Comms and records: Newsletter, Documents, Officer handover, Message delivery, Ready SET Co-op requests.
 // Same desk pattern. Nothing here sends email by itself: Message delivery builds the consented
 // recipient list and the text, the officer sends from their own email, then marks it sent.
 import {isReadOnlyView} from './club-view-client.js';
@@ -26,10 +26,10 @@ const CONFIG={
  'email-queue':{title:'Message delivery',help:'Messages waiting to go out. The site does not send email: it builds the list of people who agreed to be contacted and the text, you send it from your own email, then mark it sent.',noun:'message',newLabel:'Write a message',
   create:['subject','recipientGroup','sendAfter'],labels:{subject:'Subject',recipientGroup:'Who it goes to',body:'Message',responsible:'Sent by',sendAfter:'Send on or after',consentVerified:'Only going to people who agreed to be contacted',deliveryLog:'Delivery notes'},
   line:f=>RECIPIENTS[f.recipientGroup]||f.recipientGroup,date:f=>f.sendAfter||'',stages:[['draft','Draft'],['review','Ready to send'],['completed','Sent']]},
- 'ready-setco':{title:'Ready SETCO requests',help:'Ask Ready SETCO, the proposed Ready Sustainable Employment and Training Cooperative, which aims to make employment, volunteering, training and compliance simple and stress-free for island clubs, not-for-profits, unincorporated community groups, companies, businesses and sole traders looking to grow, for help with staff, volunteers, training or compliance: what’s needed, the budget, conditions and the written agreement. Nothing is agreed until both sides accept in writing.',link:['https://ready-setco.auraofintelligence.workers.dev/','Have a look at Ready SETCO'],noun:'request',newLabel:'Write a request',
-  create:['request','service','sandyOwner','estimatedCost'],labels:{request:'What we need',service:'Kind of help',sandyOwner:'Our contact',partnerContact:'Ready SETCO contact',scope:'Exactly what is included and what is not',estimatedCost:'Budget (AUD, separate from C-Hours)',conditions:'Permits, safety and other conditions (one per line)',consentChecked:'Privacy and data-sharing limits agreed',writtenAcceptance:'Written agreement (reference and status)'},
+ 'ready-setco':{title:'Ready SET Co-op requests',help:'Ask Ready SET Co-op, the proposed Ready Sustainable Employment and Training Cooperative, which aims to make employment, volunteering, training and compliance simple and stress-free for island clubs, not-for-profits, unincorporated community groups, companies, businesses and sole traders looking to grow, for help with staff, volunteers, training or compliance: what’s needed, the budget, conditions and the written agreement. Nothing is agreed until both sides accept in writing.',link:['https://readysetco-op.com/','Have a look at Ready SET Co-op'],noun:'request',newLabel:'Write a request',
+  create:['request','service','sandyOwner','estimatedCost'],labels:{request:'What we need',service:'Kind of help',sandyOwner:'Our contact',partnerContact:'Ready SET Co-op contact',scope:'Exactly what is included and what is not',estimatedCost:'Budget (AUD, separate from C-Hours)',conditions:'Permits, safety and other conditions (one per line)',consentChecked:'Privacy and data-sharing limits agreed',writtenAcceptance:'Written agreement (reference and status)'},
   name:f=>f.request,line:f=>[f.service,f.estimatedCost?'$'+Number(f.estimatedCost).toLocaleString('en-AU'):''].filter(Boolean).join(' · '),date:()=>'',
-  stages:[['proposal','Idea'],['draft','Drafted'],['review','Sent to Ready SETCO'],['scheduled','Agreed in writing'],['completed','Done'],['rejected','Declined']]}
+  stages:[['proposal','Idea'],['draft','Drafted'],['review','Sent to Ready SET Co-op'],['scheduled','Agreed in writing'],['completed','Done'],['rejected','Declined']]}
 };
 export const RECORD_DESKS=Object.keys(CONFIG);
 
@@ -103,7 +103,7 @@ export function setupRecordsDesks({api,esc:e,status,showDesk}){
      '<p class="mt-help">Put the addresses in BCC so members can’t see each other’s emails.</p>'+(current.status!=='completed'?'<button type="button" class="rd-go" data-rd-sent'+(ro()?' disabled':'')+'>I’ve sent it: mark as sent</button>':'<p class="mt-result">Sent. See the delivery notes below.</p>'):'<p class="mt-help">Tick “Only going to people who agreed to be contacted” below to unlock sending.</p>')+'</section>';
   }
   if(key==='ready-setco'){
-   return '<section class="pd-publish"><h5>Send the request</h5><p class="mt-help">Copy it into an email to Ready SETCO. Move it to “Agreed in writing” only once both sides have accepted in writing.</p><div class="ops-actions"><button type="button" data-rd-copy="request">Copy the request</button></div></section>';
+   return '<section class="pd-publish"><h5>Send the request</h5><p class="mt-help">Copy it into an email to Ready SET Co-op. Move it to “Agreed in writing” only once both sides have accepted in writing.</p><div class="ops-actions"><button type="button" data-rd-copy="request">Copy the request</button></div></section>';
   }
   return '';
  }
@@ -180,7 +180,7 @@ export function setupRecordsDesks({api,esc:e,status,showDesk}){
   if(b.hasAttribute('data-rd-sent'))return guarded(async()=>{const n=(extra.recipients||[]).length;await save({fields:{deliveryLog:((current.fields.deliveryLog||'')+'\n'+longDate(todayBris())+': sent by email to '+n+' '+(n===1?'person':'people')+'.').trim()}},'completed');return 'Marked as sent.'});
   if(b.dataset.rdCopy==='bcc')return copy((extra.recipients||[]).join(', '),'Email addresses');
   if(b.dataset.rdCopy==='body')return copy((current.fields.subject||current.title)+'\n\n'+(current.fields.body||''),'Message');
-  if(b.dataset.rdCopy==='request'){const f=current.fields;return copy(['Request to Ready SETCO (Ready Sustainable Employment and Training Cooperative, https://ready-setco.auraofintelligence.workers.dev/) from Sandy Sports Club (proposed)','','What we need: '+(f.request||current.title),'Kind of help: '+(f.service||''),'Scope: '+(f.scope||''),f.estimatedCost?'Budget: $'+Number(f.estimatedCost).toLocaleString('en-AU')+' (separate from C-Hours)':'',lines(f.conditions).length?'Conditions:\n- '+lines(f.conditions).join('\n- '):'','Our contact: '+(f.sandyOwner||''),'','Nothing is agreed until both sides accept in writing.'].filter(x=>x!=='').join('\n'),'Request')}
+  if(b.dataset.rdCopy==='request'){const f=current.fields;return copy(['Request to Ready SET Co-op (Ready Sustainable Employment and Training Cooperative, https://readysetco-op.com/) from Sandy Sports Club (proposed)','','What we need: '+(f.request||current.title),'Kind of help: '+(f.service||''),'Scope: '+(f.scope||''),f.estimatedCost?'Budget: $'+Number(f.estimatedCost).toLocaleString('en-AU')+' (separate from C-Hours)':'',lines(f.conditions).length?'Conditions:\n- '+lines(f.conditions).join('\n- '):'','Our contact: '+(f.sandyOwner||''),'','Nothing is agreed until both sides accept in writing.'].filter(x=>x!=='').join('\n'),'Request')}
  });
  return {
   async open(k){key=k;cfg=CONFIG[k];spec=SUITE_BY_KEY[k];current=null;root.hidden=false;root.textContent='Loading…';await refresh();root.querySelector('#rd-desk-title')?.focus({preventScroll:true})},

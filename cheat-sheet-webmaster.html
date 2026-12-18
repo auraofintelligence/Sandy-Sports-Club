@@ -5,7 +5,7 @@
 <script defer src="/site.js"></script><script defer src="/cheat-sheets.js"></script>
 </head><body><div data-site-header></div><main id="main" class="cheat-page"><article class="sheet" data-sheet="webmaster">
 <header class="sheet-head"><div><p class="eyebrow">MY CLUBHOUSE · CHEAT SHEET · WEBMASTER ONLY</p><h1>Webmaster cheat sheet</h1><p class="sheet-lead">Your most common jobs, one tap from the real screen. Tap any card to open it.</p></div>
-<p class="sheet-tools"><a class="button outline" href="/club-admin.html">My Clubhouse</a> <button type="button" class="button coral" data-print>Print or save as PDF</button></p></header>
+<p class="sheet-tools"><a class="button outline" href="#walkthrough">Database &amp; walkthrough guide</a> <a class="button outline" href="/club-admin.html">My Clubhouse</a> <button type="button" class="button coral" data-print>Print or save as PDF</button></p></header>
 <div class="sheet-grid">
 <section class="sheet-col" aria-labelledby="popup-h"><h2 id="popup-h">Run a pop-up session</h2><p class="sheet-sub">Work down the list. Each card opens the screen for that step.</p><ol class="sheet-list">
 <li><a class="sheet-card" href="/session-builder.html#conditions"><span class="sheet-no" aria-hidden="true">1</span><span class="sheet-body"><strong>Plan: check Conditions</strong><span class="sheet-text">Three days of weather, tides and who is free, shift by shift. Pick the beach, then the best day.</span><span class="sheet-to">/session-builder.html#conditions</span></span></a></li>
@@ -34,4 +34,26 @@
 <footer class="sheet-foot"><p><strong>Good to know.</strong> Sandy Sports is still a proposed club. Posts and outreach drafts are only drafts until you copy and send them yourself. The founding members are real people, so edit a record rather than starting a new one.</p>
 <nav class="sheet-screens" aria-label="Screens used on this sheet"><span>Screens used:</span> <a href="/session-builder.html">Session builder</a> <a href="/sessions.html">Public Sessions page</a> <a href="/session-volunteer.html">Volunteer page</a> <a href="/club-admin.html">My Clubhouse</a></nav>
 <p class="sheet-date">Checked against the clubhouse on 11 December 2026.</p></footer>
+</article>
+<article class="sheet sheet-walk" id="walkthrough">
+<header class="sheet-head"><div><p class="eyebrow">Webmaster only · Sandy Sports Club</p>
+<h2>Show Sandy to another club</h2><p class="sheet-lead">Two databases, one set of screens. Always check the banner before sharing your screen.</p></div>
+<p class="sheet-tools"><a class="button outline" href="/site-map.html">Site map</a><button type="button" class="button coral" data-print-guide>Print this guide</button></p></header>
+<div class="sheet-grid">
+<section class="sheet-col"><h2>Which database am I using?</h2>
+<h3>Club records</h3><p><code>DB</code> connects to <code>sandy-sports-clubhouse</code>. Your normal sign-in uses an active account and its assigned office. Keep names, member cards, stock records and reports off a shared screen.</p>
+<h3>Walkthrough and role previews</h3><p><code>SANDY_SHOWCASE_DB</code> connects to <code>sandy-sports-clubhouse-showcase</code>. Example people and records are fictional. Changes are blocked. An expired or unavailable view is a reason to stop the demo.</p>
+<h3>Rehearse privately</h3><p>In <a href="/club-admin.html">Club administration</a>, use <strong>Preview a role</strong>. Try Treasurer and Member. Check that different tools appear. Stop screen sharing before exiting a preview, as this can restore your real Webmaster session.</p>
+</section>
+<section class="sheet-col"><h2>Run a visiting club walkthrough</h2>
+<ol>
+<li>Open a separate browser profile signed out of Sandy. Share only that window.</li>
+<li>Open <a href="/club-login.html#club-showcase-panel">Private view-only Webmaster demo</a>. Enter the private access key off screen. Keep it out of links, documents and chat.</li>
+<li>Confirm the fictional, view-only banner. Start at the <a href="/site-map.html#walkthrough">walkthrough map</a>. Show an event, a roster and the member preview. Explain who would approve changes.</li>
+<li>Ask which services they need, who owns the records and who should see each item. Collect no member lists during a demo.</li>
+<li>Stop sharing, exit the view and close the separate profile. If the banner disappears or real data appears, stop immediately.</li>
+</ol></section></div>
+<footer class="sheet-foot"><h3>Planning a Ready SET Co-op installation</h3>
+<p><a href="https://readysetco-op.com/">Ready Sustainable Employment and Training Cooperative</a> is the proposed island partner. Give each organisation its own access rules, data boundary, test records, recovery plan and named administrator. Agree exactly what may be shared before connecting services.</p>
+<p><strong>Post-quantum planning.</strong> List where the system uses encryption and signatures, ask providers which protections are active, test upgrades and recovery with fictional data, and record the evidence. Two D1 databases alone cannot establish post-quantum protection. See <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST’s standards and migration resources</a>.</p></footer>
 </article></main><div data-site-footer></div></body></html>

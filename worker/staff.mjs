@@ -22,13 +22,13 @@ export const AREAS={manage:'Management',bar:'Bar',kitchen:'Kitchen',coaching:'Co
 export const KINDS={full_time:'Full time',part_time:'Part time',casual:'Casual',contractor:'Contractor (invoices the club)',volunteer:'Volunteer (unpaid)'};
 export const PAID=['full_time','part_time','casual'];
 // Who employs them. If the club gets going it could employ its own people, or a committee decision
-// could hand some or all of it to Ready SETCO (Ready Sustainable Employment and Training Cooperative,
-// https://ready-setco.auraofintelligence.workers.dev/), the proposed co-op for employment, volunteering, training and compliance. The
+// could hand some or all of it to Ready SET Co-op (Ready Sustainable Employment and Training Cooperative,
+// https://readysetco-op.com/), the proposed co-op for employment, volunteering, training and compliance. The
 // decision, and which of them it is, is recorded on the set-up list; until then nobody can be
 // marked as placed. Whoever places workers needs a Queensland labour hire licence.
-export const EMPLOYERS={club:'The club employs them',provider:'Placed by Ready SETCO (they’d employ and pay them)'};
-export const VETTED={club:'We sighted it',provider:'Pre-vetted by Ready SETCO'};
-export const PROVIDER_DEFAULT='Ready SETCO';
+export const EMPLOYERS={club:'The club employs them',provider:'Placed by Ready SET Co-op (they’d employ and pay them)'};
+export const VETTED={club:'We sighted it',provider:'Pre-vetted by Ready SET Co-op'};
+export const PROVIDER_DEFAULT='Ready SET Co-op';
 export const AWARDS={clubs:'Registered and Licensed Clubs Award [MA000058]',other:'Another award (checked with Fair Work)',none:'Award free (checked with Fair Work)',na:'Not an employee'};
 // Credentials: kind and expiry only. No card numbers or copies.
 export const CREDS={blue_card:'Blue card',rsa:'RSA (responsible service of alcohol)',rmlv:'RMLV (licensed venue managers)',approved_manager:'Approved manager (liquor)',fss:'Food safety supervisor',food_handler:'Food handler training',first_aid:'First aid',coach:'Coaching accreditation'};
@@ -37,7 +37,7 @@ export const DUTY_CLOSE={cashup:'Cash-up done and locked away',barlock:'Bar lock
 // Employer set-up list, in plain words, with where to check.
 export const SETUP=[
  ['abn','The club is incorporated and has an ABN','https://www.business.gov.au/registrations/register-for-an-australian-business-number-abn'],
- ['labourhire','If we bring Ready SETCO in to place staff: check its Queensland labour hire licence on the register, and write down who does what','https://www.labourhire.qld.gov.au/licensing'],
+ ['labourhire','If we bring Ready SET Co-op in to place staff: check its Queensland labour hire licence on the register, and write down who does what','https://www.labourhire.qld.gov.au/licensing'],
  ['paygw','Registered for PAYG withholding with the ATO, before the first pay','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/before-you-hire-your-first-worker','provider'],
  ['stp','Payroll software that reports to the ATO through Single Touch Payroll each payday','https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/single-touch-payroll','provider'],
  ['tfn','New staff fill in their TFN declaration in the payroll software, not on this site','https://www.ato.gov.au/forms-and-instructions/tfn-declaration','provider'],
@@ -88,7 +88,7 @@ const cents=v=>{const s=String(v??'').replace(/[$,\s]/g,'');if(s==='')return 0;i
 const noNumbers=(v,what)=>{if(/\d[\d\s-]{5,}\d/.test(v))fail(400,'Leave the number off. We only keep the '+what+', not card, licence or tax numbers.','no_numbers');return v};
 
 // The committee's decision on outsourcing: the provider's name, and whether a resolution has been made.
-export async function providerOf(db){const r=await db.prepare("SELECT * FROM club_staff_setup WHERE key='provider'").first();return {name:r?.note||'',decided:!!r?.done_utc,decidedAt:r?.done_utc||null}}
+export async function providerOf(db){const r=await db.prepare("SELECT * FROM club_staff_setup WHERE key='provider'").first();return {name:r?.note==='Ready SETCO'?PROVIDER_DEFAULT:r?.note||'',decided:!!r?.done_utc,decidedAt:r?.done_utc||null}}
 const STAFF_SQL=`SELECT s.*,p.full_name,p.preferred_name,p.email,a.username FROM club_staff s JOIN club_accounts a ON a.id=s.account_id LEFT JOIN club_people p ON p.account_id=s.account_id`;
 function staffOut(r,creds,{pay=false}={}){
  const mine=creds.filter(c=>c.staff_id===r.id).map(c=>({id:c.id,kind:c.kind,label:CREDS[c.kind]||c.kind,expiresOn:c.expires_on,current:!c.expires_on||c.expires_on>=today(),soon:!!c.expires_on&&c.expires_on>=today()&&c.expires_on<=addDays(today(),45),note:c.note,vetted:c.vetted||'club',vettedLabel:VETTED[c.vetted||'club'],sightedAt:c.sighted_utc}));
@@ -276,7 +276,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    const areas=Array.isArray(b.areas)?[...new Set(b.areas.filter(a=>a in AREAS))]:[];
    const payrollId=field(b.payrollId,40);if(/^\d{8,9}$/.test(payrollId.replace(/\s/g,'')))fail(400,'That looks like a tax file number. Use the employee ID from the payroll software instead.','tfn_refused');
    const employer=b.employer==='provider'?'provider':'club';
-   if(employer==='provider'&&!(await providerOf(db)).decided)fail(409,'Bringing Ready SETCO in is a committee call. Once the committee decides, note it on the Employer set-up tile and you can mark people as placed.','no_provider');
+   if(employer==='provider'&&!(await providerOf(db)).decided)fail(409,'Bringing Ready SET Co-op in is a committee call. Once the committee decides, note it on the Employer set-up tile and you can mark people as placed.','no_provider');
    await db.prepare('UPDATE club_staff SET position=?,areas_json=?,kind=?,award=?,level=?,rate_cents=?,payroll_id=?,is_manager=?,is_events=?,can_duty=?,started_on=?,employer=?,updated_utc=? WHERE id=?')
     .bind(field(b.position,60),JSON.stringify(areas),kind,award,field(b.level,40),PAID.includes(kind)?rate:0,payrollId,b.manager?1:0,b.events?1:0,b.canDuty||b.manager||b.events?1:0,day(b.startedOn)||p.started_on,employer,at,p.id).run();
    await audit(db,identity,'staff_save','staff',p.id,at).run();
@@ -288,7 +288,7 @@ export async function committeeStaffEndpoint(req,env,path,identity){
    await audit(db,identity,'staff_end','staff',p.id,at).run();
   }else if(action==='provider'){
    const name=field(b.name,80)||PROVIDER_DEFAULT,decided=!!b.decided;
-   if(!decided&&(await db.prepare("SELECT 1 FROM club_staff WHERE employer='provider' AND state='active'").first()))fail(409,'A few people are still marked as placed by Ready SETCO. Move them back to the club first.','provider_in_use');
+   if(!decided&&(await db.prepare("SELECT 1 FROM club_staff WHERE employer='provider' AND state='active'").first()))fail(409,'A few people are still marked as placed by Ready SET Co-op. Move them back to the club first.','provider_in_use');
    await db.prepare("INSERT INTO club_staff_setup(key,done_utc,done_by,note) VALUES('provider',?,?,?) ON CONFLICT(key) DO UPDATE SET done_utc=excluded.done_utc,done_by=excluded.done_by,note=excluded.note").bind(decided?at:null,decided?identity.id:'',name).run();
    await audit(db,identity,'staff_provider','staff','provider',at).run();
   }else if(action==='setup'){
