@@ -742,6 +742,7 @@ node_modules/
 
 # AI store demo concepts
 !/assets/store-gifts/
+/assets/store-gifts/*
 !/assets/store-gifts/club-band.webp
 !/assets/store-gifts/club-pendants.webp
 !/assets/store-gifts/club-clips.webp
@@ -754,6 +755,7 @@ node_modules/
 !/assets/store-gifts/braided.webp
 !/assets/store-gifts/club-roll.webp
 !/assets/store-demo/
+/assets/store-demo/*
 !/assets/store-demo/founding-tee.webp
 !/assets/store-demo/adult-rash-vest.webp
 !/assets/store-demo/kids-rash-vest.webp
