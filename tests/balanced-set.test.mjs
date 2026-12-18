@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {PUBLIC_FILES} from '../worker/public-assets.mjs';
-const root=new URL('..',import.meta.url).pathname;
+const root=join(import.meta.dirname,'..');
 const read=p=>readFileSync(join(root,p),'utf8');
 const set=JSON.parse(read('tools/balanced-set.json'));
 // Owner image review, 28 Nov 2026: pickleball on a hard court came off the beach tennis card,

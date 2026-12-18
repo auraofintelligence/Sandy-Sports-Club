@@ -1,7 +1,8 @@
 // Sandy Sports working demo store. The club has no bank account: no payment is taken, orders are requests only.
 // Treasurer and Webmaster manage products, stock, orders, CSV import and export; other officers can read reports.
 import {fail,json,now,id,dbFor,payload,field,requireRole,audit,STAFF,MEMBER_ADMIN,ACCESS_GROUPS} from './shared.mjs';
-import {DEMO_PRODUCTS,RETIRED_DEMO_SKUS,RETIRED_DEMO_TICKETS,PREVIOUS_DEMO_PRICES,DEMO_IMAGES} from './store-catalogue.mjs';
+import {DEMO_PRODUCTS,RETIRED_DEMO_SKUS,RETIRED_DEMO_TICKETS,PREVIOUS_DEMO_PRICES,DEMO_IMAGES,GIFT_IMAGES,GIFT_RECEIPTS} from './store-catalogue.mjs';
+import {wristbands} from './volunteer-bands.mjs';
 import {cleanPhoto,photoResponse} from './profiles.mjs';
 export const STORE_MANAGERS=ACCESS_GROUPS.money;
 export const STORE_NOTICE='Working demo store. Sandy Sports has no bank account yet, so no payment is taken and orders are requests only until further notice.';
@@ -79,6 +80,104 @@ export async function ensureStore(env,db){
    db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v7_clubhouse_fund',?)").bind(at)
   ]);
  }
+ // Seed previously opened stores too. INSERT OR IGNORE preserves custom edits.
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v8_gifts'").first()){
+  const at=now(),stmts=DEMO_PRODUCTS.flatMap((p,i)=>GIFT_IMAGES[p.sku]&&!GIFT_RECEIPTS[p.sku].perChild?[seedProduct(db,p,i,at)]:[]);
+  await db.batch([...stmts,db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v8_gifts',?)").bind(at)]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v9_stall'").first()){
+  const at=now();
+  await db.batch([
+   db.prepare("UPDATE store_products SET status='archived',version=version+1,updated_utc=? WHERE demo=1 AND sku IN ('GIFT-INFINITY','GIFT-TIGER') AND status<>'archived'").bind(at),
+   ...DEMO_PRODUCTS.filter(p=>p.sku==='GIFT-ROLL').map(p=>
+    db.prepare("UPDATE store_products SET kind='merch',price_cents=0,member_price_cents=NULL,description=?,version=version+1,updated_utc=? WHERE demo=1 AND sku=? AND kind='donation'").bind(p.description,at,p.sku)),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v9_stall',?)").bind(at)
+  ]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v10_volunteer_band'").first()){
+  const at=now(),band=DEMO_PRODUCTS.find(p=>p.sku==='GIFT-CLUB-BAND');
+  await db.batch([
+   db.prepare(`UPDATE store_products SET kind='merch',price_cents=0,member_price_cents=NULL,description=?,
+    variants_json=CASE WHEN json_array_length(variants_json)=1 AND json_extract(variants_json,'$[0].stock') IS NULL
+      THEN json_set(variants_json,'$[0].stock',40) ELSE variants_json END,version=version+1,updated_utc=?
+    WHERE sku=? AND demo=1 AND kind='donation'`).bind(band.description,at,band.sku),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v10_volunteer_band',?)").bind(at)
+  ]);
+ }
+ // Backfill unlimited or single-pack defaults once. Keep staff counts and past orders.
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v11_receipts'").first()){
+  const at=now();
+  const updates=Object.entries(GIFT_RECEIPTS).filter(([,r])=>!r.perChild&&!r.untracked).map(([sku,{received,packs,unitsPerPack}])=>
+   db.prepare(`UPDATE store_products SET variants_json=json_set(variants_json,'$[0].stock',
+    MAX(0,? - (SELECT COALESCE(SUM(COALESCE(json_extract(l.value,'$.qty'),1)),0) FROM store_orders o,json_each(o.lines_json) l
+     WHERE o.stock_applied=1 AND json_extract(l.value,'$.productId')=store_products.id
+     AND json_extract(l.value,'$.kind')='donation'))),version=version+1,updated_utc=?
+    WHERE demo=1 AND sku=? AND json_array_length(variants_json)=1 AND
+     (json_extract(variants_json,'$[0].stock') IS NULL OR
+      (? > 1 AND json_extract(variants_json,'$[0].stock')=?))`).bind(received,at,sku,packs,unitsPerPack));
+  await db.batch([...updates,db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v11_receipts',?)").bind(at)]);
+ }
+ // Pool the two loose assortments. Keep previous stock adjustments and archive the old demos.
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v13_sticker_bundle'").first()){
+  const at=now(),i=DEMO_PRODUCTS.findIndex(p=>p.sku==='GIFT-STICKERS'),bundle=DEMO_PRODUCTS[i];
+  const old=await db.prepare("SELECT sku,variants_json FROM store_products WHERE demo=1 AND sku IN ('GIFT-GAME-TIME','GIFT-LINE-ART')").all();
+  const counts=new Map(old.results.map(r=>[r.sku,JSON.parse(r.variants_json)[0]?.stock]));
+  const [game,art]=GIFT_RECEIPTS[bundle.sku].sources;
+  const stock=(counts.get('GIFT-GAME-TIME')??game.received)+(counts.get('GIFT-LINE-ART')??art.received);
+  await db.batch([
+   seedProduct(db,{...bundle,variants:[{label:bundle.name,stock}]},i,at),
+   db.prepare(`UPDATE store_products SET status='archived',version=version+1,updated_utc=?
+    WHERE demo=1 AND sku IN ('GIFT-LINE-ART','GIFT-GAME-TIME','COMM-STICKERS') AND status<>'archived'`).bind(at),
+   db.prepare(`UPDATE store_products SET price_cents=1000,version=version+1,updated_utc=?
+    WHERE demo=1 AND sku IN ('GIFT-THANK-YOU','GIFT-LOVE-VB') AND kind='donation' AND price_cents=500`).bind(at),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v13_sticker_bundle',?)").bind(at)
+  ]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v14_courts'").first()){
+  const at=now(),courts=DEMO_PRODUCTS.find(p=>p.sku==='DON-COURTS');
+  await db.batch([
+   db.prepare("UPDATE store_products SET description=?,version=version+1,updated_utc=? WHERE demo=1 AND sku=? AND description=?")
+    .bind(courts.description,at,courts.sku,'Help build lit sand courts across the three towns.'),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v14_courts',?)").bind(at)
+  ]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v15_stall'").first()){
+  const at=now();
+  await db.batch([
+   ...DEMO_PRODUCTS.filter(p=>['GIFT-ROLL','GIFT-CLUB-BAND','GIFT-STICKERS'].includes(p.sku)).map(p=>
+    db.prepare(`UPDATE store_products SET description=?,version=version+1,updated_utc=?,
+      variants_json=CASE WHEN sku='GIFT-ROLL' THEN json_set(variants_json,'$[0].stock',NULL) ELSE variants_json END
+      WHERE demo=1 AND sku=?`).bind(p.description,at,p.sku)),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v15_stall',?)").bind(at)
+  ]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v16_fund_copy'").first()){
+  const at=now(),previous=[
+   ['DON-SCREEN','Help buy modular LED panels for cinema nights and live sport.'],
+   ['DON-CLUBHOUSE','Help fund a China-made 40ft double-wing expandable prefab with air conditioning. Fit-out: one equipment store, one office/meeting room, plus a members bar/café and merch shop in the kitchen/living area. Proposed only; supplier, site, final design and landed cost are to be confirmed.']
+  ];
+  await db.batch([
+   ...previous.map(([sku,old])=>db.prepare(
+    "UPDATE store_products SET description=?,version=version+1,updated_utc=? WHERE demo=1 AND sku=? AND description=?"
+   ).bind(DEMO_PRODUCTS.find(p=>p.sku===sku).description,at,sku,old)),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v16_fund_copy',?)").bind(at)
+  ]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v17_retire_postcards'").first()){
+  const at=now();
+  await db.batch([
+   db.prepare("UPDATE store_products SET status='archived',version=version+1,updated_utc=? WHERE sku='COMM-POSTCARDS' AND demo=1 AND status<>'archived'").bind(at),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v17_retire_postcards',?)").bind(at)
+  ]);
+ }
+ if(!await db.prepare("SELECT 1 AS x FROM store_settings WHERE key='demo_v18_screen_goal'").first()){
+  const at=now();
+  await db.batch([
+   db.prepare("UPDATE store_products SET description=?,version=version+1,updated_utc=? WHERE demo=1 AND sku='DON-SCREEN' AND description=?")
+    .bind(DEMO_PRODUCTS.find(p=>p.sku==='DON-SCREEN').description,at,'Local premieres, live finals and film workshops across three towns. We’re comparing screens from 12 to 24 m wide. With 576 panels we could build one 16 × 9 m cinema or four 8 × 4.5 m screens. We’ll also seek grants and sponsors.'),
+   db.prepare("INSERT OR IGNORE INTO store_settings(key,value) VALUES('demo_v18_screen_goal',?)").bind(at)
+  ]);
+ }
  ready.add(env);
 }
 const ADDED_V4=['APP-TEE-MOZZIE'];
@@ -89,15 +188,22 @@ function seedProduct(db,p,i,at){
 const variantsOf=r=>{try{return JSON.parse(r.variants_json||'[]')}catch{return []}};
 const unitPrice=(p,variant,member)=>variant?.price!=null?variant.price:(member&&p.member_price_cents!=null?p.member_price_cents:p.price_cents);
 const availability=s=>s==null?'in':s<=0?'out':s<=LOW_STOCK?'low':'in';
+// The sticker roll is a discretionary giveaway visible only in the staff catalogue.
+const publicProduct="status='active' AND sku<>'GIFT-ROLL'";
+const freeStickers=r=>Boolean(r.demo&&r.sku==='GIFT-ROLL');
+const volunteerBand=r=>Boolean(r.demo&&r.sku==='GIFT-CLUB-BAND');
 function publicShape(r){
+ const gift=r.demo&&(r.kind==='donation'||freeStickers(r)||volunteerBand(r))?GIFT_IMAGES[r.sku]:null;
  const demoImage=r.demo?DEMO_IMAGES[r.sku]:null;
  return {id:r.id,sku:r.sku,name:r.name,category:r.category,kind:r.kind,description:r.description,price:r.price_cents,memberPrice:r.member_price_cents,
-  eventDate:r.event_date,eventTime:r.event_time,venue:r.venue,demo:!!r.demo,photoUrl:r.photo?'/api/store/photo/'+r.id+'?v='+r.version:(demoImage?.src||null),
-  photoAlt:r.photo?r.name:(demoImage?.alt||r.name),photoIsDemo:!r.photo&&Boolean(demoImage),
+  eventDate:r.event_date,eventTime:r.event_time,venue:r.venue,demo:!!r.demo,photoUrl:r.photo?'/api/store/photo/'+r.id+'?v='+r.version:(gift?.src||demoImage?.src||null),
+  photoAlt:r.photo?r.name:(gift?.alt||demoImage?.alt||r.name),photoIsDemo:!r.photo&&Boolean(demoImage),
+  ...(gift?{giftGroup:gift.group,perChild:!!GIFT_RECEIPTS[r.sku]?.perChild,onHand:variantsOf(r)[0]?.stock??null,
+   sizeMM:gift.size,photoFrame:r.photo?null:gift.frame}:{}),stallFree:freeStickers(r)||volunteerBand(r),volunteerOnly:volunteerBand(r),
   variants:variantsOf(r).map(x=>({label:x.label,price:x.price??null,availability:availability(x.stock),...(r.kind==='ticket'&&x.stock!=null&&x.stock<=20?{left:Math.max(0,x.stock)}:{})}))};
 }
 function adminShape(r){
- return {...publicShape(r),status:r.status,cost:r.cost_cents,sort:r.sort,version:r.version,updatedAt:r.updated_utc,variants:variantsOf(r).map(x=>({label:x.label,stock:x.stock??null,price:x.price??null}))};
+ return {...publicShape(r),receipt:r.demo?GIFT_RECEIPTS[r.sku]:undefined,status:r.status,cost:r.cost_cents,sort:r.sort,version:r.version,updatedAt:r.updated_utc,variants:variantsOf(r).map(x=>({label:x.label,stock:x.stock??null,price:x.price??null}))};
 }
 async function buyer(db,identity){
  if(!identity)return null;
@@ -137,6 +243,7 @@ function parseVariants(text){
 function cleanProduct(src){
  const money=(v,label,optional)=>{const s=String(v??'').trim().replace(/^\$/,'');if(!s){if(optional)return null;fail(400,label+' is needed.','invalid_product')}if(!/^\d+(\.\d{1,2})?$/.test(s))fail(400,label+' must be an amount like 29.95.','invalid_product');return cents(s)};
  const sku=field(src.sku,40).toUpperCase(),name=field(src.name,120),kind=field(src.kind,20)||'merch',status=field(src.status,20)||'draft';
+ if(['GIFT-CLUB-BAND','GIFT-ROLL'].includes(sku))fail(409,'Giveaway stock is managed separately.','managed_stock');
  if(!/^[A-Z0-9][A-Z0-9-]{1,39}$/.test(sku))fail(400,'SKU must be letters, numbers and dashes, for example APP-TEE-01.','invalid_product');
  if(name.length<2)fail(400,'Give the product a name.','invalid_product');
  if(!KINDS.includes(kind))fail(400,'Type must be merch, ticket or donation.','invalid_product');
@@ -168,12 +275,13 @@ const orderShape=o=>({id:o.id,number:o.number,name:o.name,email:o.email,phone:o.
 // Stock comes off when an order is confirmed, and goes back if a confirmed order is cancelled.
 async function moveStock(db,lines,direction){
  const byProduct=new Map();
- for(const l of lines)if(l.kind!=='donation'){const list=byProduct.get(l.productId)||[];list.push(l);byProduct.set(l.productId,list)}
+ for(const l of lines)if(l.kind!=='donation'||GIFT_RECEIPTS[l.sku]){const list=byProduct.get(l.productId)||[];list.push(l);byProduct.set(l.productId,list)}
  const writes=[];
  for(const [pid,ls] of byProduct){
   const p=await db.prepare('SELECT * FROM store_products WHERE id=?').bind(pid).first();if(!p)continue;
   const variants=variantsOf(p);let changed=false;
   for(const l of ls){
+   if(l.kind==='donation'&&(!p.demo||(GIFT_RECEIPTS[l.sku]?.perChild&&!l.children)))continue;
    const v=variants.find(x=>x.label===l.variant);if(!v||v.stock==null)continue;
    if(direction<0&&v.stock<l.qty)fail(409,'Not enough stock for '+l.name+' ('+l.variant+'): '+v.stock+' left.','insufficient_stock');
    v.stock+=direction*l.qty;changed=true;
@@ -191,12 +299,21 @@ const describe=c=>(c.kind==='percent'?c.value+'% off':'$'+(c.value/100).toFixed(
 async function price(db,identity,me,items,rawCode){
  const lines=[];let subtotal=0,donation=0;
  for(const it of (Array.isArray(items)?items.slice(0,40):[])){
-  const p=await db.prepare("SELECT * FROM store_products WHERE id=? AND status='active'").bind(field(it.productId,40)).first();
+  const p=await db.prepare(`SELECT * FROM store_products WHERE id=? AND ${publicProduct}`).bind(field(it.productId,40)).first();
   if(!p)fail(409,'An item in your cart is no longer available. Remove it and try again.','product_unavailable');
+  if(volunteerBand(p))fail(409,'Volunteer wristbands are available only at the stall.','product_unavailable');
   const variant=variantsOf(p).find(x=>x.label===field(it.variant,40));if(!variant)fail(400,'Choose a size or option for '+p.name+'.','invalid_variant');
   if(p.kind==='donation'){
-   const amount=Math.round(Number(it.amount)*100);if(!(amount>=100&&amount<=1000000))fail(400,'Donations can be $1 to $10,000.','invalid_donation');
-   donation+=amount;lines.push({productId:p.id,sku:p.sku,name:p.name,kind:p.kind,category:p.category,variant:variant.label,qty:1,unit:amount,line:amount});continue;
+   const gift=p.demo&&GIFT_RECEIPTS[p.sku];
+   const qty=gift?Number(it.qty??1):1,amount=Number(it.amount);
+   if(!Number.isSafeInteger(qty)||qty<1||qty>10)fail(400,'Choose 1 to 10 of each item per customer.','invalid_qty');
+   if(!Number.isFinite(amount)||amount<(gift?10:1)||amount>10000)
+    fail(400,gift?'Each gift requires a donation of at least $10. The maximum is $10,000 each.':'Donations can be $1 to $10,000.','invalid_donation');
+   const already=lines.filter(l=>l.productId===p.id).reduce((sum,l)=>sum+l.qty,0);
+   if(gift&&already+qty>10)fail(400,'Maximum 10 of each item per customer.','gift_limit');
+   if(gift&&variant.stock!=null&&already+qty>variant.stock)fail(409,'Not enough stock for '+p.name+'.','insufficient_stock');
+   const unit=Math.round(amount*100),line=gift?.perChild?unit:unit*qty;
+   donation+=line;lines.push({productId:p.id,sku:p.sku,name:p.name,kind:p.kind,category:p.category,variant:variant.label,qty,unit,line,...(gift?.perChild?{children:qty}:{})});continue;
   }
   const qty=Math.floor(Number(it.qty));if(!(qty>=1&&qty<=20))fail(400,'Quantities can be 1 to 20.','invalid_qty');
   if(variant.stock!=null&&variant.stock<qty)fail(409,'Only '+Math.max(0,variant.stock)+' left of '+p.name+' ('+variant.label+').','insufficient_stock');
@@ -255,11 +372,19 @@ async function report(db){
   const p=products.find(x=>x.id===l.productId);if(l.kind==='merch'&&p?.cost_cents)cost+=p.cost_cents*l.qty;
   if(l.kind==='ticket'){const k=l.name+'|'+(l.eventDate||'');const t=tickets.get(k)||{event:l.name,date:l.eventDate||'',byType:{},total:0};t.byType[l.variant]=(t.byType[l.variant]||0)+l.qty;t.total+=l.qty;tickets.set(k,t)}
  }
- const low=[],stock={units:0,retail:0,cost:0};
- for(const p of products.filter(p=>p.status==='active'&&p.kind==='merch'))for(const v of variantsOf(p)){
+ const low=[],stock={units:0,retail:0,cost:0,stallReceived:0,stallOnHand:0};
+ for(const p of products.filter(p=>p.status==='active'&&(p.kind==='merch'||(p.demo&&GIFT_RECEIPTS[p.sku])))){
+  const receipt=p.demo&&GIFT_RECEIPTS[p.sku];
+  if(receipt?.untracked||(p.demo&&DEMO_IMAGES[p.sku]&&p.kind==='merch'))continue;
+  if(receipt)stock.stallReceived+=receipt.received;
+  for(const v of variantsOf(p)){
   if(v.stock==null)continue;
-  stock.units+=v.stock;stock.retail+=v.stock*(v.price??p.price_cents);stock.cost+=v.stock*(p.cost_cents||0);
+  if(receipt)stock.stallOnHand+=v.stock;
+  stock.units+=v.stock;
+  if(p.kind==='merch')stock.retail+=v.stock*(v.price??p.price_cents);
+  stock.cost+=v.stock*(p.cost_cents||0);
   if(v.stock<=LOW_STOCK)low.push({sku:p.sku,name:p.name,variant:v.label,stock:v.stock});
+  }
  }
  const sales=live.reduce((s,o)=>s+o.subtotal_cents-o.discount_cents,0),codes=new Map();
  for(const o of live)if(o.discount_code){const c=codes.get(o.discount_code)||{code:o.discount_code,orders:0,discount:0};c.orders++;c.discount+=o.discount_cents;codes.set(o.discount_code,c)}
@@ -272,12 +397,12 @@ export async function storeEndpoint(req,env,path,identity){
  const db=dbFor(env);await ensureStore(env,db);
  const photo=path.match(/^\/api\/store\/photo\/([a-f0-9-]{36})$/);
  if(photo&&req.method==='GET'){
-  const r=await db.prepare("SELECT photo FROM store_products WHERE id=? AND photo IS NOT NULL AND (status='active' OR ?=1)").bind(photo[1],identity&&STAFF.includes(identity.role)?1:0).first();
+  const r=await db.prepare(`SELECT photo FROM store_products WHERE id=? AND photo IS NOT NULL AND ((${publicProduct}) OR ?=1)`).bind(photo[1],identity&&STAFF.includes(identity.role)?1:0).first();
   if(!r)fail(404,'Photo unavailable.','not_found');
   return photoResponse(r.photo);
  }
  if(path==='/api/store'&&req.method==='GET'){
-  const {results=[]}=await db.prepare("SELECT * FROM store_products WHERE status='active' AND (kind<>'ticket' OR event_date IS NULL OR event_date>=date('now','+10 hours')) ORDER BY sort,name").all();
+  const {results=[]}=await db.prepare(`SELECT * FROM store_products WHERE ${publicProduct} AND (kind<>'ticket' OR event_date IS NULL OR event_date>=date('now','+10 hours')) ORDER BY sort,name`).all();
   const me=await buyer(db,identity);
   return json({notice:STORE_NOTICE,bankAccount:false,paymentsEnabled:false,birthdayPercent:BIRTHDAY_PERCENT,collectionPoints:COLLECTION_POINTS,products:results.map(publicShape),
    me:me?{signedIn:true,member:me.member,birthdayMonth:me.birthday}:{signedIn:false}});
@@ -297,6 +422,7 @@ export async function storeEndpoint(req,env,path,identity){
  if(!path.startsWith('/api/committee/store/'))fail(404,'That store service does not exist.','not_found');
  const sub=path.slice('/api/committee/store/'.length),manager=()=>requireRole(identity,STORE_MANAGERS);
  requireRole(identity,MEMBER_ADMIN);
+ if(sub==='wristbands'){manager();return wristbands(req,env,db,identity)}
  if(sub==='products'&&req.method==='GET'){
   const {results=[]}=await db.prepare("SELECT * FROM store_products ORDER BY status='archived',sort,name").all();
   return json({products:results.map(adminShape),canManage:STORE_MANAGERS.includes(identity.role),notice:STORE_NOTICE});
@@ -316,7 +442,8 @@ export async function storeEndpoint(req,env,path,identity){
   const p=cleanProduct(b.product||{});
   const clash=await db.prepare('SELECT id FROM store_products WHERE sku=?').bind(p.sku).first();
   if(pid){
-   const cur=await db.prepare('SELECT version FROM store_products WHERE id=?').bind(pid).first();if(!cur)fail(404,'Product not found.','not_found');
+   const cur=await db.prepare('SELECT version,sku,demo FROM store_products WHERE id=?').bind(pid).first();if(!cur)fail(404,'Product not found.','not_found');
+   if(cur.demo&&['GIFT-CLUB-BAND','GIFT-ROLL'].includes(cur.sku))fail(409,'Giveaway stock is managed separately.','managed_stock');
    if(Number(b.version)!==cur.version)fail(409,'This product changed. Reload before saving.','conflict');
    if(clash&&clash.id!==pid)fail(409,'That SKU is already used.','sku_taken');
   }else if(clash)fail(409,'That SKU is already used. Edit the existing product instead.','sku_taken');
@@ -350,7 +477,7 @@ export async function storeEndpoint(req,env,path,identity){
   const type=new URL(req.url).searchParams.get('type')||'products';
   const headers={'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="sandy-store-'+type+'-'+now().slice(0,10)+'.csv"','Cache-Control':'no-store, private'};
   if(type==='products'){
-   const {results=[]}=await db.prepare('SELECT * FROM store_products ORDER BY sort,name').all();
+   const {results=[]}=await db.prepare("SELECT * FROM store_products WHERE NOT (demo=1 AND sku IN ('GIFT-CLUB-BAND','GIFT-ROLL')) ORDER BY sort,name").all();
    return new Response(csv([PRODUCT_COLUMNS,...results.map(r=>[r.sku,r.name,r.category,r.kind,r.status,dollars(r.price_cents),dollars(r.member_price_cents),dollars(r.cost_cents),variantsText(variantsOf(r)),r.event_date||'',r.event_time,r.venue,r.description,r.sort])]),{headers});
   }
   if(type==='orders'){

@@ -80,6 +80,9 @@
 !/facilities.html
 !/favicon.png
 !/film-club.html
+!/led-panels.css
+!/led-panels.html
+!/led-panels.js
 !/flag-football.html
 !/funding.js
 !/grants.html
@@ -737,6 +740,18 @@ node_modules/
 !/assets/rules-island-made-formats-3.webp
 
 # AI store demo concepts
+!/assets/store-gifts/
+!/assets/store-gifts/club-band.webp
+!/assets/store-gifts/club-pendants.webp
+!/assets/store-gifts/club-clips.webp
+!/assets/store-gifts/woven.webp
+!/assets/store-gifts/club-keyrings.webp
+!/assets/store-gifts/club-stickers.webp
+!/assets/store-gifts/friendship.webp
+!/assets/store-gifts/boho.webp
+!/assets/store-gifts/striped.webp
+!/assets/store-gifts/braided.webp
+!/assets/store-gifts/club-roll.webp
 !/assets/store-demo/
 !/assets/store-demo/founding-tee.webp
 !/assets/store-demo/adult-rash-vest.webp
@@ -752,8 +767,6 @@ node_modules/
 !/assets/store-demo/film-club-tee.webp
 !/assets/store-demo/film-club-tote.webp
 !/assets/store-demo/enamel-pin-set.webp
-!/assets/store-demo/sticker-pack.webp
-!/assets/store-demo/three-towns-postcards.webp
 !/assets/store-demo/courts-fund.webp
 !/assets/store-demo/screen-fund.webp
 !/assets/store-demo/container-clubhouse-40ft-members.webp

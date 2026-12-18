@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {fixture} from './d1-fixture.mjs';
-const root=new URL('..',import.meta.url).pathname;
+const root=fileURLToPath(new URL('..',import.meta.url));
 async function join(f,username){
  const res=await f.request(null,'/api/join','POST',{fullName:'Fictional '+username,email:username+'@example.test',town:'Dunwich',audienceRegion:'local',
   username,password:'sandy77',adult:true,contactConsent:true,termsAccepted:true,termsVersion:'sandy-participation-v1',gender:'female',dob:'1990-06-15'});
@@ -61,7 +62,8 @@ test('Film Club page: sprite icons, calendar, kit and island network links',()=>
  for(const k of ['phone','camera','mic','light','tripod','gimbal','drone','edit','storage','screen','sound','other','watch','live','learn','kit','share','calendar','clapper'])assert.ok(sprite.includes('id="fc-'+k+'"'),'fc-'+k);
  assert.match(page,/href="\/calendar\.html">What’s on/);
  assert.doesNotMatch(page,/fc-weeks|PROPOSED SUMMER SEASON|Saturday 5 December|Friday 29 January/);
- assert.match(page,/href="\/donate\.html">Screen fundraising plan/);
+ assert.match(page,/href="\/donate\.html#screen-costs">Equipment and funding plan/);
+ assert.match(page,/href="\/led-panels\.html#coast"/);
  for(const s of ['minjerribah-screen-media-network','straddie-noticeboard-cloudflare','ready-setco','film-club-documentary-builders','straddie-content-assets-kit','davinci-resolve-automations'])assert.ok(page.includes(s),s);
  assert.match(page,/invited to make, screen, teach and lead/);assert.doesNotMatch(page,/require the relevant people to lead and approve/);
  assert.match(readFileSync(root+'site.js','utf8'),/\['film-club\.html','Film Club'\]/);

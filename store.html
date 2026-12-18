@@ -6,21 +6,81 @@
 <link rel="stylesheet" href="/design-votes.css"><script type="module" src="/design-votes.js"></script>
 </head><body><div data-site-header></div><main class="club-app" id="main">
 <div class="store-demo-banner" role="note"><strong>Working demo store.</strong> <span id="store-notice">We don't have a bank account yet, so no money changes hands. Orders are just requests for now.</span></div>
-<div class="club-app-heading"><p class="eyebrow">SANDY SPORTS · STORE</p><h1>Club store</h1>
-<p>Club kit, beach gear, Film Club merch, event tickets and donations. Members get member prices, and 10% off in their birthday month.</p>
-<p><a id="store-jump-donations" class="button coral" href="#store-donations">Jump to donations</a></p>
-<p class="club-note">AI images show demo concepts. Merchandise prices allow for small production runs, delivery and fundraising. Designs, supplier quotes and final prices are still to be confirmed.</p></div>
-<details id="design-votes"><summary>Which designs do you like?</summary></details>
+<header class="store-coast">
+ <img src="/assets/real-straddie-aerial.webp" alt="North Stradbroke Island and the sandbanks of Moreton Bay from above" width="1280" height="720" fetchpriority="high">
+ <div>
+  <p class="eyebrow light">Sandy Sports · Minjerribah</p>
+  <h1>Club store</h1>
+  <p>Chip in for sand courts on Straddie and pick a little thank-you from the volleyball stall.</p>
+  <div class="store-links"><a class="button" href="#store-browse">Browse the stall</a><a id="store-jump-donations" href="#store-donations">Club funds ↓</a><a id="store-jump-gear" href="#gear-survey">Gear survey ↓</a><a id="store-jump-logos" href="#design-votes">Logo survey ↓</a></div>
+ </div>
+ <small><a href="https://commons.wikimedia.org/wiki/File:North_Stradbroke_Island_01.jpg">Photo by J Brew</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · cropped</small>
+</header>
+<details class="store-info"><summary>Member prices and demo designs</summary>
+ <p>The volleyball stall shows items we’ve received. Club gear prices and member discounts are estimates. The optional surveys help us work out which items to buy in bulk for a lower price.</p>
+</details>
 <div id="store-state" class="club-status" role="status">Loading…</div>
 <div class="store-layout">
- <section>
-  <div class="store-filters"><label>Show<select id="store-category"><option value="">Everything</option></select></label><label>Search<input id="store-q" type="search" maxlength="60"></label></div>
+ <section id="store-browse" aria-label="Catalogue">
+  <div class="store-filters"><label>Show<select id="store-category"><option value="">Everything</option></select></label><label>Search<input id="store-q" type="search" maxlength="60" placeholder="Search the store"></label>
+   <a class="store-cart-link" href="#store-cart">Cart <span id="cart-count">0</span></a>
+  </div>
+  <details class="store-info scale-guide" id="scale-guide" hidden>
+   <summary>Size guide · compare with a 50c coin</summary>
+   <p>Hold an Australian 50c coin against the screen and adjust the slider until the edges match. You can also use a ruler to check the 50 mm line. Reset the scale if you zoom or change screens.</p>
+   <label>Adjust scale <input type="range" min="1" max="12" step="0.01" value="3.78" id="scale-adjust"></label>
+   <div class="scale-stage">
+    <div class="scale-reference"><div class="scale-coin">50c</div><div><div class="scale-rule"></div>50 mm</div></div>
+    <div id="scale-samples"></div>
+   </div>
+   <small>Sizes marked “about” are estimates from the 50c coins in our photos. Other sizes come from the supplier. The vertical line shows the pendant length including the loop. Cord length is unknown. Designs vary.</small>
+  </details>
   <div id="store-grid" class="store-grid"></div>
+  <div id="fund-grid"></div>
+  <section id="bulk-interest" hidden aria-labelledby="bulk-title">
+   <p class="eyebrow">Fundraising idea · Expression of interest</p>
+   <h3 id="bulk-title">Would you help fund a wholesale order for the club?</h3>
+   <p>You could cover some or all of the cost of a bulk order. The club would receive the merchandise to raise funds at the stall. You wouldn’t receive any items in return.</p>
+   <form id="bulk-form">
+    <label for="bulk-range">What amount would you consider contributing (AUD)?</label>
+    <div class="bulk-controls">
+     <select name="budget" id="bulk-range" required><option value="">Choose a range</option></select>
+     <button class="button coral" type="submit">Share my interest</button>
+    </div>
+    <label class="dv-trap" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
+    <p id="bulk-privacy" class="dv-privacy">We’ll use the totals to decide which wholesale quotes to seek. The webmaster sees counts by range. A new answer replaces your last one.</p>
+    <p id="bulk-status" role="status"></p>
+   </form>
+   <small>For planning only. There’s no commitment or payment. We’d confirm a supplier quote and obtain approvals before agreeing on any donation separately. We can’t promise a tax deduction.</small>
+  </section>
+  <section id="gear-ideas" class="gear-ideas" aria-labelledby="gear-title" hidden>
+   <header><p class="eyebrow">Sample ideas only</p><h2 id="gear-title">Club gear &amp; more</h2>
+    <p>We haven’t lined up suppliers yet. Prices are estimates and these samples aren’t available to order. Tell us what you’d like so we can ask for better prices on larger orders.</p>
+   </header>
+   <details id="gear-survey" open>
+    <summary>Gear survey · What would you use?</summary>
+    <form id="gear-form">
+     <p>Pick any items and estimate how many you’d want. We’ll use the totals to compare bulk quotes. There’s no commitment to buy.</p>
+     <fieldset><legend>Choose your gear</legend><div id="gear-options"></div></fieldset>
+     <div class="gear-logo-link">
+      <label><input type="checkbox" name="attach"> Include my logo picks <span>(optional)</span></label>
+      <p id="gear-picks" aria-live="polite"></p>
+      <a href="#design-votes">Browse the logos below</a>
+     </div>
+     <label class="dv-trap" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
+     <p id="gear-privacy" class="dv-privacy">The webmaster sees totals for each item and any logos you include. A new response replaces your previous gear choices.</p>
+     <div class="gear-submit"><button class="button coral" type="submit">Send gear choices</button><span id="gear-count" aria-live="polite"></span></div>
+     <p id="gear-status" role="status"></p>
+    </form>
+   </details>
+   <details id="design-votes" open><summary>Logo survey · Which designs would you wear?</summary></details>
+   <div id="gear-grid" class="store-grid"></div>
+  </section>
   <section id="stockists" hidden><h2>Partner stockists</h2><p>Sports gear from our local partners. You buy straight from them, and the sale is theirs.</p><div id="stockist-grid" class="stockist-grid"></div></section>
  </section>
- <aside class="store-cart club-panel" aria-labelledby="cart-title">
+ <aside class="store-cart club-panel" id="store-cart" tabindex="-1" aria-label="Your cart and checkout">
   <div id="view-cart">
-   <h2 id="cart-title">Your cart</h2>
+   <h2 id="cart-title" tabindex="-1">Your cart</h2>
    <div id="cart-lines"><p>Nothing added yet.</p></div>
    <div id="cart-totals"></div>
    <button type="button" id="cart-checkout" class="button coral" disabled>Checkout</button>
@@ -47,4 +107,11 @@
   <div id="my-orders"></div>
  </aside>
 </div>
+<dialog id="store-viewer" aria-labelledby="viewer-title">
+ <form method="dialog"><h2 id="viewer-title"></h2><button type="submit" autofocus>Close</button></form>
+ <div id="viewer-photo"></div>
+ <div id="viewer-stock"></div>
+ <p id="viewer-caption"></p>
+ <small id="viewer-conversion" class="currency-note" hidden></small>
+</dialog>
 </main><div data-site-footer></div></body></html>

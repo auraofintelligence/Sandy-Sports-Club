@@ -43,7 +43,7 @@ const mainSectionFor = page => {
  if(page==='alt-home.html')return page;
  if(page.startsWith('sport-')||['sports.html','member-sports.html','member-training.html','committee-sport.html'].includes(page))return 'sports.html';
  if(['calendar.html','programme.html','sessions.html','member-calendar.html','committee-events.html','session-builder.html'].includes(page))return 'calendar.html';
- if(['film-club.html','news.html','member-film.html','committee-film.html'].includes(page))return 'film-club.html';
+ if(['film-club.html','led-panels.html','news.html','member-film.html','committee-film.html'].includes(page))return 'film-club.html';
  if(['member-join.html','member-home.html','member-card.html','interest.html','committee-members.html','webmaster-members.html','verify-members.html'].includes(page))return 'member-home.html';
  if(['join.html','session-volunteer.html','member-crew.html','committee-requests.html'].includes(page))return 'session-volunteer.html';
  if(['places.html','facilities.html','space-planner.html','assets.html','member-equipment.html','venue-hire.html','committee-assets.html'].includes(page))return 'facilities.html';

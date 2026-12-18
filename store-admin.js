@@ -12,7 +12,7 @@ async function api(path,method='GET',body){
 function tab(name){
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name?'page':'false'));
  document.querySelectorAll('[data-pane]').forEach(s=>s.hidden=s.dataset.pane!==name);
- ({orders:loadOrders,products:loadProducts,report:loadReport,codes:loadCodes}[name]||(()=>{}))();
+ ({orders:loadOrders,products:loadProducts,report:loadReport,bands:loadBands,codes:loadCodes}[name]||(()=>{}))();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 // ---------- Orders ----------
@@ -21,7 +21,7 @@ async function loadOrders(){
  $('sa-state').textContent=counts.requested+' new request(s) · '+counts.open+' open';
  $('sa-orders').innerHTML=orders.length?orders.map(o=>'<article class="member-item" data-order="'+safe(o.id)+'"><strong>#'+o.number+' · '+safe(o.name)+' <small>('+safe(o.username||'')+')</small> · '+money(o.total)+'</strong>'+
   '<span>'+safe([o.createdAt.slice(0,10),o.email,o.phone,o.collection?'Collect: '+o.collection:''].filter(Boolean).join(' · '))+'</span>'+
-  '<span>'+o.lines.map(l=>safe((l.kind==='donation'?'Donation: ':l.qty+' × ')+l.name+(l.variant?' ('+l.variant+')':'')+' '+money(l.line))).join('<br>')+'</span>'+
+  '<span>'+o.lines.map(l=>safe((l.children?l.children+(l.children===1?' child · ':' children · '):l.kind==='donation'&&!l.sku?.startsWith('GIFT-')?'Donation ':l.qty+' × ')+l.name+(l.variant?' ('+l.variant+')':'')+' '+money(l.line))).join('<br>')+'</span>'+
   (o.discount?'<span>'+safe(o.discountLabel)+': −'+money(o.discount)+'</span>':'')+(o.note?'<span>Note: '+safe(o.note)+'</span>':'')+
   '<span>'+(canManage&&!['collected','cancelled'].includes(o.status)?'<select data-status>'+ORDER.map(([v,l])=>'<option value="'+v+'"'+(v===o.status?' selected':'')+'>'+l+'</option>').join('')+'</select> <button type="button" data-save-order>Update</button> <small data-msg></small>':'<strong>'+safe(ORDER.find(x=>x[0]===o.status)[1])+'</strong>')+'</span></article>').join(''):'<p>No orders here.</p>';
 }
@@ -30,6 +30,39 @@ $('sa-orders').addEventListener('click',async e=>{
  if(!e.target.matches('[data-save-order]'))return;const el=e.target.closest('[data-order]'),msg=el.querySelector('[data-msg]');
  try{await api('/api/committee/store/orders','POST',{id:el.dataset.order,status:el.querySelector('[data-status]').value});msg.textContent='Updated.';setTimeout(loadOrders,600)}catch(error){msg.textContent=error.message}
 });
+// ---------- Private volunteer handovers ----------
+const bandPath='/api/committee/store/wristbands';
+const bandDate=value=>new Date(value).toLocaleString('en-AU',{timeZone:'Australia/Brisbane'});
+async function loadBands(){
+ if(!canManage)return;
+ const box=$('sa-bands');
+ box.textContent='Checking approved service…';
+ try{
+  const {remaining,members,issues}=await api(bandPath);
+  box.innerHTML=`<h3>${remaining} left · ${issues.length} issued</h3>
+   <p class="club-note">Registration and approved hours come from the staff roster. Shifts without a recorded volunteer role do not count automatically.</p>
+   ${members.map(m=>`<div class="cart-line"><span>${safe(m.name)} (@${safe(m.username)})</span>
+    ${m.eligible&&remaining?'<button class="button" type="button" data-issue="'+safe(m.personId)+'">Record handover</button>':m.eligible?'Eligible · No bands left':'Awaiting approved hours'}</div>`).join('')||'<p>No outstanding registered volunteers.</p>'}
+   <h3>Handover history</h3>${issues.map(i=>`<details class="store-info">
+    <summary>${safe(i.name)} (@${safe(i.username)}) · ${bandDate(i.issuedAt)} · @${safe(i.officer)}</summary>
+    <p>Issue ${safe(i.id)} · ${i.stockBefore} → ${i.stockBefore-1} left</p>
+    <p>Member ${safe(i.personId)} · Volunteer registration ${safe(i.staffId)} · Issued by ${safe(i.officerId)}</p>
+    <p>${(i.minutes/60).toFixed(2)} approved hours at issue</p>
+    <ul>${i.evidence.map(t=>`<li>${safe(t.day)} · ${safe(t.start)} to ${safe(t.finish)} · ${t.breaks} min break<br>Shift ${safe(t.shift)} · Timesheet ${safe(t.sheet)}<br>Approved by ${safe(t.approvedBy)} on ${bandDate(t.approvedAt)}</li>`).join('')}</ul>
+   </details>`).join('')||'<p>No wristbands issued.</p>'}`;
+ }catch(error){box.textContent=error.message}
+}
+$('sa-bands').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-issue]');if(!button||!canManage)return;
+ const member=button.closest('.cart-line').querySelector('span').textContent;
+ if(!confirm('Confirm you are handing one free wristband to '+member+' now.'))return;
+ button.disabled=true;
+ try{
+  await api(bandPath,'POST',{personId:button.dataset.issue,handedOver:true});
+  $('sa-band-status').textContent='Recorded one wristband for '+member+'.';
+ }catch(error){$('sa-band-status').textContent=error.message}
+ await loadBands();
+});
 // ---------- Products ----------
 const vText=vs=>vs.map(v=>v.label+(v.price!=null?'@'+dollars(v.price):'')+':'+(v.stock==null?'':v.stock)).join('|');
 async function loadProducts(){
@@ -37,8 +70,8 @@ async function loadProducts(){
  $('sa-categories').innerHTML=[...new Set(products.map(p=>p.category))].map(c=>'<option value="'+safe(c)+'">').join('');
  $('sa-products').innerHTML='<thead><tr><th></th><th>SKU</th><th>Product</th><th>Type</th><th>Status</th><th>Price</th><th>Member</th><th>Cost</th><th>Sizes / stock</th><th></th></tr></thead><tbody>'+
   products.map(p=>'<tr data-product="'+safe(p.id)+'"><td>'+(p.photoUrl?'<img src="'+safe(p.photoUrl)+'" alt="">':'')+'</td><td>'+safe(p.sku)+'</td><td>'+safe(p.name)+(p.demo?' <small>DEMO</small>':'')+(p.eventDate?'<br><small>'+safe(p.eventDate)+'</small>':'')+'</td><td>'+safe(p.kind)+'</td><td>'+safe(p.status)+'</td>'+
-   '<td>'+money(p.price)+'</td><td>'+money(p.memberPrice)+'</td><td>'+money(p.cost)+'</td><td>'+safe(p.variants.map(v=>v.label+': '+(v.stock==null?'∞':v.stock)).join(', '))+'</td>'+
-   '<td>'+(canManage?'<button type="button" data-edit>Edit</button>':'')+'</td></tr>').join('')+'</tbody>';
+   '<td>'+money(p.price)+'</td><td>'+money(p.memberPrice)+'</td><td>'+money(p.cost)+'</td><td>'+(p.receipt?.untracked?'Volunteer discretion only · Untracked':(p.receipt?'<strong>'+p.receipt.received+' received</strong> ('+(p.receipt.perChild?p.receipt.sources.map(r=>r.packs+' × '+r.unitsPerPack).join(' + '):p.receipt.packs+' × '+p.receipt.unitsPerPack)+')<br>'+(p.receipt.variableBundle?'One sticker per child.<br>':'')+'On hand · ':'')+safe(p.variants.map(v=>v.label+': '+(v.stock==null?'∞':v.stock)) .join(', ')))+'</td>'+
+   '<td>'+(canManage&&!p.volunteerOnly&&!p.receipt?.untracked?'<button type="button" data-edit>Edit</button>':'')+'</td></tr>').join('')+'</tbody>';
 }
 function openForm(p){
  editing=p;const f=$('sa-form');f.hidden=false;f.reset();$('sa-form-status').textContent='';$('sa-form-title').textContent=p?'Edit '+p.name:'New product';
@@ -111,6 +144,7 @@ $('sa-apply').addEventListener('click',()=>runImport(true));
 async function loadReport(){
  const r=await api('/api/committee/store/report'),cards=[['Orders',r.orders.total],['New requests',r.orders.byStatus.requested],['Demo sales',money(r.sales.value)],['Margin',money(r.sales.margin)],['Donations pledged',money(r.donations.total)],['Stock on hand',r.stock.units+' items'],['Stock value (retail)',money(r.stock.retail)],['Low stock lines',r.lowStock.length]];
  const tbl=(head,rows)=>'<div class="table-scroll"><table class="store-table"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(x=>'<tr>'+x.map(c=>'<td>'+safe(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'">None yet.</td></tr>')+'</tbody></table></div>';
+ cards.push(['Stall stock received',r.stock.stallReceived],['Stall stock on hand',r.stock.stallOnHand]);
  $('sa-report').innerHTML='<p class="club-note">'+safe(r.notice)+' Figures are demo requests, not money received.</p><div class="store-report">'+cards.map(([a,b])=>'<div class="club-summary-card"><strong>'+safe(b)+'</strong><span>'+a+'</span></div>').join('')+'</div>'+
   '<h3>Top sellers</h3>'+tbl(['SKU','Product','Units','Value'],r.top.map(x=>[x.sku,x.name,x.units,money(x.value)]))+
   '<h3>Event tickets</h3>'+tbl(['Event','Date','By ticket type','Total'],r.tickets.map(x=>[x.event,x.date,Object.entries(x.byType).map(([k,v])=>k+': '+v).join(', '),x.total]))+

@@ -10,6 +10,8 @@ The digital clubhouse adapts the architecture and useful workflows of the Point 
 
 ## Public language and Mozzie
 
+Follow the [mandatory site rules](AGENTS.md#mandatory-site-rules). Always use Australian spelling, never use em dashes and always show amounts in AUD. For overseas prices, note the original currency and conversion date in fine print.
+
 Public copy uses plain Australian English for children, teens and adults. Explain the action first, identify proposed activities clearly, and keep competition rules distinct from club variations. Mozzie can be cheeky and quick, with recognisable island references; jokes must leave the instruction clear. See the [language review](docs/2026-12-02-language-review.md).
 
 Sport copy is shared in `sport_rules.py`, `sport_content.py` and `sport_visuals.py`. After editing it, run `python tools/refresh-sport-guides.py`; running it again should change no files. The historical whole-site templates now write to `.preview/generated-pages` by default, so they cannot overwrite maintained public pages. Review that output before copying any page into the live site.

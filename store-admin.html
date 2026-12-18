@@ -10,12 +10,19 @@
 <div id="sa-panel" hidden>
 <nav class="store-admin-tabs" aria-label="Store admin sections">
  <button type="button" data-tab="orders" aria-current="page">Orders</button><button type="button" data-tab="products">Products</button>
+ <button type="button" data-tab="bands" data-manage hidden>Volunteer wristbands</button>
  <button type="button" data-tab="codes">Discount codes</button><button type="button" data-tab="import">Batch upload &amp; export</button><button type="button" data-tab="report">Reports</button>
 </nav>
 <section data-pane="orders" class="club-panel">
  <div class="club-form-grid"><label>Show<select id="sa-order-filter"><option value="open">Open</option><option value="requested">New requests</option><option value="">All</option><option value="collected">Collected</option><option value="cancelled">Cancelled</option></select></label></div>
  <p class="club-note">Confirming an order takes its items out of stock. Cancelling a confirmed order puts them back.</p>
  <div id="sa-orders"></div>
+</section>
+<section data-pane="bands" class="club-panel" hidden>
+ <h2>Volunteer wristbands</h2>
+ <p>One per registered member volunteer after at least 8 approved hours in total. Check the member’s identity at handover. Only approved volunteer timesheets count.</p>
+ <p id="sa-band-status" role="status"></p>
+ <div id="sa-bands"></div>
 </section>
 <section data-pane="products" class="club-panel" hidden>
  <p><button type="button" id="sa-new" class="button coral" data-manage>New product</button></p>

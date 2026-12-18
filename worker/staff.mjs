@@ -62,9 +62,11 @@ const DDL=[
  `CREATE TABLE IF NOT EXISTS club_staff_setup(key TEXT PRIMARY KEY,done_utc TEXT,done_by TEXT NOT NULL DEFAULT '',note TEXT NOT NULL DEFAULT '')`
 ];
 const ready=new WeakSet();
-async function ensureStaff(env,db){
+export async function ensureStaff(env,db){
  if(ready.has(env))return;for(const s of DDL)await db.prepare(s).run();
  const cols=async t=>new Set(((await db.prepare('PRAGMA table_info('+t+')').all()).results||[]).map(c=>c.name));
+ // Keep the engagement type when the hours were submitted, even if the member later changes roles.
+ if(!(await cols('club_timesheets')).has('service_kind'))await db.prepare("ALTER TABLE club_timesheets ADD COLUMN service_kind TEXT").run();
  if(!(await cols('club_staff')).has('employer'))await db.prepare("ALTER TABLE club_staff ADD COLUMN employer TEXT NOT NULL DEFAULT 'club'").run();
  if(!(await cols('club_staff_creds')).has('vetted'))await db.prepare("ALTER TABLE club_staff_creds ADD COLUMN vetted TEXT NOT NULL DEFAULT 'club'").run();
  await ensureNotify(env,db);await ensureVenue(env,db);ready.add(env);
@@ -333,7 +335,7 @@ export async function memberWorkEndpoint(req,env,path,identity){
    const t=await db.prepare('SELECT * FROM club_timesheets WHERE shift_id=?').bind(sh.id).first();
    if(t?.state==='approved')fail(409,'These hours are approved. Ask the manager if something’s wrong.','already_approved');
    if(t)await db.prepare("UPDATE club_timesheets SET started=?,finished=?,break_mins=?,note=?,state='submitted',updated_utc=? WHERE id=?").bind(s,f,br,field(b.note,300),at,t.id).run();
-   else await db.prepare('INSERT INTO club_timesheets(id,shift_id,staff_id,started,finished,break_mins,note,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?)').bind(id(),sh.id,meRow.id,s,f,br,field(b.note,300),at,at).run();
+   else await db.prepare('INSERT INTO club_timesheets(id,shift_id,staff_id,started,finished,break_mins,note,created_utc,updated_utc,service_kind) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id(),sh.id,meRow.id,s,f,br,field(b.note,300),at,at,meRow.kind).run();
   }else if(action==='hand-up'||action==='hand-down'){
    const sh=await db.prepare("SELECT * FROM club_shifts WHERE id=? AND state='published' AND staff_id IS NULL AND day>=?").bind(field(b.shiftId,40),today()).first();
    if(!sh)fail(404,'That shift has been filled or has gone.','not_found');

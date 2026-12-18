@@ -1,3 +1,26 @@
+// Survey choices only. The last two items have no stock or store listing.
+export const GEAR_IDEAS = {
+ 'APP-TEE-FOUND':'Founding Member tee',
+ 'APP-TEE-MOZZIE':'Minjerribah Mozzie tee',
+ 'APP-RASH-ADULT':'Adult rash vest',
+ 'APP-RASH-KIDS':'Kids’ rash vest',
+ 'APP-SINGLET':'Training singlet',
+ 'APP-HOODIE':'Sandy Sports hoodie',
+ 'APP-BUCKET':'Bucket hat',
+ 'APP-TRUCKER':'Trucker cap',
+ 'APP-VISOR':'Court visor',
+ 'GEAR-BOTTLE':'Insulated drink bottle',
+ 'GEAR-TOWEL':'Sand-free beach towel',
+ 'FILM-TEE':'Film Club tee',
+ 'FILM-TOTE':'Film Club tote bag',
+ 'FILM-PINS':'Enamel pin set',
+ 'IDEA-MAGNET':'Fridge magnet',
+ 'IDEA-APRON':'BBQ apron'
+};
+export const BULK_BUDGETS={
+ small:'Under $100',medium:'$100 to $249',large:'$250 to $499',major:'$500 to $999',
+ partner:'$1,000 or more',unsure:'I’d need to see a quote first',decline:'Not at this stage'
+};
 export const DESIGN_SETS = [
   {
     "id": "volleyball",
