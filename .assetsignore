@@ -793,6 +793,8 @@ node_modules/
 !/assets/navigation/
 /assets/navigation/*
 !/assets/navigation/sandy-nav-art-v2.webp
+!/assets/navigation/club-design.png
+!/assets/navigation/space-planner.svg
 
 !/home-next.js
 !/how-it-works.css

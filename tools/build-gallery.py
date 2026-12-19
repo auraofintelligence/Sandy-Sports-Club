@@ -52,7 +52,7 @@ def slots(html):
 def page_usage(read, pages):
     use = {}
     for p in pages:
-        if p == OUT:
+        if p in (OUT, 'site-map.html', 'alt-home.html'):  # Navigation previews have a separate uniqueness check.
             continue
         try:
             html = read(p)
@@ -231,8 +231,8 @@ def main():
     for img, (old, who, lic, what, alt) in image_plan.REAL_PHOTOS.items():
         src = image_plan.REAL_SOURCES[img]
         real.append(swap_pair(img, ', '.join(f'{p}: {l}' for p, _, l in current.get(img, [])) or img)
-                    + (''.join(f'<p class="source-note">{escape(town)} panel: {escape(subj)} by {escape(a)}, <a href="{lu}">{escape(l)}</a>, via <a href="{pg}">Wikimedia Commons</a>.</p>' for town, subj, a, l, lu, pg in image_plan.REAL_PARTS[img])
-                       + '<p class="source-note">Each photo cropped to a portrait panel, joined into one 1280 by 720 WebP, with a town name label added.</p>'
+                    + (''.join(f'<p class="source-note">{escape(town)} panel: {escape(subj)} by {escape(a)}, <a href="{lu}">{escape(l)}</a>, via <a href="{pg}">Flickr</a>.</p>' for town, subj, a, l, lu, pg in image_plan.REAL_PARTS[img])
+                       + '<p class="source-note">Each photograph was cropped and labelled. The Amity Point and Dunwich panels and the combined image are shared under CC BY-SA 2.0.</p>'
                        if img in getattr(image_plan, 'REAL_PARTS', {}) else
                        f'<p class="source-note">Photo: {escape(what)} by {escape(who)}, <a href="{src[1]}">{escape(lic)}</a>, via <a href="{src[0]}">Wikimedia Commons</a>. Cropped to 16:9 and resized to 1280 by 720 WebP.</p>'))
     body += (

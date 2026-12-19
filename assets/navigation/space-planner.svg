@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-labelledby="title desc">
+<title id="title">Four beach volleyball courts in the Space planner</title>
+<desc id="desc">Each 16 by 8 metre court has a 3 metre buffer. A 2 metre gap between zones gives an overall footprint of 46 by 30 metres.</desc>
+<defs>
+ <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#40757b" fill="none" stroke-width="1"/></pattern>
+ <g id="zone">
+  <rect width="220" height="140" rx="4" fill="#ffda90"/>
+  <rect x="30" y="30" width="160" height="80" stroke="white" stroke-width="4" fill="#edaf46"/>
+  <path d="M110 22V118" stroke="#09394d" stroke-width="5"/>
+  <circle cx="110" cy="22" r="5" fill="#09394d"/><circle cx="110" cy="118" r="5" fill="#09394d"/>
+ </g>
+</defs>
+<rect width="760" height="400" fill="#0d3b4a"/>
+<rect width="760" height="400" fill="url(#grid)"/>
+<g transform="translate(150 75)">
+ <use href="#zone"/><use href="#zone" x="240"/><use href="#zone" y="160"/><use href="#zone" x="240" y="160"/>
+ <path d="M0 -12v-20M0 -22h177m106 0H460M460 -12v-20M-15 0h-20m10 0v94m0 112v94m-10 0h20" fill="none" stroke="#b1f3df" stroke-width="3"/>
+ <g fill="white" font-family="Arial,sans-serif" font-size="30" font-weight="bold" text-anchor="middle"><text x="230" y="-13">46 m</text><text transform="translate(-16 150) rotate(-90)">30 m</text></g>
+</g></svg>

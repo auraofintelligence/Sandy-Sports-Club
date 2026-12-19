@@ -51,3 +51,6 @@
 .map-card a[data-destination]:not([href]){cursor:default;text-decoration:none}
 .map-card .map-page-link[data-destination]:not([href]){background:#edf1f1;color:#41545c;border-color:#acbfc3}
 @media(max-width:720px){.map-paths{grid-template-columns:minmax(0,1fr)}}
+/* Keep all three town labels in view, including on narrow navigation cards. */
+.map-card-cover img[src$="real-three-towns.webp"]{object-position:50% 80%}
+.sandy-next-card>img[src$="real-three-towns.webp"]{object-fit:contain;background:#102d40}

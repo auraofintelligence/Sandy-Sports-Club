@@ -17,6 +17,8 @@ export const PUBLIC_FILES=Object.freeze([
  "home-next.js",
  "how-it-works.css",
  "assets/navigation/sandy-nav-art-v2.webp",
+ "assets/navigation/club-design.png",
+ "assets/navigation/space-planner.svg",
  "alt-home.html",
  "site-map.html",
  "site-map.js",

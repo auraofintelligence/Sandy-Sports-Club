@@ -18,11 +18,13 @@ const REAL={
 test('the three towns card shows a credited real photo of each town',()=>{
  const home=read('index.html'),licence=read('LICENSE.md'),gallery=read('image-gallery.html');
  assert.ok(home.includes('<img src="/assets/real-three-towns.webp"'),'home card shows the three towns composite');
- assert.ok(home.includes('data-kind="Photos: Tanya Dedyukhina, CC BY 3.0; Pacificwizard, CC0; NJM2010, CC0"'),'every panel credited on the card');
+ assert.ok(home.includes('data-kind="Photos by King tide (CC BY 2.0), Michael Zimmer and Steve Wilson (both CC BY-SA 2.0)"'),'every panel credited on the card');
  assert.ok(!home.includes('real-straddie-aerial'),'aerial no longer on the home page');
  const sec=gallery.slice(gallery.indexOf('id="real-island"'));
  assert.ok(sec.includes('/assets/real-straddie-aerial.webp')&&sec.includes('/assets/real-three-towns.webp'),'aerial kept in the gallery as previously used');
- for(const who of ['Tanya Dedyukhina','Pacificwizard','NJM2010'])assert.ok(licence.includes(who)&&sec.includes(who),who+' credited');
+ for(const who of ['King tide','Michael Zimmer','Steve Wilson'])assert.ok(licence.includes(who)&&sec.includes(who),who+' credited');
+ const panels=['Point Lookout panel','Amity Point panel','Dunwich panel'].map(label=>sec.indexOf(label));
+ assert.ok(panels[0]>=0 && panels[0]<panels[1] && panels[1]<panels[2],'gallery follows sunrise to sunset');
 });
 test('island scenery uses credited real photographs, not AI images',()=>{
  const gallery=read('image-gallery.html'),licence=read('LICENSE.md');

@@ -452,17 +452,17 @@ REAL_PHOTOS = {
     'real-dunwich-beach-barges.webp': ('card-src-ballow-hub.webp', 'Debra Jordan', 'CC BY 3.0', 'the beach at Dunwich',
         'Photo of a wave splashing over old barge remains on the beach at Dunwich (Goompi)'),
     # Owner feedback: the aerial did not read as three towns, so the card now shows one real photo of each town.
-    'real-three-towns.webp': ('real-straddie-aerial.webp', 'Tanya Dedyukhina, Pacificwizard and NJM2010', 'CC BY 3.0 and CC0', 'Dunwich, Amity Point and Point Lookout',
-        'Three real photos side by side: Harold Walker Jetty, Dunwich; the beach at Amity Point at sunset; and the Point Lookout lighthouse, each labelled with its town name'),
+    'real-three-towns.webp': ('real-straddie-aerial.webp', 'King tide, Michael Zimmer and Steve Wilson', 'CC BY 2.0 and CC BY-SA 2.0', 'Point Lookout, Amity Point and Dunwich',
+        'Sunrise over the rocks at Point Lookout, a swimmer near the Amity Point jetty and the Dunwich jetty at sunset'),
 }
-REAL_KIND['real-three-towns.webp'] = 'Photos: Tanya Dedyukhina, CC BY 3.0; Pacificwizard, CC0; NJM2010, CC0'
+REAL_KIND['real-three-towns.webp'] = 'Photos by King tide (CC BY 2.0), Michael Zimmer and Steve Wilson (both CC BY-SA 2.0)'
 REAL_PARTS = {'real-three-towns.webp': [
-    ('Dunwich', 'Herold Walker jetty', 'Tanya Dedyukhina', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0', 'https://commons.wikimedia.org/wiki/File:Herold_Walker_jetty_-_panoramio.jpg'),
-    ('Amity Point', 'Amity Point at sunset', 'Pacificwizard', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Amity_Point_at_Sunset._North_Stradbroke_Island,_Queensland,_Australia.jpg'),
-    ('Point Lookout', 'Point Lookout lighthouse', 'NJM2010', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Point_Lookout_Stradbroke_lighthouse_2021.jpg'),
+    ('Point Lookout', 'Point Lookout Sunrise', 'King tide', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/deed.en', 'https://www.flickr.com/photos/113291808@N06/24240471933/'),
+    ('Amity Point', 'Amity Snorkel Calm', 'Michael Zimmer', 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/deed.en', 'https://www.flickr.com/photos/zayzayem/5827940969/'),
+    ('Dunwich', 'Dunwich Jetty Silhouette', 'Steve Wilson', 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/deed.en', 'https://www.flickr.com/photos/gonzocarles/3212808250/'),
 ]}
 REAL_SOURCES = {
-    'real-three-towns.webp': ('https://commons.wikimedia.org/wiki/File:Herold_Walker_jetty_-_panoramio.jpg', 'https://creativecommons.org/licenses/by/3.0'),
+    'real-three-towns.webp': ('https://www.flickr.com/photos/113291808@N06/24240471933/', 'https://creativecommons.org/licenses/by/2.0/deed.en'),
     'real-main-beach-point-lookout.webp': ('https://commons.wikimedia.org/wiki/File:View_of_Main_Beach_from_Point_Lookout_(North_Stradbroke_Island).JPG', 'https://creativecommons.org/licenses/by-sa/4.0'),
     'real-amity-point-jetty.webp': ('https://commons.wikimedia.org/wiki/File:Amity_Point_Jetty_at_Sunset._North_Stradbroke_Island,_Queensland,_Australia.jpg', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en'),
     'real-brown-lake-bummiera.webp': ('https://commons.wikimedia.org/wiki/File:Brown_Lake_-_Boumiera_(49698290361).jpg', 'https://creativecommons.org/licenses/by/2.0'),

@@ -17,3 +17,4 @@
 - For overseas quotes and listed prices, name the original currency in fine print beside the AUD estimate and give the date of conversion. Record the exchange rate source and its date if different. Never display the foreign amount or guess missing quote details.
 
 - Use Ready SET Co-op for Ready Sustainable Employment and Training Cooperative. Use https://readysetco-op.com/ for the partner site. Preserve existing internal record keys.
+- No duplicate images. Give every content placement its own picture and each navigation card a distinct visual. Check the whole site map including the eight area links. A renamed copy, crop, resize or repeated illustration tile still counts as a duplicate. Use real places and actual tool views for maps. Run the image uniqueness and visual site map tests after changes.

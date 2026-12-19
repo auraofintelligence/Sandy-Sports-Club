@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {gatedPages,SITE_PAGES,ALIASES,ROLE_LABELS,ROLE_CARDS,DOORS} from '../site-map-data.js';
@@ -59,4 +60,19 @@ test('the compact pop-up line uses released sessions and respects the existing p
  assert.equal(nextPublicSession({sessions:[s]}),null);
  assert.equal(nextPublicSession({public:true,sessions:[]}),null);
  assert.deepEqual(nextPublicSession({public:true,sessions:[s]}),{text:sessionLine(s),href:'/sessions.html'});
+});
+
+test('the eight area links and every page card have distinct rendered pictures',()=>{
+ const html=read('site-map.html');
+ const entries=[...html.matchAll(/data-map-(?:area|page)="([^"]+)"[^>]*>(?:<a [^>]+>)?(?:<img src="([^"]+)"|<svg class="sandy-art" viewBox="([^"]+)"[^>]*><image href="([^"]+)")/g)];
+ assert.equal(entries.length,DOORS.length+SITE_PAGES.length);
+ const seen=new Map();
+ for(const [,key,image,viewBox,sheet] of entries){
+  const path=(image||sheet).slice(1);
+  assert.ok(PUBLIC_FILES.includes(path),path);
+  const digest=createHash('sha256').update(readFileSync(new URL(path,root))).digest('hex');
+  const identity=digest+'/'+(viewBox||'');
+  assert.ok(!seen.has(identity),key+' repeats the picture used for '+seen.get(identity));
+  seen.set(identity,key);
+ }
 });
