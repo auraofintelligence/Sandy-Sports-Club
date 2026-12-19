@@ -1,17 +1,97 @@
-import {gatedPages,SITE_PAGES,SECTIONS,DOORS,ROLE_LABELS,pageFor} from './site-map-data.js';
-import {doorCards,esc} from './site-map-view.js';
+import {guideLoops,guideNeighbours,SITE_PAGES,SECTIONS,DOORS,ROLE_LABELS,pageFor} from './site-map-data.js';
+import {esc} from './site-map-view.js';
+export function startNavigation(sessionPromise){
 const here=(location.pathname.split('/').filter(Boolean).pop()||'alt-home.html').replace(/^(?!.*\.).+$/,s=>s+'.html');
 const current=pageFor(here),area=current&&DOORS.find(d=>d.key===current.area);
 window.SANDY_SITE_MAP={primary:DOORS.map(d=>[d.url,d.title]),groups:SECTIONS.map(s=>[s.title,SITE_PAGES.filter(p=>p.section===s.id).map(p=>[p.url,p.title])])};
 const main=document.getElementById('main');
 if(current&&!['index.html','alt-home.html','site-map.html'].includes(here)&&!document.querySelector('.sandy-breadcrumbs'))main?.insertAdjacentHTML('afterbegin',`<nav class="sandy-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumb-divider" aria-hidden="true">/</span><a href="/site-map.html?area=${current.area}#map-pages">All ${esc(area.title)} pages</a><span class="crumb-divider" aria-hidden="true">/</span><span aria-current="page">${esc(current.title)}</span></nav>`);
-const relatedByArea={play:['calendar','session-volunteer','sports'],events:['calendar','programme','session-volunteer'],film:['film-club','member-film','news'],membership:['member-join','member-home','member-card'],help:['session-volunteer','member-crew','join'],build:['facilities','assets','places'],fund:['store','grants','sponsors'],run:['how-it-works','club-admin','constitution']};
-const footer=document.querySelector('footer');
-if(footer&&here!=='alt-home.html'&&!document.querySelector('.sandy-footer-nav')){
- const keys=current?.related.length?current.related:(relatedByArea[current?.area]||relatedByArea.play);
- const related=keys.filter(k=>k!==current?.key).map(k=>SITE_PAGES.find(p=>p.key===k)).filter(p=>p&&!gatedPages.has(p.key)).slice(0,3);
- footer.querySelector('.footer-top')?.insertAdjacentHTML('beforebegin',`<section class="sandy-footer-nav sandy-footer-nav-compact" id="page-directory" aria-label="Explore Sandy"><nav class="sandy-related-links" aria-label="Related pages">${related.map(p=>`<a href="/${p.url}">${esc(p.title)}</a>`).join('')}</nav><details class="sandy-footer-explore"><summary>Explore all club areas</summary><nav class="sandy-doors" aria-label="Club areas">${doorCards(true)}</nav></details><a class="sandy-footer-map-link" href="/site-map.html">All ${SITE_PAGES.length} pages, roles and jobs</a></section>`);
+
+// Keep browser history independent of the named Previous and Next links.
+const footer=document.querySelector('[data-site-footer] footer');
+const guide=document.createElement('nav');
+guide.className='guide-pager';
+guide.setAttribute('aria-label','Previous and next pages');
+const preview=document.createElement('div');
+preview.className='walkthrough-bar';
+let directory={};
+function drawGuide(access={}){
+ if(!footer)return;
+ directory=access;
+ const loops=guideLoops(access);
+ const member=loops.some(l=>l.pages.some(p=>p.key==='member-home'));
+ document.querySelectorAll('[data-membership-link],[data-member-door]').forEach(a=>{
+  a.href=member?'/member-home.html':'/member-join.html';
+ });
+ const office=loops.find(l=>l.key==='office');
+ document.querySelectorAll('[data-office-link]').forEach(a=>{
+  const match=office?.pages.find(p=>p.key===a.dataset.officeLink);
+  a.hidden=!match;
+  if(match)a.href='/'+match.url;
+  else a.removeAttribute('href');
+ });
+ const demo=loops.find(l=>l.key==='demo');
+ const page=here.startsWith('cheat-sheet-')?here:current?.url;
+ const desk=page==='club-admin.html'&&demo?.pages.find(p=>p.url===page+location.hash);
+ const route=desk?.url||page;
+ const pair=guideNeighbours(loops,route,new URLSearchParams(location.search).get('browse'));
+ const href=(loop,p)=>{
+  const [path,hash]=p.url.split('#');
+  const query=loop.key==='club'&&!demo?'':'?browse='+loop.key;
+  return '/'+path+query+(hash?'#'+hash:'');
+ };
+ if(access.mode==='walkthrough'){
+  preview.innerHTML='<strong>Read-only walkthrough</strong><span>Fictional records only</span>';
+  if(demo){
+   const inTour=pair?.active===demo;
+   const target=inTour?pair.next:demo.pages[0];
+   const label=inTour?'Next · '+target.title+' →':'Open walkthrough →';
+   preview.insertAdjacentHTML('beforeend',`<a href="${href(demo,target)}">${esc(label)}</a>`);
+  }
+  document.querySelector('.site-header')?.after(preview);
+ }else preview.remove();
+ if(!pair){guide.remove();return}
+ const {active,previous,next,position}=pair;
+ const edge=(p,rel,label)=>`<a rel="${rel}" href="${href(active,p)}"><span>${label}</span><strong>${esc(p.title)}</strong></a>`;
+ const switches=loops.filter(l=>l!==active).map(l=>{
+  const start=l.pages.find(p=>p.url===route)||l.pages[0];
+  return `<a href="${href(l,start)}">${esc(l.title)}</a>`;
+ });
+ guide.innerHTML=edge(previous,'prev','← Previous')+
+  `<div class="guide-position"><span>${esc(active.title)} · ${position} of ${active.pages.length}</span><div>Switch to ${switches.join(' · ')}</div></div>`+
+  edge(next,'next','Next →');
+ footer.before(guide);
 }
+if(here==='club-admin.html'){
+ const update=()=>drawGuide(directory);
+ addEventListener('hashchange',update);
+ addEventListener('sandy:clubhouse-section-change',update);
+}
+const fetchMapAccess=async()=>{
+ const session=await sessionPromise;
+ if(!session)throw Error('Session check unavailable');
+ const headers={'X-Sandy-View':session.viewContext||'live'};
+ const response=await fetch('/api/site-map',{credentials:'same-origin',cache:'no-store',headers});
+ if(!response.ok)throw Error('Directory unavailable');
+ return response.json();
+};
+drawGuide();
+if(footer&&!document.querySelector('[data-map-controls]')){
+ let version=0;
+ function clear(){version++;drawGuide()}
+ async function refreshGuide(){
+  const request=++version;
+  try{
+   const access=await fetchMapAccess();
+   if(version===request)drawGuide(access);
+  }catch{if(version===request)clear()}
+ }
+ addEventListener('pagehide',clear);
+ addEventListener('pageshow',event=>{if(event.persisted)refreshGuide()});
+ document.addEventListener('visibilitychange',()=>document.hidden?clear():refreshGuide());
+ refreshGuide();
+}
+
 if(document.querySelector('[data-home-next]'))import('/home-next.js').catch(()=>{});
 const form=document.querySelector('[data-map-controls]');
 if(form){
@@ -52,6 +132,7 @@ if(form){
   const a=document.createElement('a');a.href=href;a.textContent=text;holder.append(a);
  };
  function clearAccess(){
+  drawGuide();
   for(const {node,label,action} of destinations){
    node.removeAttribute('href');
    if(action)node.textContent=label;
@@ -67,10 +148,9 @@ if(form){
   const version=++revision;
   clearAccess();
   try{
-   const response=await fetch('/api/site-map',{credentials:'same-origin',cache:'no-store'});
-   if(!response.ok)throw Error();
-   const data=await response.json();
+   const data=await fetchMapAccess();
    if(version!==revision)return;
+   drawGuide(data);
    const demo=data.mode==='walkthrough',visitor=data.mode==='visitor';
    const office=ROLE_LABELS[data.role]||'Club account';
    const allowed=new Set(data.pages);
@@ -87,10 +167,9 @@ if(form){
     if(demo){
      stops.replaceChildren();route.open=true;
      const stop=(href,label)=>{const li=document.createElement('li');link(li,href,label);stops.append(li)};
-     if(allowed.has('member-home'))stop('/member-home.html','Member preview');
-     for(const key of ['events','equipment','grants','stock','ready-setco']){
-      const item=data.desks.find(d=>d.href==='/club-admin.html#committee/'+key);
-      if(item)stop(item.href,item.label);
+     const demo=guideLoops(data).find(l=>l.key==='demo');
+     for(const page of demo?.pages||[]){
+      if(page.key!=='site-map')stop('/'+page.url,page.title);
      }
     }
     for(const key of allowed){
@@ -118,6 +197,7 @@ if(form){
  if(location.hash==='#tour-route')route.open=true;
  addEventListener('pagehide',()=>{revision++;clearAccess()});
  addEventListener('pageshow',event=>{if(event.persisted)refresh()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){revision++;clearAccess()}else refresh()});
  refresh();
+}
 }

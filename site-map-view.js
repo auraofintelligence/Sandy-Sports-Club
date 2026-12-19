@@ -7,7 +7,7 @@ export const NAV_ART='/assets/navigation/sandy-nav-art-v2.webp';
 const ART_TILES=[[2,2,507,336],[515,2,507,336],[1028,2,506,336],[2,343,507,316],[515,343,507,316],[1028,343,506,316],[2,664,507,358],[515,664,507,358],[1028,664,506,358]];
 export const art=(i,label='')=>`<svg class="sandy-art" viewBox="${ART_TILES[i].join(' ')}" preserveAspectRatio="xMidYMid slice" ${label?'role="img" aria-label="'+esc(label)+'"':'aria-hidden="true"'} focusable="false"><image href="${NAV_ART}" width="1536" height="1024"/></svg>`;
 const picture=(p,w=640,h=360)=>p.art!==undefined?art(p.art):`<img src="${esc(p.image)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`;
-export const doorCards=(compact=false)=>DOORS.map(d=>`<a class="sandy-door" href="/${d.url}" ${compact?'aria-label="'+esc(d.title+'. '+d.description)+'"':''}>${picture(d,240,150)}<span class="sandy-door-copy"><strong>${compact?'':icon(d.icon)}${d.title}</strong>${compact?'':'<span>'+d.description+'</span>'}</span></a>`).join('');
+export const doorCards=(compact=false)=>DOORS.map(d=>`<a class="sandy-door" href="/${d.url}" ${d.key==='membership'?'data-member-door':''} ${compact?'aria-label="'+esc(d.title+'. '+d.description)+'"':''}>${picture(d,240,150)}<span class="sandy-door-copy"><strong>${compact?'':icon(d.icon)}${d.title}</strong>${compact?'':'<span>'+d.description+'</span>'}</span></a>`).join('');
 export const pageCard=p=>{
  const restricted=gatedPages.has(p.key);
  const dest=restricted?`data-destination="/${p.url}"`:`href="/${p.url}"`;

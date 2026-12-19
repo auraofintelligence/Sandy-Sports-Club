@@ -135,9 +135,70 @@ export const DOORS=[
  {key:'play',art:3,title:'Play & learn',description:'Sports, rules, coaching and skills.',url:'sports.html',image:'/assets/card-msports-mixed.webp',icon:'play'},
  {key:'events',art:0,title:'Pop-ups & events',description:'Sessions, dates, markets and festivals.',url:'calendar.html',image:'/assets/hero-sports.webp',icon:'calendar'},
  {key:'film',art:4,title:'Film Club',description:'Screenings, making films, crew and island stories.',url:'film-club.html',image:'/assets/led-cinema-film-club.webp',icon:'play'},
- {key:'membership',title:'Membership',description:'Join, manage your profile, family and Sandy card.',url:'member-home.html',image:'/assets/card-mem-teams.webp',icon:'member'},
+ {key:'membership',title:'Membership',description:'Join, manage your profile, family and Sandy card.',url:'member-join.html',image:'/assets/card-mem-teams.webp',icon:'member'},
  {key:'help',art:6,title:'Volunteer',description:'Help at a session, share a skill or join a crew.',url:'session-volunteer.html',image:'/assets/card-mcrew-court.webp',icon:'help'},
  {key:'build',title:'Clubhouse & gear',description:'Facilities, island sites, shared equipment and future hire.',url:'facilities.html',image:'/assets/store-demo/container-clubhouse-40ft-members.webp',icon:'build'},
  {key:'fund',title:'Store & fundraising',description:'Merchandise, donations, grants and sponsors.',url:'store.html',image:'/assets/store-demo/founding-tee.webp',icon:'build'},
  {key:'run',title:'How we run it',description:'Roles, jobs, decisions and the working club tools.',url:'how-it-works.html',image:'/assets/card-cgov-agendas.webp',icon:'run'}
 ];
+
+// The query string chooses a reading order only. Access comes from /api/site-map.
+const publicOrder=[
+ 'alt-home','index','sports','member-sports','member-training','committee-sport',
+ 'programme','calendar','sessions','member-calendar','committee-events',
+ 'film-club','news','led-panels','member-film','committee-film',
+ 'interest','member-join','committee-members','join','session-volunteer','member-crew',
+ 'places','facilities','club-builder','space-planner','assets','member-equipment','venue-hire','committee-assets',
+ 'store','donate','grants','sponsors','committee-funding',
+ 'how-it-works','clubhouse','constitution','committee-governance','committee-publishing','image-gallery','sources','site-map'
+];
+const sportOrder=['sports',...SITE_PAGES.filter(p=>p.key.startsWith('sport-')).map(p=>p.key)];
+const memberOrder=['member-home','member-card','member-sports','member-training','member-calendar','sessions',
+ 'session-volunteer','member-crew','member-film','member-equipment','site-map'];
+const officeOrder=['club-admin','committee-governance','committee-members','webmaster-members','verify-members',
+ 'member-card','committee-requests','committee-sport','committee-events','session-builder','sessions',
+ 'committee-film','committee-assets','committee-funding','committee-sponsors','store-admin',
+ 'design-vote-results','committee-publishing','social-studio','site-map'];
+const byKey=new Map(SITE_PAGES.map(p=>[p.key,p]));
+export function guideLoops(access={}){
+ const demo=access.mode==='walkthrough';
+ const signedIn=demo||access.mode==='club';
+ const allowed=new Set(Array.isArray(access.pages)?access.pages:[]);
+ const canOpen=key=>!gatedPages.has(key)||(allowed.has(key)&&(signedIn||key==='sessions'));
+ const loop=(key,title,order)=>({key,title,pages:order.filter(canOpen).map(id=>byKey.get(id))});
+ const loops=[loop('club','Club guide',publicOrder),loop('sports','Sports',sportOrder)];
+ if(demo){
+  // Follow the permission-filtered desk links from the fictional environment.
+  const tour=loop('demo','Read-only walkthrough',['club-admin','member-home']);
+  if(allowed.has('club-admin')){
+   for(const key of ['member-packs','sport-programme','events','volunteers','venues','equipment','stock','grants','meetings','ready-setco']){
+    const desk=access.desks?.find(d=>d.href==='/club-admin.html#committee/'+key);
+    if(desk)tour.pages.push({key:'desk-'+key,title:desk.label,url:desk.href.slice(1)});
+   }
+  }
+  if(tour.pages.length){
+   tour.pages.push(byKey.get('site-map'));
+   loops.unshift(tour);
+  }
+  return loops;
+ }
+ if(signedIn&&allowed.has('member-home')){
+  loops.push(loop('member','My membership',memberOrder));
+ }
+ if(signedIn&&allowed.has('club-admin')){
+  const office=loop('office','Club administration',officeOrder);
+  for(const sheet of access.sheets||[]){
+    if(!/^\/cheat-sheet-[a-z-]+\.html$/.test(sheet.href))continue;
+    office.pages.splice(-1,0,{key:'sheet-'+sheet.key,url:sheet.href.slice(1),title:sheet.title});
+  }
+  loops.push(office);
+ }
+ return loops;
+}
+export function guideNeighbours(loops,url,choice){
+ const candidates=loops.filter(loop=>loop.pages.some(p=>p.url===url));
+ const active=candidates.find(loop=>loop.key===choice)||candidates[0];
+ if(!active)return null;
+ const {pages}=active,index=pages.findIndex(p=>p.url===url);
+ return {active,previous:pages[(index+pages.length-1)%pages.length],next:pages[(index+1)%pages.length],position:index+1};
+}

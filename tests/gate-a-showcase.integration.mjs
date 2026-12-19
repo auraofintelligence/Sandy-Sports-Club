@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {randomUUID,randomBytes,createHash} from 'node:crypto';
+import {guideLoops} from '../site-map-data.js';
 import worker from '../worker/index.mjs';
 import {showcaseSql} from '../backend/showcase/seed.mjs';
 import {SUITE_DESKS} from '../studio/sandy-suite-spec.js';
@@ -54,6 +55,12 @@ test('owner previews use actual role permissions on all desks and private routes
   assert.equal(directory.mode,'walkthrough');
   assert.deepEqual(directory.sheets,[]);
   assert.equal(directory.manageStock,false);
+  const preview=guideLoops(directory).find(l=>l.key==='demo');
+  assert.ok(preview);
+  for(const p of preview.pages){
+   if(p.key.startsWith('desk-'))assert.ok(directory.desks.some(d=>d.href==='/'+p.url));
+   else assert.ok(p.key==='site-map'||directory.pages.includes(p.key));
+  }
   assert.ok(!directory.pages.some(k=>['store-admin','session-builder','webmaster-members','member-card'].includes(k)));
   assert.equal(directory.pages.includes('club-admin'),effective!=='member');
   await call('/cheat-sheet-webmaster.html',cookies,'GET',undefined,context,404);
@@ -113,6 +120,13 @@ test('standalone showcase never opens real storage; stale, tampered and mixed co
  assert.ok(directory.pages.includes('club-admin')&&directory.pages.includes('member-home'));
  assert.ok(directory.desks.some(d=>d.href.endsWith('/ready-setco')));
  assert.equal(directory.manageStock,false);
+ const loops=guideLoops(directory);
+ assert.deepEqual(loops.map(l=>l.key),['demo','club','sports']);
+ const tour=loops[0].pages;
+ assert.deepEqual(tour.slice(0,2).map(p=>p.key),['club-admin','member-home']);
+ for(const key of ['events','equipment','stock','grants','ready-setco'])assert.ok(tour.some(p=>p.key==='desk-'+key),key);
+ for(const p of tour.filter(p=>p.key.startsWith('desk-')))assert.ok(directory.desks.some(d=>d.href==='/'+p.url));
+ assert.ok(tour.every(p=>!p.url.includes('cheat-sheet')&&!p.url.includes('store-admin')));
  const mixed=cookie+'; '+owner;
  const rows=await call('/api/records',mixed,'GET',undefined,session.viewContext,200,noLive);
  assert.doesNotMatch(JSON.stringify(rows.data),/LIVE PRIVATE SENTINEL/);

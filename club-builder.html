@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Club builder | Sandy Sports Club</title><meta name="description" content="Design a sand sports club and outdoor cinema on Minjerribah with Mozzie. Try different sites, measure the ground and compare your layouts.">
-<link rel="icon" href="favicon.png"><link rel="stylesheet" href="club-builder.css">
+<link rel="icon" href="favicon.png"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/site-map.css">
+<link rel="stylesheet" href="club-builder.css"><script defer src="/site.js"></script>
 <script defer src="builder-sites.js"></script><script defer src="builder-model.js"></script><script defer src="builder-heights.js"></script><script defer src="builder-region.js"></script><script defer src="builder-world.js"></script><script defer src="builder-land.js"></script><script defer src="builder-three.js"></script><script defer src="builder-scene.js"></script><script defer src="builder-formats.js"></script><link rel="stylesheet" href="builder-studio.css"><script defer src="club-builder.js"></script>
 </head><body>
-<header><a class="brand" href="index.html"><img src="favicon.png" alt="">SANDY <span>SPORTS CLUB</span></a><h1>Club builder</h1>
-<div class="tools"><span id="status" role="status"></span><button id="help">Guide</button><button id="library">My designs</button><button id="save" class="sun">Save a copy</button></div></header>
-<main><section class="top">
+<div data-site-header></div>
+<div class="builder-workspace">
+<div class="builder-actions"><h1>Club builder</h1>
+<div class="tools"><span id="status" role="status"></span><button id="help">Guide</button><button id="library">My designs</button><button id="save" class="sun">Save a copy</button></div></div>
+<main id="main"><section class="top">
 <div><label for="name">Design name</label><input id="name" maxlength="70" autocomplete="off"></div>
 <div><label for="site">Starting pin</label><select id="site"></select></div>
 <button id="new">+ Map a site</button><button id="move">Try elsewhere</button>
@@ -45,7 +48,9 @@
 <form id="ask"><input id="question" maxlength="120" placeholder="Ask about space, film, access…" aria-label="Question for Mozzie"><button aria-label="Ask question">→</button></form><button id="tour">Guide my design</button></section>
 <section class="props"><select id="object" aria-label="Choose a piece"></select>
 <details id="numbers"><summary>Exact measurements</summary><div id="inspector"></div></details></section></aside></div>
-<footer><span id="meta"></span><a href="places.html">Island sites</a><a href="space-planner.html">Space planner</a><button id="allExport">Export island</button><button id="export">Export club</button><label class="button" for="file">Import JSON</label><input type="file" id="file" accept=".json,.geojson" hidden></footer>
+<div class="builder-files"><span id="meta"></span><a href="places.html">Island sites</a><a href="space-planner.html">Space planner</a><button id="allExport">Export island</button><button id="export">Export club</button><label class="button" for="file">Import JSON</label><input type="file" id="file" accept=".json,.geojson" hidden></div>
 </main>
 <dialog id="modal"><form method="dialog"><button aria-label="Close" class="close">×</button></form><div id="body"></div></dialog>
+</div>
+<div data-site-footer></div>
 </body></html>

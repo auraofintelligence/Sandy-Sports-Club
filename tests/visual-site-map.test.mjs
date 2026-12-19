@@ -33,9 +33,14 @@ test('all page cards remain readable and navigable without client JavaScript',()
  assert.match(h,/aria-live="polite"/);
  assert.equal((h.match(/class="map-role"/g)||[]).length,ROLE_CARDS.length);
 });
-test('navigation replaces the unrelated previous-next queue and retains private account boundaries',()=>{
- const s=read('site.js');assert.ok(s.includes("import('/site-map.js')"));assert.ok(!s.includes('class="page-cycle"'));
- assert.ok(!s.includes('class="sandy-top-map"'));
+test('shared navigation keeps the site map visible and retains private account boundaries',()=>{
+ const s=read('site.js');assert.ok(s.includes("import('/site-map.js')"));assert.ok(s.includes('${siteMapLink}<button class="menu-toggle"'));
+ assert.ok(s.includes('aria-label="Footer navigation">${siteMapLink}'));
+ assert.ok(s.includes('Show more club links'));
+ for(const page of SITE_PAGES){
+  const html=read(page.url);
+  assert.ok(html.includes('data-site-header')&&html.includes('data-site-footer')&&html.includes('/site.js'),page.url);
+ }
  assert.match(read('site-map.html'),/not member profiles or private records/);
  assert.match(read('site-map-data.js'),/Never confirm your own or your child/);
  assert.match(read('site-map-data.js'),/Each child’s choices are separate/);
