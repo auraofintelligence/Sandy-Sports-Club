@@ -18,6 +18,8 @@ async function api(method='GET',data){
  return payload;
 }
 function render(){
+ // Tell Mozzie's welcome tour how many children are on this family profile.
+ document.dispatchEvent(new CustomEvent('sandy-family-changed',{detail:{count:children.length}}));
  list.innerHTML=children.length?children.map(c=>'<article class="member-item with-pic" data-child="'+safe(c.id)+'"><img class="member-pic" alt="" src="'+safe(pictureSrc(c.picture,c.photoUrl&&c.photoUrl+'?v='+c.version))+'"><strong>'+safe(c.preferredName||c.fullName)+'</strong>'+
   '<span>'+safe(c.fullName)+' · '+safe(c.age!=null?'Age '+c.age:bands[c.ageBand])+(c.interests.length?' · '+safe(summary(c.interests).join(', ')):'')+'</span>'+
   '<label class="club-consent"><input type="checkbox" data-photo '+(c.photoPermission?'checked':'')+'> Photos and video allowed</label>'+
