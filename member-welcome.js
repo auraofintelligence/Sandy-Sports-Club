@@ -26,7 +26,8 @@ const STEPS=[
   done:()=>(family||0)>0||skipped('kids'),label:'Add my kids',skip:'No kids, skip',act:()=>go('family','#family-form [name="fullName"]'),videos:[video('ynUsdASiZ4g','0:53')]},
  {key:'film',title:'Join the Film Club',say:'Into film? Tick “I’m in the Film Club” on your profile and hit Save profile. Film nights, make days at sessions and sport highlights.',optional:true,
   done:p=>p.filmMember||skipped('film'),label:'Join the Film Club',act:()=>go('profile','[name="filmMember"]'),videos:[video('t3JUTF7hHvM','2:01','The Film Club'),video('6aw_zFPXgpg','0:41','Borrowing film gear')]},
- {key:'helping',title:'Help out at Sessions',say:'Keen to lend a hand? Pick what you can help with on your profile and hit Save profile. 8 volunteer hours earns you a free club wristband.',optional:true,
+ {key:'helping',title:'Help out at Sessions',say:'Keen to lend a hand? Pick what you can help with on your profile and hit Save profile, then tap the days you’re free so we can plan Sessions around you. 8 volunteer hours earns you a free club wristband.',optional:true,
+  extra:'<a class="button outline" href="/session-volunteer.html">Tap the days I’m free</a>',
   done:p=>(p.helping||[]).length>0||skipped('helping'),label:'Pick how I can help',act:()=>go('profile','#profile-helping'),videos:[video('B892xDz-1C4','0:53','How volunteering works'),video('PQyT2Slqrf8','1:13','The wristband')]},
  {key:'tick',title:'Get your blue tick',say:'Last one! Bring photo ID to a Sandy Sports Session and a committee member will give you your blue tick.',
   done:p=>Boolean(p.verified),label:'See what’s on',act:()=>go('calendar'),videos:[video('g-Xq5jX_DJo','1:08')]}
@@ -39,7 +40,7 @@ function render(p){
  box.innerHTML='<div class="mozzie-guide"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/mozzie.webp"><img src="/assets/mozzie-buzz.webp" width="130" height="193" alt="Mozzie, the club’s cartoon mosquito"></picture>'+
   '<div class="mozzie-bubble" role="status"><p>'+(all?'Choice! You’re all set. See you on the sand.':next.say)+'</p>'+
   (all?'<button type="button" class="button outline" data-tour-hide>Hide this</button>':
-   '<p class="mozzie-actions"><button type="button" class="button coral" data-tour-go>'+next.label+'</button>'+(next.optional?' <button type="button" class="button outline" data-tour-skip>'+(next.skip||'Skip for now')+'</button>':'')+'</p>'+
+   '<p class="mozzie-actions"><button type="button" class="button coral" data-tour-go>'+next.label+'</button>'+(next.extra?' '+next.extra:'')+(next.optional?' <button type="button" class="button outline" data-tour-skip>'+(next.skip||'Skip for now')+'</button>':'')+'</p>'+
    '<p class="mozzie-videos">'+next.videos.join(' ')+'</p>')+'</div></div>'+
   '<div class="mozzie-progress" aria-label="'+done+' of '+STEPS.length+' welcome steps done"><span style="width:'+Math.round(done/STEPS.length*100)+'%"></span></div>'+
   '<ol class="mozzie-steps">'+STEPS.map(s=>'<li class="'+(s.done(p)?'done':s===next?'next':'')+'"><span aria-hidden="true">'+(s.done(p)?'✓':'')+'</span>'+'<em>'+s.title+(s.optional?' <small>(optional)</small>':'')+'</em></li>').join('')+'</ol>'+

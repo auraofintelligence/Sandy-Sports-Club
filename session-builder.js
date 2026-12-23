@@ -56,12 +56,24 @@ function renderOutlook(){
      (on?'<span class="posted-chip">Posted · '+esc(on.location)+'</span>':'<button type="button" class="button small outline" data-plan="'+d.date+'|'+s.key+'">Post this</button>')+'</div>'}).join('')+'</div></article>'}).join('');
  $('outlook-notes').innerHTML=(outlook.notes||[]).map(n=>'<p>'+esc(n)+'</p>').join('')+'<p><a href="'+esc(outlook.warningsUrl)+'" target="_blank" rel="noopener">BOM warnings</a> · <a href="'+esc(outlook.radarUrl)+'" target="_blank" rel="noopener">Rain radar</a> · Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), <a href="https://www.msq.qld.gov.au/tides/open-data" target="_blank" rel="noopener">Maritime Safety Queensland</a> (CC BY 4.0).</p>';
 }
+// Who's free over the next 2 weeks, from volunteers' own "I'm free" taps, so sessions can be planned around them.
+function renderFree(){
+ const box=$('free-ahead');if(!box||!data)return;
+ const shifts=Object.entries(data.shifts),days=[...Array(14)].map((_,i)=>new Date(Date.parse(today()+'T00:00:00Z')+i*864e5).toISOString().slice(0,10));
+ const withPeople=days.filter(d=>Object.values(data.free[d]||{}).some(w=>w.length));
+ if(!withPeople.length){box.innerHTML='<p class="planner-meta">Nobody has tapped a free day yet. Ask volunteers to open Volunteer at a session and tap when they’re free.</p>';return}
+ box.innerHTML='<ul class="free-list">'+withPeople.map(d=>{const free=data.free[d]||{},posted=data.sessions.filter(s=>s.date===d);
+  return '<li><strong>'+esc(dayLabel(d,true))+'</strong>'+shifts.filter(([k])=>(free[k]||[]).length).map(([k,sh])=>{const who=free[k],on=posted.find(p=>p.shift===k);
+   return '<div class="free-shift"><span><b>'+esc(sh.label)+':</b> '+esc(who.join(', '))+' <small>('+who.length+' free)</small></span>'+
+    (on?'<span class="posted-chip">Posted</span>':'<button type="button" class="button small outline" data-plan="'+d+'|'+k+'">Post this</button>')+'</div>'}).join('')+'</li>'}).join('')+'</ul>'+
+  '<p class="planner-meta">'+(14-withPeople.length)+' other day'+(14-withPeople.length===1?'':'s')+' in the next 2 weeks with nobody free yet.</p>';
+}
 async function loadOutlook(){
  try{outlook=await api('/api/conditions?place='+encodeURIComponent($('outlook-place').value));renderOutlook()}
  catch(e){$('outlook-days').innerHTML='<p class="planner-meta">The forecast didn’t load: '+esc(e.message)+'</p>'}
 }
 $('outlook-place').addEventListener('change',loadOutlook);
-$('outlook-days').addEventListener('click',ev=>{
+for(const id of ['outlook-days','free-ahead'])$(id).addEventListener('click',ev=>{
  const b=ev.target.closest('[data-plan]');if(!b)return;const [date,shift]=b.dataset.plan.split('|'),f=$('session-form').elements;
  f.eventDate.value=date;for(const x of f.shift)x.checked=x.value===shift;say('Ready to post a '+data.shifts[shift].label.toLowerCase()+' session for '+dayLabel(date)+'. Pick the beach and hit Post.');
  frame('post',true);
@@ -153,7 +165,7 @@ $('session-offers').addEventListener('click',async ev=>{
 });
 
 async function load(){
- try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();counts();dispatchEvent(new Event('sandy:sessions-changed'))}
+ try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();renderFree();counts();dispatchEvent(new Event('sandy:sessions-changed'))}
  catch(e){say(e.message)}
 }
 load().then(loadOutlook);
