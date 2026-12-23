@@ -68,6 +68,19 @@ function renderFree(){
     (on?'<span class="posted-chip">Posted</span>':'<button type="button" class="button small outline" data-plan="'+d+'|'+k+'">Post this</button>')+'</div>'}).join('')+'</li>'}).join('')+'</ul>'+
   '<p class="planner-meta">'+(14-withPeople.length)+' other day'+(14-withPeople.length===1?'':'s')+' in the next 2 weeks with nobody free yet.</p>';
 }
+// Members' usual pattern from their profiles, grouped by time of week.
+function renderUsual(){
+ const box=$('usual-free');if(!box||!data)return;const usual=data.usual||[];
+ if(!usual.length){box.innerHTML='<p class="planner-meta">No one has filled in “When I’m free” or “I can help with” on their profile yet.</p>';return}
+ const groups=new Map();for(const u of usual)for(const a of u.availability)(groups.get(a)||groups.set(a,[]).get(a)).push(u.name);
+ const helpers=usual.filter(u=>u.helping.length);
+ box.innerHTML=(groups.size?'<ul class="free-list">'+[...groups].map(([a,names])=>'<li><strong>'+esc(a)+'</strong><div class="free-shift"><span>'+esc(names.join(', '))+' <small>('+names.length+')</small></span></div></li>').join('')+'</ul>':'')+
+  (helpers.length?'<p class="planner-meta"><b>Can help with:</b> '+helpers.map(u=>esc(u.name)+' ('+esc(u.helping.join(', '))+')').join('; ')+'</p>':'');
+}
+function renderWhatsapp(){const f=$('whatsapp-form');if(f&&data&&document.activeElement!==f.elements.url)f.elements.url.value=data.whatsapp||''}
+$('whatsapp-form')?.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,out=$('whatsapp-status');
+ try{const r=await api('/api/committee/sessions',{action:'whatsapp',url:f.elements.url.value.trim()});data.whatsapp=r.whatsapp;out.textContent=r.whatsapp?'Saved. Members can now see the Join the WhatsApp group button.':'Link removed. The button is hidden.'}
+ catch(e){out.textContent=e.message}});
 async function loadOutlook(){
  try{outlook=await api('/api/conditions?place='+encodeURIComponent($('outlook-place').value));renderOutlook()}
  catch(e){$('outlook-days').innerHTML='<p class="planner-meta">The forecast didn’t load: '+esc(e.message)+'</p>'}
@@ -165,7 +178,7 @@ $('session-offers').addEventListener('click',async ev=>{
 });
 
 async function load(){
- try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();renderFree();counts();dispatchEvent(new Event('sandy:sessions-changed'))}
+ try{data=await api('/api/committee/sessions');renderSwitch();renderPresets();renderMine();renderOffers();renderOutlook();renderFree();renderUsual();renderWhatsapp();counts();dispatchEvent(new Event('sandy:sessions-changed'))}
  catch(e){say(e.message)}
 }
 load().then(loadOutlook);

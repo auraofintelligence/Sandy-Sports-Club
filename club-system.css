@@ -223,7 +223,7 @@
 .member-workspace-form button:disabled{opacity:.4;cursor:not-allowed}
 .member-item{display:flex;justify-content:space-between;gap:1rem;padding:.7rem;border-bottom:1px solid #d4e8dc}
 .club-member-preview-link{font-size:.8rem;min-height:40px}
-@media(max-width:660px){#member-sport-options,#member-time-options{grid-template-columns:1fr}.member-workspace-nav{padding:.5rem}.member-workspace-nav button{flex:1 1 100%}}
+@media(max-width:660px){.member-workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.45rem}.member-workspace-nav button{min-height:44px;padding:.5rem .55rem;font-size:.86rem;text-align:center}#member-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.8rem 0}#member-summary .club-summary-card{padding:.55rem .6rem;border-radius:10px}#member-summary .club-summary-card strong{font-size:1rem;overflow-wrap:anywhere}#member-summary .club-summary-card span{font-size:.74rem}}
 
 /* Purpose-built meeting, newsletter, stock, event and onboarding work products. */
 .suite-special{margin:1rem 0;padding:1rem;border:1px solid #a6d0c5;border-radius:11px;background:#f3faf5}

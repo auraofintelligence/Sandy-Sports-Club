@@ -188,7 +188,7 @@ try{
  console.log('PASS: synthetic private library downloaded exact fictional bytes, uploads disabled');
  console.log('PASS: independent phone-sized showcase navigated all '+SUITE_DESKS.length+' working desks with fictional records');
  await go(m,'/club-admin.html?accounts=1#accounts');await wait(m,'#account-rows tr');assert.equal(await m.locator('[data-office-invite],[data-account-action]').count(),0);
- await go(m,'/member-home.html?demo=1#sports');await wait(m,'#member-panel');assert.equal(await m.locator('#member-sport-preferences button[type="submit"]').isDisabled(),true);
+ await go(m,'/member-home.html?demo=1#profile');await wait(m,'#member-panel');
  await go(m,'/club-admin.html?logout=1#overview');await wait(m,'#club-console');
  await m.locator('#club-exit-view').click();await m.waitForURL('**/club-login.html');
  assert.equal((await m.evaluate(async()=>await (await fetch('/api/session')).json())).authenticated,false);

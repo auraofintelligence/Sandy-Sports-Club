@@ -2,8 +2,6 @@ import {viewFetch,isReadOnlyView,protectView,installExitControl} from './club-vi
 import {setupPrivateLibrary} from './club-library-ui.js';
 // Sandy Sports member clubhouse: real self-service when incorporated, synthetic preview only for the webmaster.
 const $=id=>document.getElementById(id),safe=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const sports=['Mixed beach volleyball','Beach tennis','Pickleball','AirBadminton','Roundnet','Flag football','Touch football','Beach soccer','Beach rugby','Beach handball','Beach cricket','Beach bocce','Sand-trap golf','Beach flags and sprints','Tug of war','Sumo and beach wrestling','Multi-sport'];
-const times=['Weekday morning','Weekday afternoon','Weekday evening','Weekend morning','Weekend afternoon','School holidays','Occasional events'];
 let workspace=null,preview=false;
 const privateLibrary=setupPrivateLibrary(document.querySelector('#member-library-mount'));
 async function api(path,method='GET',data){
@@ -14,10 +12,6 @@ async function api(path,method='GET',data){
  return payload;
 }
 function banner(text,bad=false){$('member-state').textContent=text;$('member-state').className='club-status'+(bad?' bad':'')}
-function options(){
- $('member-sport-options').innerHTML=sports.map(v=>'<label><input name="sport" type="checkbox" value="'+safe(v)+'"> '+safe(v)+'</label>').join('');
- $('member-time-options').innerHTML=times.map(v=>'<label><input name="time" type="checkbox" value="'+safe(v)+'"> '+safe(v)+'</label>').join('');
-}
 function selectTab(name){
  document.querySelectorAll('[data-member-tab]').forEach(button=>button.setAttribute('aria-current',button.dataset.memberTab===name?'page':'false'));
  document.querySelectorAll('[data-member-section]').forEach(section=>section.hidden=section.dataset.memberSection!==name);
@@ -72,7 +66,6 @@ function showDemo(){
  $('member-terms-accept').disabled=true;$('member-terms-withdraw').disabled=true;
  $('member-export').disabled=true;$('member-export').title='Synthetic preview; no personal record exists';
  $('member-wish-status').textContent='View-only demonstration; nothing is submitted.';
- $('member-sport-status').textContent='View-only demonstration; nothing is saved.';
  $('member-privacy-status').textContent='View-only demonstration; no permissions are changed.';
  $('member-logout').hidden=true;
  banner('Previewing one synthetic Sandy member. This is not a sign-in account, membership or real person.');
@@ -84,7 +77,8 @@ function showReal(){
   ['Account',profile?.full_name||'No linked member profile'],
   ['Membership',profile?.status||'Not approved'],
   ['Joined',profile?.joined_on||'Not recorded'],
-  ['Renewal',profile?.renewal_on||'Not recorded']
+  // Founding membership has no renewal yet, so the card only shows once a renewal date exists.
+  ...(profile?.renewal_on?[['Renewal',profile.renewal_on]]:[])
  ].map(([a,b])=>'<div class="club-summary-card"><strong>'+safe(b)+'</strong><span>'+safe(a)+'</span></div>').join('');
  fillProfile(profile);
  renderEvents();
@@ -93,14 +87,9 @@ function showReal(){
  $('member-interest-list').innerHTML=workspace.wishes?.length?workspace.wishes.map(r=>'<p>'+safe(r.fields?.area)+': '+safe(r.fields?.request)+'</p>').join(''):
   '<p>You have not submitted any private interest requests.</p>';
  const fields=prefs?.fields||{};
- for(const checkbox of $('member-sport-preferences').querySelectorAll('input[name=sport]'))
-  checkbox.checked=(fields.sports||[]).includes(checkbox.value);
- for(const checkbox of $('member-sport-preferences').querySelectorAll('input[name=time]'))
-  checkbox.checked=(fields.availability||[]).includes(checkbox.value);
  for(const key of ['filmClub','volunteer','communityEvents','publicationConsent']){
   const input=$('member-privacy-form').elements.namedItem(key);if(input)input.checked=fields[key]===true;
  }
- $('member-privacy-form').elements.contactPreference.value=fields.contactPreference||'no_contact';
  $('member-privacy-form').elements.notes.value=fields.notes||'';
  $('member-film-interests').textContent=fields.filmClub?
   'You have indicated interest in film-club opportunities. Actual screenings and permissions are decided separately.':
@@ -111,7 +100,7 @@ function showReal(){
  $('member-terms-accept').disabled=!workspace.enrolled||flags.ageBand!=='adult'||flags.accepted||!flags.termsVersion;
  $('member-terms-withdraw').disabled=!flags.accepted;
  for(const section of document.querySelectorAll('.member-workspace-form'))for(const control of section.querySelectorAll('input,select,textarea,button'))control.disabled=!workspace.active;
- for(const key of ['volunteer','publicationConsent','contactPreference'])$('member-privacy-form').elements.namedItem(key).disabled=!workspace.active||!flags.optionalParticipation;
+ for(const key of ['volunteer','publicationConsent'])$('member-privacy-form').elements.namedItem(key).disabled=!workspace.active||!flags.optionalParticipation;
  const volunteer=$('member-wish-form').elements.area.querySelector('[value=volunteer]');if(volunteer)volunteer.disabled=!flags.optionalParticipation;
  if(!workspace.active){
   for(const section of document.querySelectorAll('.member-workspace-form')){
@@ -124,10 +113,12 @@ function showReal(){
 function preferenceBody(){
  const form=$('member-privacy-form');
  return {version:workspace.preferences?.version||0,
-  sports:[...$('member-sport-preferences').querySelectorAll('input[name=sport]:checked')].map(x=>x.value),
-  availability:[...$('member-sport-preferences').querySelectorAll('input[name=time]:checked')].map(x=>x.value),
+  // Keep any sports and times saved by the old picker; they're no longer edited here.
+  sports:workspace.preferences?.fields?.sports||[],availability:workspace.preferences?.fields?.availability||[],
   filmClub:form.elements.filmClub.checked,volunteer:form.elements.volunteer.checked,
-  communityEvents:form.elements.communityEvents.checked,contactPreference:form.elements.contactPreference.value,
+  communityEvents:form.elements.communityEvents.checked,
+  // Contact is set by the single tick in My details (club_people.consent_contact); keep the old stored value untouched.
+  contactPreference:workspace.preferences?.fields?.contactPreference||'no_contact',
   publicationConsent:form.elements.publicationConsent.checked,notes:form.elements.notes.value
  };
 }
@@ -141,7 +132,6 @@ async function savePreferences(out){
  }catch(error){out.textContent='Not saved: '+error.message;banner(error.message,true)}
 }
 document.querySelectorAll('[data-member-tab]').forEach(button=>button.addEventListener('click',()=>selectTab(button.dataset.memberTab)));
-$('member-sport-preferences').addEventListener('submit',event=>{event.preventDefault();void savePreferences($('member-sport-status'))});
 $('member-privacy-form').addEventListener('submit',event=>{event.preventDefault();void savePreferences($('member-privacy-status'))});
 $('member-wish-form').addEventListener('submit',async event=>{
  event.preventDefault();if(!workspace?.active||preview)return;
@@ -172,7 +162,7 @@ $('member-logout').addEventListener('click',async()=>{
 });
 installExitControl('member-exit-view');
 (async()=>{
- options();
+
  try{
   const session=await api('/api/session');
   if(!session?.authenticated){banner('Please sign in to open your member area. Not a member yet? Joining is free: /member-join.html',true);return}
@@ -180,7 +170,7 @@ installExitControl('member-exit-view');
    workspace=await api('/api/member/preview');showDemo();
    $('member-exit-view').hidden=false;$('member-return-showcase').hidden=session.identity.role!=='webmaster';
    if(session.identity.role==='member')await privateLibrary.open('owner');
-   const wanted=location.hash.slice(1);selectTab(['home','profile','directory','sports','calendar','volunteer','film','notices','family','privacy'].includes(wanted)?wanted:'home');return;
+   const wanted=location.hash.slice(1);selectTab((wanted==='sports'?'profile':['home','profile','directory','calendar','volunteer','film','notices','family','privacy'].includes(wanted)?wanted:'home'));return;
   }
   if(new URLSearchParams(location.search).get('demo')==='1'&&session.identity.role==='webmaster'){
    workspace=await api('/api/member/preview');showDemo();selectTab('home');return;
@@ -193,6 +183,17 @@ installExitControl('member-exit-view');
    return;
   }
   workspace=await api('/api/member/workspace');showReal();await privateLibrary.open('owner');
-  const wanted=location.hash.slice(1);selectTab(['home','profile','directory','sports','calendar','volunteer','film','notices','family','privacy'].includes(wanted)?wanted:'home');
+  const wanted=location.hash.slice(1);selectTab((wanted==='sports'?'profile':['home','profile','directory','calendar','volunteer','film','notices','family','privacy'].includes(wanted)?wanted:'home'));
  }catch(error){$('member-exit-view').hidden=false;banner('Could not load your member area: '+error.message,true)}
 })();
+
+// "My profile › My details" link in My privacy & data: open the details form where the one contact tick lives.
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('[data-goto-details]'))return;e.preventDefault();
+ document.querySelector('[data-member-tab="profile"]')?.click();
+ const d=$('details-form')?.closest('details');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),60)}
+});
+
+// Members' WhatsApp group: the Webmaster pastes the invite link in the Session builder; only signed-in members see it.
+fetch('/api/member/sessions',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+ const p=$('member-whatsapp');if(!p||!d?.whatsapp)return;p.querySelector('a').href=d.whatsapp;p.hidden=false}).catch(()=>{});

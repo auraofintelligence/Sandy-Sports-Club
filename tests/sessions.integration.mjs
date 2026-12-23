@@ -58,3 +58,22 @@ test('Beach outlook summarises shifts and attaches the official tide reference',
  assert.ok(o.days[1].shifts.morning.dir>340||o.days[1].shifts.morning.dir<10,'wind direction averages as a vector');
  assert.ok(o.days[1].tides.length>=2,'official tide events for the day');
 });
+
+test('Session builder sees members’ usual availability, and the Webmaster sets a members-only WhatsApp group link',async t=>{
+ const f=fixture(t,{actors:[['web','webmaster']]});f.env.SANDY_FOUNDING_MEMBERS='enabled';
+ const kai=await join(f,'kai');
+ await f.call(kai,'/api/member/profile','POST',{version:0,bio:'',sports:[],skillLevel:'',availability:['Weekend morning'],filmMember:false,crewSkills:[],helping:['Setting up courts'],directoryVisible:false,showTown:false,shareContact:false});
+ let c=await f.call('web','/api/committee/sessions');
+ assert.deepEqual(c.usual,[{name:'Fictional kai',availability:['Weekend morning'],helping:['Setting up courts']}]);
+ assert.equal(c.whatsapp,'');
+ await f.call('web','/api/committee/sessions','POST',{action:'whatsapp',url:'https://example.com/not-whatsapp'},400);
+ await f.call(kai,'/api/committee/sessions','POST',{action:'whatsapp',url:'https://chat.whatsapp.com/AbCdEf123456'},403);
+ const set=await f.call('web','/api/committee/sessions','POST',{action:'whatsapp',url:'https://chat.whatsapp.com/AbCdEf123456'});
+ assert.equal(set.whatsapp,'https://chat.whatsapp.com/AbCdEf123456');
+ assert.equal((await f.call(kai,'/api/member/sessions')).whatsapp,'https://chat.whatsapp.com/AbCdEf123456');
+ assert.ok(!('whatsapp' in (await f.call(null,'/api/sessions'))),'not on the public sessions feed');
+ const {welcomeText}=await import('../worker/welcome.mjs');
+ assert.match(welcomeText({name:'Kai',username:'kai',whatsapp:set.whatsapp}).text,/Join the members’ WhatsApp group: https:\/\/chat\.whatsapp\.com\/AbCdEf123456/);
+ assert.ok(!/WhatsApp/.test(welcomeText({name:'Kai',username:'kai'}).text));
+ assert.equal((await f.call('web','/api/committee/sessions','POST',{action:'whatsapp',url:''})).whatsapp,'');
+});

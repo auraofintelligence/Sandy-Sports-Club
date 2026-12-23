@@ -27,3 +27,14 @@ test('the Session builder lists who is free over the next 2 weeks, before anythi
  assert.match(html,/Who’s free, the next 2 weeks/);assert.match(html,/<div id="free-ahead"><\/div>/);
  assert.match(js,/function renderFree\(\)/);assert.match(js,/\[\.\.\.Array\(14\)\]/);assert.match(js,/class="free-list"/);assert.match(js,/renderOutlook\(\);renderFree\(\);/);
 });
+test('one contact setting, no duplicate sports picker, no empty renewal card, and the weather line',()=>{
+ const html=read('member-home.html'),js=read('member-home.js');
+ assert.ok(!html.includes('name="contactPreference"'),'privacy form no longer has its own contact choice');
+ assert.match(html,/set in one place: the tick under <a href="#profile" data-goto-details>/);
+ assert.ok(!html.includes('member-sport-preferences')&&!js.includes("$('member-sport-preferences')"),'old sports picker removed');
+ assert.match(js,/sports:workspace\.preferences\?\.fields\?\.sports\|\|\[\]/,'old saved sports kept');
+ assert.match(js,/\.\.\.\(profile\?\.renewal_on\?\[\['Renewal',profile\.renewal_on\]\]:\[\]\)/);
+ assert.match(read('sessions.html'),/Rain or storms\?<\/strong> If the weather turns, the session is called off/);
+ assert.match(read('session-volunteer.html'),/href="#member-offer">Offer to run a session<\/a>/);
+ assert.match(read('member-welcome.js'),/panel\.insertBefore\(box,panel\.firstChild\)/);
+});

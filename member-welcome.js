@@ -26,16 +26,26 @@ const STEPS=[
   done:()=>(family||0)>0||skipped('kids'),label:'Add my kids',skip:'No kids, skip',act:()=>go('family','#family-form [name="fullName"]'),videos:[video('ynUsdASiZ4g','0:53')]},
  {key:'film',title:'Join the Film Club',say:'Into film? Tick “I’m in the Film Club” on your profile and hit Save profile. Film nights, make days at sessions and sport highlights.',optional:true,
   done:p=>p.filmMember||skipped('film'),label:'Join the Film Club',act:()=>go('profile','[name="filmMember"]'),videos:[video('t3JUTF7hHvM','2:01','The Film Club'),video('6aw_zFPXgpg','0:41','Borrowing film gear')]},
- {key:'helping',title:'Help out at Sessions',say:'Keen to lend a hand? Pick what you can help with on your profile and hit Save profile, then tap the days you’re free so we can plan Sessions around you. 8 volunteer hours earns you a free club wristband.',optional:true,
+ {key:'helping',title:'Help out at Sessions',say:'Keen to lend a hand? Pick what you can help with on your profile and hit Save profile, then tap the days you’re free or offer to run a Session yourself. 8 volunteer hours earns you a free club wristband.',optional:true,
   extra:'<a class="button outline" href="/session-volunteer.html">Tap the days I’m free</a>',
   done:p=>(p.helping||[]).length>0||skipped('helping'),label:'Pick how I can help',act:()=>go('profile','#profile-helping'),videos:[video('B892xDz-1C4','0:53','How volunteering works'),video('PQyT2Slqrf8','1:13','The wristband')]},
  {key:'tick',title:'Get your blue tick',say:'Last one! Bring photo ID to a Sandy Sports Session and a committee member will give you your blue tick.',
   done:p=>Boolean(p.verified),label:'See what’s on',act:()=>go('calendar'),videos:[video('g-Xq5jX_DJo','1:08')]}
 ];
+// Until the tour is done it sits at the top of My Clubhouse, above the summary and the tab buttons, so it's the
+// first thing a member sees on a phone. It shows on the My Clubhouse tab only, and goes back to its spot once done.
+const panel=$('member-panel'),home=document.querySelector('[data-member-section="home"]');
+const spot={parent:box?.parentElement,next:box?.nextSibling};
+function place(top){
+ if(!box||!panel)return;
+ if(top&&box.parentElement!==panel)panel.insertBefore(box,panel.firstChild);
+ else if(!top&&spot.parent&&box.parentElement!==spot.parent)spot.parent.insertBefore(box,spot.next);
+}
 function render(p){
  if(!box||!p)return;
  const done=STEPS.filter(s=>s.done(p)).length,next=STEPS.find(s=>!s.done(p)),all=!next;
- if(all&&store.get(HIDE)==='1'){box.hidden=true;return}
+ place(!all);
+ if((all&&store.get(HIDE)==='1')||home?.hidden){box.hidden=true;return}
  box.hidden=false;
  box.innerHTML='<div class="mozzie-guide"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/mozzie.webp"><img src="/assets/mozzie-buzz.webp" width="130" height="193" alt="Mozzie, the club’s cartoon mosquito"></picture>'+
   '<div class="mozzie-bubble" role="status"><p>'+(all?'Choice! You’re all set. See you on the sand.':next.say)+'</p>'+
@@ -52,3 +62,4 @@ function render(p){
 let last=null;
 document.addEventListener('sandy-profile-changed',e=>{last=e.detail;render(last)});
 document.addEventListener('sandy-family-changed',e=>{family=Number(e.detail?.count)||0;render(last)});
+if(home)new MutationObserver(()=>render(last)).observe(home,{attributes:true,attributeFilter:['hidden']});

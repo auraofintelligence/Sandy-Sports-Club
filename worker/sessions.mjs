@@ -39,6 +39,15 @@ const titleFor=(shift,name)=>'Sandy Sports Session · '+SHIFTS[shift].label+(nam
 const shape=r=>({id:r.id,announcementId:r.announcement_id,date:r.event_date,shift:r.shift,shiftLabel:SHIFTS[r.shift]?.label||r.shift,time:r.event_time,location:r.location,name:r.name,summary:r.body,state:r.state});
 const upcoming=(db,from=today())=>db.prepare("SELECT s.* FROM club_beach_sessions s JOIN club_announcements a ON a.id=s.announcement_id AND a.archived_utc IS NULL WHERE s.state='on' AND s.event_date>=? ORDER BY s.event_date,CASE s.shift WHEN 'morning' THEN 1 WHEN 'midday' THEN 2 ELSE 3 END LIMIT 60").bind(from).all().then(r=>r.results||[]);
 
+// The members' WhatsApp group invite link, set by the Webmaster in the Session builder. Shown only to signed-in members.
+export const WHATSAPP=/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;
+async function whatsappGroup(db){try{const r=await db.prepare("SELECT value FROM club_settings WHERE key='whatsapp_group'").first();return WHATSAPP.test(r?.value||'')?r.value:''}catch{return ''}}
+// Members' standing availability and ways to help, from their own profiles (not specific dates).
+async function usualHelpers(db){
+ try{const {results=[]}=await db.prepare(`SELECT ${NAME} AS name,m.availability_json,m.helping_json FROM club_member_profiles m JOIN club_accounts a ON a.id=m.account_id AND a.state='active' LEFT JOIN club_people p ON p.account_id=a.id
+  WHERE m.availability_json<>'[]' OR m.helping_json<>'[]' ORDER BY name`).all();
+  return results.map(r=>({name:r.name,availability:parse(r.availability_json),helping:parse(r.helping_json)}))}catch{return []}
+}
 export async function sessionsPublic(env,db){
  if(env.SANDY_SESSIONS_PUBLIC==='enabled')return true;
  try{const r=await db.prepare("SELECT value FROM club_settings WHERE key='sessions_public'").first();return r?.value==='on'}catch{return false}
@@ -89,7 +98,7 @@ export async function sessionsEndpoint(req,env,path,identity){
    return json({roles:HELP_ROLES,shifts:SHIFTS,beaches:BEACHES.map(b=>b[0]),
     sessions:list.map(r=>({...shape(r),helpers:counts.get(r.id)||0,myHelp:mine.has(r.id)?{roles:parse(mine.get(r.id).roles_json),note:mine.get(r.id).note}:null})),
     offers:offers.map(o=>({id:o.id,date:o.event_date,shift:o.shift,time:o.event_time,location:o.location,roles:parse(o.roles_json),note:o.note,state:o.state})),
-    free:Object.fromEntries(free.map(f=>[f.event_date,parse(f.shifts_json)]))});
+    free:Object.fromEntries(free.map(f=>[f.event_date,parse(f.shifts_json)])),whatsapp:await whatsappGroup(db)});
   }
   if(req.method!=='POST')fail(405,'Use the volunteer page.','method_not_allowed');
   const b=await payload(req,4000),at=now();
@@ -140,10 +149,17 @@ export async function sessionsEndpoint(req,env,path,identity){
    return json({roles:HELP_ROLES,shifts:SHIFTS,beaches:BEACHES,public:await sessionsPublic(env,db),publicLocked:env.SANDY_SESSIONS_PUBLIC==='enabled',
     sessions:list.map(r=>{const c=rsvp.get(r.announcement_id)||{};return {...shape(r),players:{going:c.going||0,maybe:c.maybe||0,kids:c.kids||0},helpers:byId[r.id]||[]}}),
     offers:offers.map(o=>({id:o.id,name:o.name,date:o.event_date,shift:o.shift,time:o.event_time,location:o.location,roles:parse(o.roles_json),note:o.note})),
-    free,presets:presets.map(p=>({id:p.id,label:p.label,shift:p.shift,time:p.event_time,location:p.location,body:p.body}))});
+    free,usual:await usualHelpers(db),whatsapp:await whatsappGroup(db),presets:presets.map(p=>({id:p.id,label:p.label,shift:p.shift,time:p.event_time,location:p.location,body:p.body}))});
   }
   if(req.method!=='POST')fail(405,'Use the Session builder.','method_not_allowed');
   const b=await payload(req,6000),at=now();
+  if(b.action==='whatsapp'){
+   requireRole(identity,['webmaster']);
+   const url=field(b.url,200);if(url&&!WHATSAPP.test(url))fail(400,'Paste the group’s invite link. It starts with https://chat.whatsapp.com/','invalid_whatsapp');
+   await db.prepare("INSERT INTO club_settings(key,value,updated_utc) VALUES('whatsapp_group',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_utc=excluded.updated_utc").bind(url,at).run();
+   await audit(db,identity,url?'whatsapp_group_link_set':'whatsapp_group_link_cleared','setting','whatsapp_group',at).run();
+   return json({ok:true,whatsapp:await whatsappGroup(db)});
+  }
   if(b.action==='post'){
    const date=dateField(b.date,false);if(date<today())fail(400,'Pick today or a day coming up.','invalid_date');
    const shifts=shiftsOf(b.shifts);if(!shifts.length)fail(400,'Tick at least one shift.','invalid_shift');

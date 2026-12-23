@@ -38,7 +38,7 @@ function offers(){
   (o.state==='open'?' <button type="button" class="link-button" data-withdraw="'+esc(o.id)+'">Withdraw</button>':'')+'</p>').join(''):'';
 }
 async function load(){
- try{data=await api();$('vol-signin').hidden=true;freeGrid();sessions();offers()}
+ try{data=await api();$('vol-signin').hidden=true;{const w=$('vol-whatsapp');if(w&&data.whatsapp){w.href=data.whatsapp;w.hidden=false}}freeGrid();sessions();offers()}
  catch(e){
   const msg=e.status===401||e.status===403?'<a href="/club-login.html?next=/session-volunteer.html">Sign in</a> or <a href="/join.html">join free</a> to volunteer.':esc(e.message);
   $('vol-signin').innerHTML=msg;$('vol-signin').hidden=false;

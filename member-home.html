@@ -25,17 +25,11 @@
 </nav>
 <section class="club-panel member-workspace-section" id="member-home" data-member-section="home">
  <div class="mozzie-tour" id="mozzie-tour" hidden></div>
+ <p id="member-whatsapp" class="member-whatsapp" hidden><a class="button outline" href="#" target="_blank" rel="noopener">Join the members’ WhatsApp group</a> <small>For quick messages about Sessions and the weather. Free to use.</small></p>
  <h2>Your member record</h2><div id="member-profile"></div>
  <p><a class="club-member-preview-link" href="/member-card.html">Open my Sandy card, recognition &amp; C-hours</a></p>
  <p class="club-note">Founding membership is free. Fees and member rights will be set in the club’s rules when it is incorporated.</p>
  <h3>Your recent interests</h3><div id="member-interest-list"></div>
-</section>
-<section class="club-panel member-workspace-section" data-member-section="sports" hidden>
- <h2>Sports and training interests</h2><p>Choose the sports and times you would like to hear about. Preferences are private, and they aren’t a booking or a payment.</p>
- <form id="member-sport-preferences" class="member-workspace-form"><div id="member-sport-options"></div>
-  <fieldset><legend>When you might be available</legend><div id="member-time-options"></div></fieldset>
-  <button type="submit">Save my choices</button><p role="status" id="member-sport-status"></p>
- </form>
 </section>
 <section class="club-panel member-workspace-section" data-member-section="calendar" hidden>
  <h2>What’s on</h2><p>Club events for you, including member-only and Film Club nights. Reply, or add them to your own calendar.</p><div id="member-club-calendar" class="cal-list">Loading…</div><div id="member-events"></div>
@@ -126,7 +120,7 @@
   <label><input type="checkbox" name="filmClub"> Interested in film club opportunities</label>
   <label><input type="checkbox" name="volunteer"> Interested in volunteering opportunities</label>
   <label><input type="checkbox" name="communityEvents"> Interested in island community events</label>
-  <label>Preferred contact<select name="contactPreference"><option value="no_contact">No new contact</option><option value="email_when_consented">Email, only with consent</option><option value="phone_when_consented">Phone, only with consent</option></select></label>
+  <p class="club-note">Whether we email you about come-and-try days and club news is set in one place: the tick under <a href="#profile" data-goto-details>My profile › My details</a>.</p>
   <label><input type="checkbox" name="publicationConsent"> I would like to be asked about publication opportunities (separate event-specific consent is still required)</label>
   <label>My general preferences<textarea name="notes" maxlength="1600" rows="3"></textarea></label>
   <button type="submit">Save privacy and interest choices</button><p id="member-privacy-status" role="status"></p>
