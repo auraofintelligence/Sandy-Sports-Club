@@ -14,14 +14,17 @@ const pic=src=>({__html:'<img class="member-pic" alt="" loading="lazy" src="'+sa
 const table=(el,head,rows)=>{$(el).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+(c&&c.__html?c.__html:safe(c))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'">None yet.</td></tr>')+'</tbody>'};
 const yes=v=>v?'Yes':'';
 const joined=i=>data.members.some(m=>(m.email||'').toLowerCase()===(i.email||'').toLowerCase());
-const shownMembers=()=>{const f=$('wm-filter')?.value||'all';return data.members.filter(m=>f==='all'||(f==='verified')===!!m.idCheck)};
+// Two filters that combine: blue tick, and whether the member agreed to be contacted (the tick on the join form or My details).
+const shownMembers=()=>{const f=$('wm-filter')?.value||'all',c=$('wm-contact')?.value||'all';
+ return data.members.filter(m=>(f==='all'||(f==='verified')===!!m.idCheck)&&(c==='all'||(c==='yes')===!!m.contactConsent))};
+const shownNote=()=>{const n=shownMembers().length,t=data.members.length;$('wm-shown').textContent=n===t?'Showing all '+t+' members.':'Showing '+n+' of '+t+' members.'};
 const today=()=>new Date(Date.now()+10*3600000).toISOString().slice(0,10);
 const age=dob=>{if(!dob)return '';const [y,m,d]=dob.split('-').map(Number),[ty,tm,td]=today().split('-').map(Number);return ty-y-((tm<m||(tm===m&&td<d))?1:0)};
 const rows={
- members:()=>shownMembers().map(m=>[pic(pictureSrc(m.profile.picture,m.photoUrl)),{__html:safe(m.name)+verifiedBadge(!!m.idCheck),text:m.name},idCell(m),m.preferredName,m.username,m.email,m.mobile,m.town,m.joinedOn,m.membershipClass,m.profile.sports.join('; '),yes(m.profile.filmMember),m.profile.crewSkills.join('; '),m.profile.helping.join('; '),yes(m.profile.directoryVisible),m.gender,m.profile.dob,age(m.profile.dob)]),
+ members:()=>shownMembers().map(m=>[pic(pictureSrc(m.profile.picture,m.photoUrl)),{__html:safe(m.name)+verifiedBadge(!!m.idCheck),text:m.name},idCell(m),m.preferredName,m.username,m.email,m.mobile,yes(m.contactConsent),m.town,m.joinedOn,m.membershipClass,m.profile.sports.join('; '),yes(m.profile.filmMember),m.profile.crewSkills.join('; '),m.profile.helping.join('; '),yes(m.profile.directoryVisible),m.gender,m.profile.dob,age(m.profile.dob)]),
  children:()=>data.children.map(c=>[pic(pictureSrc(c.picture,c.photoUrl)),c.fullName,c.preferredName,c.dob,c.age,c.gender,c.interests.join('; '),yes(c.photoPermission),c.guardian?.name,c.guardian?.username,c.guardian?.email,c.guardian?.mobile,c.joinedOn]),
  interest:()=>data.interest.map(i=>[joined(i)?'Yes':'Not yet',i.firstName,i.email,i.town,i.audienceRegion,(i.interests||[]).join('; '),i.comments,(i.createdAt||'').slice(0,10)])};
-const heads={members:['Picture','Name','ID check','Called','Username','Email','Mobile','Town','Joined','Class','Sports','Film Club','Crew skills','Can help with','In directory','Gender','Date of birth','Age'],
+const heads={members:['Picture','Name','ID check','Called','Username','Email','Mobile','Agreed to contact','Town','Joined','Class','Sports','Film Club','Crew skills','Can help with','In directory','Gender','Date of birth','Age'],
  children:['Picture','Child','Called','Date of birth','Age','Gender','Wants to try','Photos OK','Guardian','Guardian username','Guardian email','Guardian mobile','Added'],
  interest:['Joined?','First name','Email','Town','Connection','Interests','Comments','Date']};
 function csv(kind){
@@ -45,15 +48,15 @@ async function load(){
  data.members=m.members;data.children=c?.children||[];data.interest=i?.interests||[];
  $('wm-children').closest('section').hidden=!c;$('wm-interest').closest('section').hidden=!i;announcements=await loadAnnouncements();
  const count=f=>data.members.filter(f).length;
- $('wm-summary').innerHTML=[['Founding members',data.members.length],['Children',data.children.length],['Film Club',count(x=>x.profile.filmMember)],
+ $('wm-summary').innerHTML=[['Founding members',data.members.length],['Agreed to contact',count(x=>x.contactConsent)],['Children',data.children.length],['Film Club',count(x=>x.profile.filmMember)],
   ['In directory',count(x=>x.profile.directoryVisible)],['Can volunteer',count(x=>x.profile.helping.length)],['Interest sign-ups',data.interest.length]]
   .map(([a,b])=>'<div class="club-summary-card"><strong>'+safe(b)+'</strong><span>'+safe(a)+'</span></div>').join('');
- for(const k of ['members','children','interest'])table('wm-'+k,heads[k],rows[k]());
+ for(const k of ['members','children','interest'])table('wm-'+k,heads[k],rows[k]());shownNote();
  const month=today().slice(5,7),bdays=[...data.members.map(m=>({name:m.name,dob:m.profile.dob,who:'Member'})),...data.children.map(c=>({name:c.fullName,dob:c.dob,who:'Child of '+(c.guardian?.name||c.guardian?.username||'')}))]
   .filter(p=>p.dob&&p.dob.slice(5,7)===month).sort((a,b)=>a.dob.slice(8).localeCompare(b.dob.slice(8)));
  table('wm-birthdays',['Day','Name','Turning','Who'],bdays.map(p=>[p.dob.slice(8),p.name,age(p.dob)+(p.dob.slice(5)>today().slice(5)?1:0),p.who]));
 }
-$('wm-filter').addEventListener('change',()=>{table('wm-members',heads.members,rows.members());$('wm-remind-note').textContent=''});
+for(const id of ['wm-filter','wm-contact'])$(id).addEventListener('change',()=>{table('wm-members',heads.members,rows.members());shownNote();$('wm-remind-note').textContent=''});
 $('wm-remind').addEventListener('click',()=>{
  const list=shownMembers().filter(m=>m.contactConsent&&m.email),skipped=shownMembers().length-list.length;
  if(!list.length){$('wm-remind-note').textContent='Nobody shown has agreed to be contacted by email.';return}
